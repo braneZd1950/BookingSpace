@@ -19,10 +19,18 @@ export default defineConfig({
     },
     host: true,
     port: 5173,
+    strictPort: true,
+    watch: {
+      // Windows: wait for save to settle so one edit ≠ burst of HMR updates
+      awaitWriteFinish: {
+        stabilityThreshold: 300,
+        pollInterval: 100,
+      },
+    },
     proxy: {
       // BookingApp API (default 4001 — 4000 often zauzme drugi lokalni projekt)
-      '/api': 'http://localhost:4001',
-      '/uploads': 'http://localhost:4001',
+      '/api': 'http://127.0.0.1:4001',
+      '/uploads': 'http://127.0.0.1:4001',
     },
   },
 });

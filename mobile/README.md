@@ -1,4 +1,4 @@
-# mobile — anyminutes
+# mobile — Blizari
 
 React Native (Expo) klijent za isti API / istu bazu kao web.
 

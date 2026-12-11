@@ -171,7 +171,7 @@
 
 .settings__intro h1 {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(2rem, 4.4vw, 2.65rem);
   font-weight: 640;
   letter-spacing: -0.04em;
@@ -219,6 +219,344 @@
 .settings__stack {
   display: grid;
   gap: 1rem;
+}
+
+.settings__media .settings__sheet {
+  padding: 1.05rem 1.1rem 1.15rem;
+  border: 1px solid var(--settings-edge);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
+.settings .home-reveal {
+  transition: opacity 0.55s ease-in-out;
+}
+
+.settings__business {
+  display: grid;
+  gap: 1rem;
+}
+
+.settings__media-shot {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 11rem;
+  border-radius: 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--settings-brand) 28%, var(--line));
+  background: color-mix(in srgb, var(--settings-soft) 55%, var(--surface)) center / cover no-repeat;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: center;
+  transition:
+    border-color 0.22s ease-in-out,
+    box-shadow 0.22s ease-in-out,
+    transform 0.22s ease-in-out;
+}
+
+.settings__media-shot.has-image {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--settings-brand) 16%, var(--line));
+}
+
+.settings__media-shot.has-image:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgb(17 43 46 / 10%);
+}
+
+.settings__media-logo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1rem;
+  align-items: center;
+}
+
+.settings__media-mark {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  height: 4.6rem;
+  border-radius: 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--settings-brand) 28%, var(--line));
+  background: color-mix(in srgb, var(--settings-soft) 55%, var(--surface)) center / cover no-repeat;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.settings__media-mark.has-image {
+  border-style: solid;
+  border-color: color-mix(in srgb, var(--settings-brand) 16%, var(--line));
+}
+
+.settings__file {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.45rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--settings-brand) 22%, var(--line));
+  border-radius: 999px;
+  background: #fff;
+  color: var(--settings-brand-text);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    background 0.2s ease-in-out,
+    border-color 0.2s ease-in-out,
+    transform 0.2s ease-in-out,
+    opacity 0.2s ease-in-out;
+}
+
+.settings__file:hover {
+  transform: translateY(-1px);
+}
+
+.settings__file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings__file--primary {
+  border-color: transparent;
+  background: var(--settings-brand);
+  color: var(--on-brand, #fff);
+}
+
+.settings__file.is-busy,
+.settings__file.is-disabled {
+  opacity: 0.65;
+  cursor: wait;
+  pointer-events: none;
+}
+
+.settings__file:focus-within {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 2px;
+}
+
+.settings__media-gallery-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.settings__media-gallery-title {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+  align-items: center;
+}
+
+.settings__media-count {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--settings-soft) 70%, #fff);
+  color: var(--settings-brand-text);
+  font-size: 0.75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.settings__media-gallery-head .settings__hint {
+  margin-top: 0.35rem;
+  max-width: 34rem;
+}
+
+.settings__media-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.85rem;
+  margin: 0;
+  padding: 0;
+}
+
+.settings__media-tile {
+  position: relative;
+  display: grid;
+  animation: settings-media-in 0.42s ease-out both;
+}
+
+.settings__media-tile:nth-child(1) { animation-delay: 0.18s; }
+.settings__media-tile:nth-child(2) { animation-delay: 0.24s; }
+.settings__media-tile:nth-child(3) { animation-delay: 0.3s; }
+.settings__media-tile:nth-child(4) { animation-delay: 0.36s; }
+.settings__media-tile:nth-child(5) { animation-delay: 0.42s; }
+.settings__media-tile:nth-child(6) { animation-delay: 0.48s; }
+.settings__media-tile:nth-child(n + 7) { animation-delay: 0.52s; }
+
+.settings__media-tile-shot {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  border: 1px solid color-mix(in srgb, var(--settings-brand) 12%, var(--line));
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, var(--settings-soft) 40%, var(--surface)) center / cover no-repeat;
+  cursor: zoom-in;
+  transition:
+    transform 0.22s ease-in-out,
+    box-shadow 0.22s ease-in-out,
+    border-color 0.22s ease-in-out;
+}
+
+.settings__media-tile:hover .settings__media-tile-shot,
+.settings__media-tile:focus-within .settings__media-tile-shot {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--settings-brand) 35%, var(--line));
+  box-shadow: 0 12px 26px rgb(17 43 46 / 12%);
+}
+
+.settings__media-tile-shot:focus-visible {
+  outline: 2px solid var(--settings-accent);
+  outline-offset: 2px;
+}
+
+.settings__media-tile-remove {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  z-index: 1;
+  min-height: 1.85rem;
+  padding: 0.28rem 0.55rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(17 24 28 / 72%);
+  color: #fff;
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  transform: translateY(-2px);
+  cursor: pointer;
+  transition:
+    opacity 0.18s ease-in-out,
+    transform 0.18s ease-in-out,
+    background 0.18s ease-in-out;
+}
+
+.settings__media-tile:hover .settings__media-tile-remove,
+.settings__media-tile:focus-within .settings__media-tile-remove,
+.settings__media-tile-remove:focus-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (hover: none) {
+  .settings__media-tile-remove {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.settings__media-tile-remove:hover,
+.settings__media-tile-remove:focus-visible {
+  background: rgb(140 28 28 / 88%);
+}
+
+.settings__media-tile-remove:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.settings__media-tile--add {
+  animation-delay: 0.14s;
+}
+
+.settings__media-add {
+  position: relative;
+  display: grid;
+  place-content: center;
+  gap: 0.28rem;
+  aspect-ratio: 1;
+  padding: 0.85rem;
+  border: 1px dashed color-mix(in srgb, var(--settings-brand) 32%, var(--line));
+  border-radius: 0.85rem;
+  background:
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--settings-soft) 55%, #fff),
+      color-mix(in srgb, var(--surface) 92%, transparent)
+    );
+  color: var(--settings-brand-text);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease-in-out,
+    background 0.2s ease-in-out,
+    transform 0.2s ease-in-out;
+}
+
+.settings__media-add:hover {
+  border-color: color-mix(in srgb, var(--settings-brand) 55%, var(--line));
+  transform: translateY(-2px);
+}
+
+.settings__media-add-mark {
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.settings__media-add strong {
+  font-size: 0.88rem;
+  letter-spacing: -0.01em;
+}
+
+.settings__media-add em {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.settings__media-add input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.settings__media-add.is-busy {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.settings__media-empty {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--settings-soft) 40%, var(--surface));
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.settings__media-empty--soft {
+  margin-top: -0.25rem;
+  padding: 0;
+  background: transparent;
+  font-size: 0.84rem;
 }
 
 .settings__sheet {
@@ -311,9 +649,15 @@
   line-height: 1.45;
 }
 
-.settings__hint strong {
+.settings__hint strong,
+.settings__hint a {
   color: var(--settings-brand-text);
   font-weight: 800;
+}
+
+.settings__hint a {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
 }
 
 .settings__sheet input,
@@ -509,7 +853,7 @@
 .settings__plan strong {
   display: block;
   margin-top: 0.25rem;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.7rem;
   font-weight: 640;
   letter-spacing: -0.03em;
@@ -618,7 +962,7 @@
 }
 
 .settings__notify-index {
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.55rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -638,7 +982,7 @@
 
 .settings__notify-head h2 {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.35rem;
   font-weight: 640;
   letter-spacing: -0.03em;
@@ -659,7 +1003,7 @@
 }
 
 .settings__notify-meta strong {
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.55rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -908,7 +1252,7 @@
 
 .settings__legal-tabs button span {
   color: var(--accent, #f2a33a);
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -953,7 +1297,7 @@
 
 .settings__modal-panel h2 {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.25rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1033,6 +1377,18 @@
   }
 }
 
+@keyframes settings-media-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 :root[data-theme='dark'] .settings {
   --settings-ink: var(--fg);
   --settings-soft: color-mix(in srgb, var(--settings-brand) 26%, var(--surface));
@@ -1061,6 +1417,7 @@
 :root[data-theme='dark'] .settings .settings__eyebrow,
 :root[data-theme='dark'] .settings .settings__notify-meta strong,
 :root[data-theme='dark'] .settings .settings__hint strong,
+:root[data-theme='dark'] .settings .settings__hint a,
 :root[data-theme='dark'] .settings .settings__ghost,
 :root[data-theme='dark'] .settings .settings__links li a {
   color: var(--settings-brand-text);
@@ -1068,6 +1425,15 @@
 
 :root[data-theme='dark'] .settings .settings__primary {
   color: var(--site-on, #fff);
+}
+
+:root[data-theme='dark'] .settings .settings__file:not(.settings__file--primary) {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--settings-brand-text);
+}
+
+:root[data-theme='dark'] .settings .settings__media .settings__sheet {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
 }
 
 :root[data-theme='dark'] .settings .settings__switch span {
@@ -1123,6 +1489,7 @@
   :root:not([data-theme='light']) .settings .settings__eyebrow,
   :root:not([data-theme='light']) .settings .settings__notify-meta strong,
   :root:not([data-theme='light']) .settings .settings__hint strong,
+  :root:not([data-theme='light']) .settings .settings__hint a,
   :root:not([data-theme='light']) .settings .settings__ghost,
   :root:not([data-theme='light']) .settings .settings__links li a {
     color: var(--settings-brand-text);
@@ -1163,12 +1530,27 @@
   .settings__notify-channel,
   .settings__notify-foot,
   .settings__wash,
-  .settings--notify .settings__intro h1::after {
+  .settings--notify .settings__intro h1::after,
+  .settings__media-tile {
     animation: none;
   }
 
-  .settings__primary:hover:not(:disabled) {
+  .settings .home-reveal {
+    opacity: 1;
+    transition: none;
+  }
+
+  .settings__primary:hover:not(:disabled),
+  .settings__file:hover,
+  .settings__media-shot.has-image:hover,
+  .settings__media-tile:hover .settings__media-tile-shot,
+  .settings__media-add:hover,
+  .settings__media-tile-remove {
     transform: none;
+  }
+
+  .settings__media-tile-remove {
+    opacity: 1;
   }
 }
 

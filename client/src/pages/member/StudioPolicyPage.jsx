@@ -115,6 +115,8 @@ export default function StudioPolicyPage({ kind = 'privacy' }) {
       email: tenant.email,
       phone: tenant.phone,
       address: tenant.address,
+      niche: tenant.niche,
+      nicheCustom: tenant.nicheCustom,
     });
     setDraft(generated[kind] || '');
   }

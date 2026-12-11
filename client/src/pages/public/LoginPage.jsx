@@ -67,6 +67,9 @@ function LoginShell({ done = false, children }) {
         <span className="login__orb login__orb--a" />
         <span className="login__orb login__orb--b" />
         <span className="login__grain" />
+        <span className="login__watermark">
+          <BrandWordmark slot="watermark" tone="dark" decorative />
+        </span>
       </div>
       <div className="login__layout">
         <aside className="login__spine" aria-hidden="true">

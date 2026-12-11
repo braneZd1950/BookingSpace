@@ -2,7 +2,7 @@
 
 Jednostavan indeks na hrvatskom. Počni od **što trebaš**, ne od broja datoteke.
 
-Brand u aplikaciji: **Blizari** (repo / Expo slug mogu još zvati `bookingspace` / `anyminutes`).
+Brand u aplikaciji: **Blizari**. Expo slug: `blizari`. Android package: `hr.blizari.app`.
 
 ---
 
@@ -18,6 +18,9 @@ Brand u aplikaciji: **Blizari** (repo / Expo slug mogu još zvati `bookingspace`
 | Kompletno testiranje | [23 — E2E + security](23-e2e-deep-security.md) |
 | Zatvoreni pilot (1–2 partnera) | [24 — Closed pilot](24-closed-pilot.md) |
 | Sentry analiza (web/API/mobile) | [25 — Sentry pilot](25-sentry-pilot-analysis.md) |
+| Zaštita baze / backup / DR | [DATABASE_SECURITY](DATABASE_SECURITY.md) · [BACKUP_POLICY](BACKUP_POLICY.md) · [DISASTER_RECOVERY](DISASTER_RECOVERY.md) |
+| Odgovor na incident | [SECURITY_INCIDENT_RESPONSE](SECURITY_INCIDENT_RESPONSE.md) |
+| Program sigurnosti (koraci) | [PLATFORM_SECURITY_PROGRAM](PLATFORM_SECURITY_PROGRAM.md) |
 | Mobilna app (RN/Expo) | [../mobile/docs/README.md](../mobile/docs/README.md) |
 
 ```bash
@@ -57,7 +60,9 @@ npm test
 
 1. [23 — Dubinski E2E + security](23-e2e-deep-security.md)  
 2. [21 — Limits](21-limits-testing.md)  
-3. [../mobile/docs/e2e-maestro.md](../mobile/docs/e2e-maestro.md)  
+3. [PLATFORM_SECURITY_PROGRAM](PLATFORM_SECURITY_PROGRAM.md) — redoslijed pojačanja  
+4. [DATABASE_SECURITY](DATABASE_SECURITY.md) · [BACKUP_POLICY](BACKUP_POLICY.md) · [DISASTER_RECOVERY](DISASTER_RECOVERY.md) · [SECURITY_INCIDENT_RESPONSE](SECURITY_INCIDENT_RESPONSE.md)  
+5. [../mobile/docs/e2e-maestro.md](../mobile/docs/e2e-maestro.md)  
 
 ---
 
@@ -97,6 +102,11 @@ npm test
 | [15](15-niches-playroom-wellness.md) | Niše (kasnije) |
 | [19](19-security-maintenance.md) | Ops sigurnost |
 | [21](21-limits-testing.md) | Limits test |
+| [DATABASE_SECURITY](DATABASE_SECURITY.md) | Atlas / DB zaštita |
+| [BACKUP_POLICY](BACKUP_POLICY.md) | Dual backup politika |
+| [DISASTER_RECOVERY](DISASTER_RECOVERY.md) | Oporavak |
+| [SECURITY_INCIDENT_RESPONSE](SECURITY_INCIDENT_RESPONSE.md) | Incident runbook |
+| [PLATFORM_SECURITY_PROGRAM](PLATFORM_SECURITY_PROGRAM.md) | Program sigurnosti korisnika i platforme |
 
 ### Lean
 

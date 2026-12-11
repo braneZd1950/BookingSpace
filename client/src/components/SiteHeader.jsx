@@ -94,17 +94,6 @@ function IconAbout() {
   );
 }
 
-function IconFeatures() {
-  return (
-    <NavIcon>
-      <rect x="4" y="5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <rect x="13" y="5" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <rect x="4" y="14" width="7" height="5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" />
-      <rect x="13" y="14" width="7" height="5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="2" />
-    </NavIcon>
-  );
-}
-
 function IconDiscover() {
   return (
     <NavIcon>
@@ -255,7 +244,6 @@ export default function SiteHeader() {
         </Link>
         <nav className="site-header__nav" aria-label="Račun">
           <NavItem to="/" label="Početna" icon={<IconSteps />} />
-          <NavItem to="/funkcionalnosti" label="Funkcije" icon={<IconFeatures />} />
           <NavItem to="/za-koga-je-blizari" label="Za koga" icon={<IconDiscover />} />
           <NavItem to="/cijene" label="Cijene" icon={<IconHelp />} />
           <NavItem to="/o-nama" label="O nama" icon={<IconAbout />} />
@@ -283,7 +271,6 @@ export default function SiteHeader() {
       </Link>
       <nav className="site-header__nav" aria-label="Navigacija">
         <NavItem to="/" label="Početna" icon={<IconSteps />} />
-        <NavItem to="/funkcionalnosti" label="Funkcije" icon={<IconFeatures />} />
         <NavItem to="/za-koga-je-blizari" label="Za koga" icon={<IconDiscover />} />
         <NavItem to="/cijene" label="Cijene" icon={<IconHelp />} />
         <NavItem to="/o-nama" label="O nama" icon={<IconAbout />} />

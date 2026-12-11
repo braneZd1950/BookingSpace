@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import BrandWordmark from '../../components/BrandWordmark.jsx';
 import MarketingIconCards from '../../components/marketing/MarketingIconCards.jsx';
+import ScrollReveal from '../../components/ScrollReveal.jsx';
 import SeoHead from '../../components/SeoHead.jsx';
 import { HOME_FAQS } from '../../content/homeFaqs.js';
 import { BRAND } from '../../lib/brand.js';
@@ -149,7 +150,14 @@ export default function HomePage() {
         jsonLd={[organizationJsonLd(), websiteJsonLd(), softwareApplicationJsonLd()]}
       />
       <section className="home__hero" aria-labelledby="home-brand">
-        <div className="home__hero-shade" aria-hidden="true" />
+        <div className="home__atmosphere" aria-hidden="true">
+          <span className="home__orb home__orb--a" />
+          <span className="home__orb home__orb--b" />
+          <span className="home__grain" />
+          <span className="home__watermark">
+            <BrandWordmark slot="watermark" tone="dark" decorative />
+          </span>
+        </div>
         <div className="home__calendars" aria-hidden="true">
           {calendars.map((sheet, index) => (
             <article key={sheet.month} className={`home__cal home__cal--${index + 1}`}>
@@ -251,7 +259,7 @@ export default function HomePage() {
         ) : null}
       </section>
 
-      <section className="home__block" aria-labelledby="home-problem">
+      <ScrollReveal className="home__block" aria-labelledby="home-problem">
         <h2 id="home-problem">Vaš dan je previše vrijedan za stalno dogovaranje</h2>
         <div className="home__prose">
           <p>Poznajete li ovu svakodnevicu?</p>
@@ -270,9 +278,9 @@ export default function HomePage() {
           </p>
           <p className="home__prose-strong">Vrijeme je da to pojednostavimo.</p>
         </div>
-      </section>
+      </ScrollReveal>
 
-      <section
+      <ScrollReveal
         id="prednosti"
         className="home__block home__block--wide home__anchor home__offer"
         aria-labelledby="home-features"
@@ -294,9 +302,9 @@ export default function HomePage() {
           <p className="home__offer-close-kicker">{BRAND.sloganHr}</p>
           <p>Manje vremena na organizaciju. Više vremena za ono što je zaista važno.</p>
         </div>
-      </section>
+      </ScrollReveal>
 
-      <section className="home__block home__block--wide" aria-labelledby="home-industries">
+      <ScrollReveal className="home__block home__block--wide" aria-labelledby="home-industries">
         <h2 id="home-industries">Jedna platforma. Različite djelatnosti.</h2>
         <p className="home__edge-lead">
           Blizari nije napravljen samo za jednu vrstu usluge. Ako radite s
@@ -319,9 +327,9 @@ export default function HomePage() {
             a ne da vas stavljamo u javni katalog usluga.
           </p>
         </div>
-      </section>
+      </ScrollReveal>
 
-      <section className="home__block" aria-labelledby="home-page">
+      <ScrollReveal className="home__block" aria-labelledby="home-page">
         <h2 id="home-page">Vaše poslovanje dobiva vlastitu online stranicu</h2>
         <div className="home__prose">
           <p>
@@ -347,9 +355,9 @@ export default function HomePage() {
           <code className="home__code">/s/vase-poslovanje</code>
         </p>
         <p className="home__prose-strong">Vaša stranica. Vaše usluge. Vaši klijenti.</p>
-      </section>
+      </ScrollReveal>
 
-      <section className="home__split" aria-labelledby="home-clients">
+      <ScrollReveal className="home__split" aria-labelledby="home-clients">
         <div>
           <h2 id="home-clients">Jednostavno za vas. Jednostavno za vaše klijente.</h2>
           <p>
@@ -383,9 +391,9 @@ export default function HomePage() {
             Vi vodite posao. Mi pomažemo da ga lakše organizirate.
           </p>
         </div>
-      </section>
+      </ScrollReveal>
 
-      <section
+      <ScrollReveal
         id="kako"
         className="home__block home__block--wide home__anchor"
         aria-labelledby="home-how"
@@ -407,9 +415,9 @@ export default function HomePage() {
             Napravite svoju Blizari stranicu
           </Link>
         </div>
-      </section>
+      </ScrollReveal>
 
-      <section className="home__block" aria-labelledby="home-story">
+      <ScrollReveal className="home__block" aria-labelledby="home-story">
         <h2 id="home-story">Više vremena za posao koji volite</h2>
         <div className="home__prose">
           <p>
@@ -429,9 +437,9 @@ export default function HomePage() {
         <Link className="home__text-link" to="/o-nama">
           Upoznajte Blizari
         </Link>
-      </section>
+      </ScrollReveal>
 
-      <section className="home__block" aria-labelledby="home-seo-links">
+      <ScrollReveal className="home__block" aria-labelledby="home-seo-links">
         <h2 id="home-seo-links">Za različite djelatnosti i potrebe</h2>
         <p>
           Pogledajte kako Blizari pomaže konkretnim vrstama poslovanja i što
@@ -447,9 +455,9 @@ export default function HomePage() {
           <li><Link to="/funkcionalnosti">Funkcionalnosti</Link></li>
           <li><Link to="/cijene">Cijene (pilot)</Link></li>
         </ul>
-      </section>
+      </ScrollReveal>
 
-      <section className="home__close" aria-labelledby="home-close">
+      <ScrollReveal className="home__close" aria-labelledby="home-close">
         <h2 id="home-close">Vaš posao zaslužuje jednostavniju organizaciju.</h2>
         <p>
           Napravite svoju stranicu i vodite raspored, članove i rezervacije na
@@ -466,9 +474,9 @@ export default function HomePage() {
         <p className="home__trust home__trust--close">
           Postavite jednom. Koristite svaki dan.
         </p>
-      </section>
+      </ScrollReveal>
 
-      <section
+      <ScrollReveal
         id="faq"
         className="home__block home__block--wide home__anchor home__faq-block"
         aria-labelledby="home-faq"
@@ -503,7 +511,7 @@ export default function HomePage() {
             .
           </p>
         </div>
-      </section>
+      </ScrollReveal>
     </main>
   );
 }

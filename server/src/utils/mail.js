@@ -55,7 +55,7 @@ export async function verifyMail() {
 }
 
 export async function sendMail({ to, subject, text, html }) {
-  const from = env.smtp.from || 'anyminutes <noreply@anyminutes.local>';
+  const from = env.smtp.from || 'Blizari <noreply@blizari.local>';
   const transport = getTransporter();
 
   if (!transport) {
@@ -215,7 +215,7 @@ export async function sendMemberInviteEmail({
   const html = renderEmailShell({
     brandTitle: safeStudio,
     eyebrow: 'Pristup članu',
-    footerLabel: 'anyminutes · rezervacije za studio',
+    footerLabel: 'Blizari · rezervacije za studio',
     bodyHtml: `
             ${greeting(safeName)}
             ${bodyParagraph(`Otvoren vam je račun za rezervaciju termina u studiju
@@ -249,11 +249,11 @@ export async function sendPlatformStaffInviteEmail({
   const origin = env.clientOrigin.replace(/\/$/, '');
   const loginUrl = `${origin}/login`;
   const adminUrl = `${origin}/admin`;
-  const subject = 'Vaša prijava — anyminutes platforma';
+  const subject = 'Vaša prijava — Blizari platforma';
   const text = [
     `Pozdrav ${memberName},`,
     '',
-    'Otvoren vam je račun djelatnika na anyminutes platformi.',
+    'Otvoren vam je račun djelatnika na Blizari platformi.',
     'Ispod su podaci za prvu prijavu — lozinku je automatski generirao sustav.',
     '',
     `E-pošta: ${to}`,
@@ -273,12 +273,12 @@ export async function sendPlatformStaffInviteEmail({
   const safeAdmin = escapeAttr(adminUrl);
 
   const html = renderEmailShell({
-    brandTitle: 'anyminutes',
+    brandTitle: 'Blizari',
     eyebrow: 'Pristup platformi',
-    footerLabel: 'anyminutes · platform staff',
+    footerLabel: 'Blizari · platform staff',
     bodyHtml: `
             ${greeting(safeName)}
-            ${bodyParagraph('Otvoren vam je račun djelatnika na anyminutes platformi.')}
+            ${bodyParagraph('Otvoren vam je račun djelatnika na Blizari platformi.')}
             ${detailCard(`
               ${detailRow('E-pošta', safeEmail)}
               ${detailRow('Privremena lozinka', safePassword, { last: true, mono: true })}
@@ -300,11 +300,11 @@ export async function sendPasswordResetEmail({
   memberName,
   resetUrl,
 }) {
-  const subject = 'Oporavak lozinke — anyminutes';
+  const subject = 'Oporavak lozinke — Blizari';
   const text = [
     `Pozdrav ${memberName},`,
     '',
-    'Zatražen je oporavak lozinke za vaš anyminutes račun (član ili studio).',
+    'Zatražen je oporavak lozinke za vaš Blizari račun (član ili studio).',
     'Link vrijedi 60 minuta.',
     '',
     'Postavite novu lozinku:',
@@ -320,9 +320,9 @@ export async function sendPasswordResetEmail({
   const safeUrlText = escapeHtml(resetUrl);
 
   const html = renderEmailShell({
-    brandTitle: 'anyminutes',
+    brandTitle: 'Blizari',
     eyebrow: 'Oporavak lozinke',
-    footerLabel: 'anyminutes · sigurnost računa',
+    footerLabel: 'Blizari · sigurnost računa',
     bodyHtml: `
             ${greeting(safeName)}
             ${bodyParagraph(`Zatražen je oporavak lozinke za vaš račun (član ili studio).
@@ -438,9 +438,9 @@ export async function sendSubscriptionWarningEmail({
   const planValue = `${safePlan}${amount ? ` · ${escapeHtml(String(amount))} ${escapeHtml(currency || 'EUR')}` : ''}`;
 
   const html = renderEmailShell({
-    brandTitle: 'anyminutes',
+    brandTitle: 'Blizari',
     eyebrow: 'Obnova pretplate',
-    footerLabel: 'anyminutes · pretplata partnera',
+    footerLabel: 'Blizari · pretplata partnera',
     bodyHtml: `
             ${greeting(safeName)}
             ${bodyParagraph(`Pretplata za studio <strong style="color:#0b3d4a">${safeStudio}</strong> ${escapeHtml(leftText)}.`)}
@@ -476,23 +476,23 @@ export async function sendSubscriptionInvoiceEmail({
     '',
     draft
       ? 'Ovo je pripremna obavijest o e-računu. Puni e-račun bit će uveden nakon završetka testiranja.'
-      : 'U prilogu / ispod su podaci e-računa za pretplatu anyminutes.',
+      : 'U prilogu / ispod su podaci e-računa za pretplatu Blizari.',
     '',
     `Studio: ${studioName}`,
     `Plan: ${plan || 'pilot'}`,
     `Iznos: ${amount || 0} ${currency || 'EUR'}`,
     `Pretplata do: ${validUntil || '—'}`,
     '',
-    'Hvala što koristite anyminutes.',
+    'Hvala što koristite Blizari.',
   ].join('\n');
 
   const safeName = escapeHtml(contactName);
   const safeStudio = escapeHtml(studioName);
 
   const html = renderEmailShell({
-    brandTitle: 'anyminutes',
+    brandTitle: 'Blizari',
     eyebrow: draft ? 'E-račun · priprema' : 'E-račun',
-    footerLabel: 'anyminutes · naplata partnera',
+    footerLabel: 'Blizari · naplata partnera',
     bodyHtml: `
             ${greeting(safeName)}
             ${bodyParagraph(draft
@@ -503,7 +503,7 @@ export async function sendSubscriptionInvoiceEmail({
               ${detailRow('Plan / iznos', `${escapeHtml(plan || 'pilot')} · ${escapeHtml(String(amount || 0))} ${escapeHtml(currency || 'EUR')}`)}
               ${detailRow('Pretplata do', escapeHtml(validUntil || '—'), { last: true })}
             `)}
-            ${mutedNote(draft ? 'Ovaj dokument nije fiskalni račun.' : 'Hvala što koristite anyminutes.')}
+            ${mutedNote(draft ? 'Ovaj dokument nije fiskalni račun.' : 'Hvala što koristite Blizari.')}
 `,
   });
 
@@ -540,8 +540,8 @@ async function sendStaffBookingEmail({
     cancelled && cancelledBy ? `Otkazao: ${cancelledBy}` : '',
     '',
     cancelled
-      ? 'Provjerite kalendar u aplikaciji anyminutes.'
-      : 'Vidite je u kalendaru aplikacije anyminutes.',
+      ? 'Provjerite kalendar u aplikaciji Blizari.'
+      : 'Vidite je u kalendaru aplikacije Blizari.',
   ].filter(Boolean).join('\n');
 
   const safeName = escapeHtml(contactName);
@@ -559,16 +559,16 @@ async function sendStaffBookingEmail({
   if (safeBy) rows.push(detailRow('Otkazao', safeBy, { last: true }));
 
   const html = renderEmailShell({
-    brandTitle: 'anyminutes',
+    brandTitle: 'Blizari',
     eyebrow: cancelled ? 'Otkaz termina' : 'Nova rezervacija',
-    footerLabel: 'anyminutes · obavijest studija',
+    footerLabel: 'Blizari · obavijest studija',
     bodyHtml: `
             ${greeting(safeName)}
             ${bodyParagraph(cancelled
     ? `Rezervacija u studiju <strong style="color:#0b3d4a">${safeStudio}</strong> je otkazana.`
     : `Nova rezervacija u studiju <strong style="color:#0b3d4a">${safeStudio}</strong>.`)}
             ${detailCard(rows.join(''))}
-            ${cancelled ? mutedNote('Provjerite kalendar u aplikaciji anyminutes.') : ''}
+            ${cancelled ? mutedNote('Provjerite kalendar u aplikaciji Blizari.') : ''}
 `,
   });
 
@@ -641,7 +641,7 @@ async function sendMemberBookingEmail({
   const html = renderEmailShell({
     brandTitle: safeStudio,
     eyebrow: confirmed ? 'Potvrda termina' : 'Otkaz termina',
-    footerLabel: confirmed ? 'anyminutes · potvrda članu' : 'anyminutes · obavijest članu',
+    footerLabel: confirmed ? 'Blizari · potvrda članu' : 'Blizari · obavijest članu',
     bodyHtml: `
             ${greeting(safeName)}
             ${bodyParagraph(confirmed

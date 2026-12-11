@@ -9,7 +9,7 @@ Indeks: [README.md](README.md) · Web: [../../docs/11-cursor-instructions.md](..
 1. Pročitaj [07-status.md](07-status.md) i aktivnu [lean fazu](lean/README.md).  
 2. Najmanja promjena koja zatvara fazu.  
 3. API gap → zabilježi u [../../docs/lean/backend-status.md](../../docs/lean/backend-status.md), pa tek kod.  
-4. UI copy na **hrvatskom**. Brand: **anyminutes**.  
+4. UI copy na **hrvatskom**. Brand: **Blizari**.  
 5. Ne dupliciraj autorizaciju samo u UI-u.
 
 ---

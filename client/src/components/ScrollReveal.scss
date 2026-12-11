@@ -1,0 +1,16 @@
+/* Opacity only on the observed root — transform here caused IO thrash / freezes. */
+.home-reveal {
+  opacity: 0;
+  transition: opacity 0.7s ease-in-out;
+}
+
+.home-reveal.is-in {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-reveal {
+    opacity: 1;
+    transition: none;
+  }
+}

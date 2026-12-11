@@ -6,7 +6,7 @@ import { StyleSheet } from 'react-native';
  */
 export const studioUiStyles = StyleSheet.create({
   title: {
-    fontFamily: 'CormorantGaramond_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 40,
     lineHeight: 44,
     letterSpacing: -0.6,
@@ -14,7 +14,7 @@ export const studioUiStyles = StyleSheet.create({
     marginBottom: 8,
   },
   leadTight: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.66)',
@@ -77,33 +77,33 @@ export const studioUiStyles = StyleSheet.create({
     borderColor: 'rgba(251, 191, 36, 0.35)',
   },
   statLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 10,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     color: 'rgba(232, 242, 239, 0.42)',
   },
   statValue: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 18,
     color: '#E8F2EF',
   },
   fixtureBanner: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     lineHeight: 18,
     color: 'rgba(251, 191, 36, 0.95)',
     marginBottom: 10,
   },
   notice: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     lineHeight: 19,
     color: '#14B8A6',
     marginBottom: 12,
   },
   error: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     lineHeight: 19,
     color: 'rgba(251, 113, 133, 0.95)',
@@ -121,7 +121,7 @@ export const studioUiStyles = StyleSheet.create({
     transformOrigin: 'top center',
   },
   formHint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     lineHeight: 19,
     color: 'rgba(232, 242, 239, 0.55)',
@@ -129,7 +129,7 @@ export const studioUiStyles = StyleSheet.create({
     marginBottom: 4,
   },
   fieldLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 0.8,
     textTransform: 'uppercase',
@@ -142,7 +142,7 @@ export const studioUiStyles = StyleSheet.create({
     borderColor: 'rgba(232, 242, 239, 0.22)',
     borderRadius: 8,
     paddingHorizontal: 12,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     color: '#F7FCFA',
     backgroundColor: 'rgba(10, 20, 18, 0.45)',
@@ -153,7 +153,7 @@ export const studioUiStyles = StyleSheet.create({
     borderColor: 'rgba(232, 242, 239, 0.16)',
     borderRadius: 8,
     paddingHorizontal: 12,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: '#F7FCFA',
     backgroundColor: 'rgba(10, 20, 18, 0.35)',
@@ -180,7 +180,7 @@ export const studioUiStyles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.12)',
   },
   segmentTabLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.55)',
   },
@@ -207,7 +207,7 @@ export const studioUiStyles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.12)',
   },
   presetLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.6)',
   },
@@ -225,7 +225,7 @@ export const studioUiStyles = StyleSheet.create({
     marginTop: 4,
   },
   primaryLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#042F2E',
   },
@@ -249,7 +249,7 @@ export const studioUiStyles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.12)',
   },
   filterLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.55)',
   },
@@ -257,7 +257,7 @@ export const studioUiStyles = StyleSheet.create({
     color: '#14B8A6',
   },
   sectionLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -287,20 +287,20 @@ export const studioUiStyles = StyleSheet.create({
     minWidth: 0,
   },
   factLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 0.6,
     textTransform: 'uppercase',
     color: 'rgba(232, 242, 239, 0.42)',
   },
   factValue: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 15,
     lineHeight: 21,
     color: '#E8F2EF',
   },
   factMuted: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     color: 'rgba(232, 242, 239, 0.42)',
   },
   inputCompact: {
@@ -310,7 +310,7 @@ export const studioUiStyles = StyleSheet.create({
     borderColor: 'rgba(232, 242, 239, 0.22)',
     borderRadius: 8,
     paddingHorizontal: 12,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     color: '#F7FCFA',
     backgroundColor: 'rgba(10, 20, 18, 0.45)',
@@ -325,19 +325,19 @@ export const studioUiStyles = StyleSheet.create({
   },
   listHeadCopy: { flex: 1, minWidth: 0 },
   listDay: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 15,
     color: '#E8F2EF',
     marginTop: -4,
   },
   count: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.48)',
     paddingBottom: 2,
   },
   countStrong: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     color: '#14B8A6',
   },
   loadingRow: {
@@ -347,7 +347,7 @@ export const studioUiStyles = StyleSheet.create({
     paddingVertical: 12,
   },
   hint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.55)',
   },
@@ -365,12 +365,12 @@ export const studioUiStyles = StyleSheet.create({
     marginBottom: 4,
   },
   emptyTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 18,
     color: '#E8F2EF',
   },
   emptyBody: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 23,
     color: 'rgba(232, 242, 239, 0.64)',
@@ -396,7 +396,7 @@ export const studioUiStyles = StyleSheet.create({
     marginTop: 2,
   },
   avatarText: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#14B8A6',
   },
@@ -413,12 +413,12 @@ export const studioUiStyles = StyleSheet.create({
   rowName: {
     flex: 1,
     minWidth: 0,
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 16,
     color: '#F7FCFA',
   },
   badge: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 0.3,
     textTransform: 'uppercase',
@@ -426,12 +426,12 @@ export const studioUiStyles = StyleSheet.create({
   badgeOk: { color: '#14B8A6' },
   badgeMuted: { color: 'rgba(232, 242, 239, 0.45)' },
   rowMeta: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.72)',
   },
   rowDates: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.42)',
   },
@@ -452,7 +452,7 @@ export const studioUiStyles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.08)',
   },
   actionLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 12,
     color: '#14B8A6',
   },
@@ -461,7 +461,7 @@ export const studioUiStyles = StyleSheet.create({
     backgroundColor: 'rgba(251, 113, 133, 0.08)',
   },
   actionDangerLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 12,
     color: '#FCA5A5',
   },
@@ -491,12 +491,12 @@ export const studioUiStyles = StyleSheet.create({
     borderColor: '#14B8A6',
   },
   checkLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.78)',
   },
   cancelHint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.48)',
     marginTop: -2,
@@ -516,7 +516,7 @@ export const studioUiStyles = StyleSheet.create({
     paddingVertical: 4,
   },
   textLinkLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#14B8A6',
   },

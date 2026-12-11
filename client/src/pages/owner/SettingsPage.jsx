@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { Link, useNavigate, useOutletContext } from 'react-router-dom';
+import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   useChangePasswordMutation,
   useGetMeQuery,
@@ -11,12 +11,20 @@ import {
   useListServicesQuery,
   useUpdateServiceMutation,
 } from '../../api/serviceApi.js';
-import { useUpdateSiteMutation, useUpdateTenantMutation } from '../../api/tenantApi.js';
+import {
+  useRemoveGalleryImageMutation,
+  useUpdateSiteMutation,
+  useUpdateTenantMutation,
+  useUploadImageMutation,
+} from '../../api/tenantApi.js';
 import { clearSession } from '../../lib/clearSession.js';
-import { saveStudio } from '../../lib/studio.js';
+import { mediaUrl, saveStudio } from '../../lib/studio.js';
 import { studioHost } from './siteTemplates.js';
+import { applyStudioFromTenant } from './studioSync.js';
 import { generateAllStudioLegal } from './studioLegal.js';
+import GalleryLightbox from '../../components/GalleryLightbox.jsx';
 import PasswordField from '../../components/PasswordField.jsx';
+import ScrollReveal from '../../components/ScrollReveal.jsx';
 import {
   AddressCityFields,
   NotifyChannelHeader,
@@ -48,12 +56,17 @@ const PREFS_KEY = 'bookingspace.prefs';
 
 const sections = [
   { id: 'business', label: 'Poslovanje' },
+  { id: 'media', label: 'Slike' },
   { id: 'account', label: 'Račun' },
   { id: 'security', label: 'Sigurnost' },
   { id: 'privacy', label: 'Privatnost' },
   { id: 'billing', label: 'Pretplata' },
   { id: 'notifications', label: 'Obavijesti' },
 ];
+
+const GALLERY_MAX = 24;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 const LEGAL_DOCS = [
   { id: 'privacy', index: '01', label: 'Privatnost', title: 'Politika privatnosti' },
@@ -67,6 +80,8 @@ function studioLegalSource(studio, form = {}) {
     email: form.email || studio.email || '',
     phone: form.phone || studio.phone || '',
     address: form.address || studio.address || '',
+    niche: form.niche || studio.niche || '',
+    nicheCustom: form.nicheCustom || studio.nicheCustom || '',
   };
 }
 
@@ -145,7 +160,11 @@ export default function SettingsPage() {
   const { studio } = useOutletContext();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [tab, setTab] = useState('business');
+  const [searchParams] = useSearchParams();
+  const initialTab = sections.some((item) => item.id === searchParams.get('tab'))
+    ? searchParams.get('tab')
+    : 'business';
+  const [tab, setTab] = useState(initialTab);
   const [form, setForm] = useState(() => fromStudio(studio));
   const [account, setAccount] = useState({ name: '', email: '', phone: '' });
   const [password, setPassword] = useState({
@@ -167,8 +186,23 @@ export default function SettingsPage() {
   const pushClient = import.meta.env.VITE_APP_SHELL === 'mobile' ? 'mobile' : 'web';
   const [updateTenant, { isLoading: savingBusiness }] = useUpdateTenantMutation();
   const [updateSite, { isLoading: savingLegal }] = useUpdateSiteMutation();
+  const [uploadImage, { isLoading: uploadingImage }] = useUploadImageMutation();
+  const [removeGalleryImage, { isLoading: removingGallery }] = useRemoveGalleryImageMutation();
   const [updateMe, { isLoading: savingAccount }] = useUpdateMeMutation();
   const [changePassword, { isLoading: savingPassword }] = useChangePasswordMutation();
+  const [mediaBusy, setMediaBusy] = useState('');
+  const [galleryPreview, setGalleryPreview] = useState(-1);
+  const galleryImages = Array.isArray(studio.siteSettings?.gallery)
+    ? studio.siteSettings.gallery
+    : [];
+  const galleryFull = galleryImages.length >= GALLERY_MAX;
+  const galleryShots = galleryImages
+    .map((item) => ({
+      key: item.publicId || item.url,
+      src: mediaUrl(item.url),
+      alt: item.alt || '',
+    }))
+    .filter((item) => item.src);
   const [legal, setLegal] = useState(() => resolveLegalState(studio));
   const [legalTab, setLegalTab] = useState('privacy');
   const [legalConfirmOpen, setLegalConfirmOpen] = useState(false);
@@ -251,6 +285,13 @@ export default function SettingsPage() {
   }
 
   useEffect(() => {
+    const next = searchParams.get('tab');
+    if (next && sections.some((item) => item.id === next)) {
+      setTab(next);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     if (!user) return;
     setAccount({
       name: user.name || '',
@@ -291,6 +332,87 @@ export default function SettingsPage() {
     setTab(id);
     setMessage({ type: '', text: '' });
     setOpenClock('');
+    setMediaBusy('');
+  }
+
+  function mediaErrorMessage(error) {
+    if (error?.status === 'FETCH_ERROR') return 'Poslužitelj nije dostupan.';
+    if (error?.status === 401) return 'Prijavite se pa pokušajte ponovno.';
+    if (error?.data?.code === 'PAYLOAD_TOO_LARGE') return 'Slika je veća od 5 MB.';
+    if (error?.data?.code === 'UNSUPPORTED_MEDIA') return 'Slika treba biti JPG, PNG ili WebP.';
+    if (error?.data?.code === 'GALLERY_LIMIT') return `Galerija može imati najviše ${GALLERY_MAX} slika.`;
+    return 'Slika nije spremljena. Pokušajte ponovno.';
+  }
+
+  function assertImageFile(file) {
+    if (!file) return 'Odaberite sliku.';
+    if (!IMAGE_TYPES.includes(file.type)) return 'Slika treba biti JPG, PNG ili WebP.';
+    if (file.size > IMAGE_MAX_BYTES) return 'Slika je veća od 5 MB.';
+    return '';
+  }
+
+  async function uploadStudioImage(file, purpose, busyKey, okText) {
+    const problem = assertImageFile(file);
+    if (problem) {
+      note('error', problem);
+      return;
+    }
+    if (!ready) {
+      note('error', 'Studio još nije u bazi. Otvorite ga registracijom.');
+      return;
+    }
+    setMediaBusy(busyKey);
+    try {
+      const result = await uploadImage({ id: studio.id, file, purpose }).unwrap();
+      applyStudioFromTenant(result.tenant);
+      note('ok', okText);
+    } catch (error) {
+      note('error', mediaErrorMessage(error));
+    } finally {
+      setMediaBusy('');
+    }
+  }
+
+  async function onHeroPick(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    await uploadStudioImage(file, 'hero', 'hero', 'Naslovna fotografija je spremljena.');
+  }
+
+  async function onLogoPick(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    await uploadStudioImage(file, 'logo', 'logo', 'Logo je spremljen.');
+  }
+
+  async function onGalleryPick(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (galleryFull) {
+      note('error', `Galerija može imati najviše ${GALLERY_MAX} slika.`);
+      return;
+    }
+    await uploadStudioImage(
+      file,
+      'gallery',
+      'gallery',
+      'Slika je dodana u galeriju i spremljena.',
+    );
+  }
+
+  async function onGalleryRemove(publicId) {
+    const key = String(publicId || '').trim();
+    if (!key || !ready) return;
+    setMediaBusy(`remove:${key}`);
+    try {
+      const result = await removeGalleryImage({ id: studio.id, publicId: key }).unwrap();
+      applyStudioFromTenant(result.tenant);
+      note('ok', 'Slika je uklonjena iz galerije.');
+    } catch (error) {
+      note('error', mediaErrorMessage(error));
+    } finally {
+      setMediaBusy('');
+    }
   }
 
   function changeBusiness(field, value) {
@@ -605,12 +727,13 @@ export default function SettingsPage() {
       </div>
 
       <div className="settings__stage">
-        <header className="settings__intro">
+        <ScrollReveal as="header" className="settings__intro" key={`intro-${tab}`}>
           <div>
             <p className="settings__eyebrow">{activeSection.label}</p>
             <h1>{studio.name || 'Postavke'}</h1>
             <p>
-              {tab === 'business' && 'Naziv, kontakt, radno vrijeme i rok otkaza koji vide članovi.'}
+              {tab === 'business' && 'Naziv, kontakt, radno vrijeme — usluge i cijenik uređujete u Usluge.'}
+              {tab === 'media' && 'Uredite vizualni izgled stranice — naslovnu fotografiju, logo i galeriju.'}
               {tab === 'account' && 'Podaci za prijavu, adresa studija i OIB za buduću naplatu.'}
               {tab === 'security' && 'Lozinka i sesija na ovom uređaju.'}
               {tab === 'privacy' && 'Kako se koriste podaci studija i gdje su pravila.'}
@@ -624,14 +747,25 @@ export default function SettingsPage() {
               <strong>{host}</strong>
             </p>
           ) : null}
-        </header>
+        </ScrollReveal>
 
         {flash.text ? (
           <p className={flash.type === 'ok' ? 'settings__ok' : 'settings__error'}>{flash.text}</p>
         ) : null}
 
         {tab === 'business' ? (
-          <form className="settings__sheet" onSubmit={saveBusiness}>
+          <form className="settings__business" onSubmit={saveBusiness}>
+            <ScrollReveal as="div" className="settings__sheet">
+              <h2>Usluge i cijenik</h2>
+              <p className="settings__hint">
+                Ponudu i cijene koje se vide na početnoj stranici uređujete u
+                {' '}
+                <Link to="/stranica/usluge">Usluge</Link>
+                . Aktivne usluge s cijenom automatski se prikazuju klijentima.
+              </p>
+            </ScrollReveal>
+
+            <ScrollReveal as="div" className="settings__sheet">
             <div className="settings__grid">
               <label className="settings__full">
                 Naziv
@@ -679,7 +813,9 @@ export default function SettingsPage() {
                 />
               </label>
             </div>
+            </ScrollReveal>
 
+            <ScrollReveal as="div" className="settings__sheet">
             <div className="settings__hours-block">
               <div className="settings__hours-head">
                 <h2>Radno vrijeme</h2>
@@ -735,7 +871,9 @@ export default function SettingsPage() {
                 })}
               </div>
             </div>
+            </ScrollReveal>
 
+            <ScrollReveal as="div" className="settings__sheet">
             <div className="settings__hours-block settings__hours-block--cancel">
               <h2>Otkazivanje termina</h2>
               <p className="settings__hint">
@@ -766,12 +904,155 @@ export default function SettingsPage() {
                 {savingBusiness ? 'Spremamo…' : 'Spremite poslovanje'}
               </button>
             </div>
+            </ScrollReveal>
           </form>
+        ) : null}
+
+        {tab === 'media' ? (
+          <div className="settings__stack settings__media">
+            <ScrollReveal as="section" className="settings__sheet" aria-labelledby="settings-hero-title">
+              <h2 id="settings-hero-title">Naslovna fotografija</h2>
+              <p className="settings__hint">
+                Prva slika koju klijenti vide na vrhu vaše stranice.
+              </p>
+              <div
+                className={[
+                  'settings__media-shot',
+                  studio.heroImageUrl ? 'has-image' : '',
+                ].filter(Boolean).join(' ')}
+                style={studio.heroImageUrl
+                  ? { backgroundImage: `url("${mediaUrl(studio.heroImageUrl)}")` }
+                  : undefined}
+                aria-hidden={Boolean(studio.heroImageUrl)}
+              >
+                {!studio.heroImageUrl ? <span>Još nema fotografije — prikazuje se zadani vizual</span> : null}
+              </div>
+              <label className={`settings__file${mediaBusy === 'hero' ? ' is-busy' : ''}`}>
+                {mediaBusy === 'hero'
+                  ? 'Spremamo…'
+                  : (studio.heroImageUrl ? 'Promijenite fotografiju' : 'Dodajte fotografiju')}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={Boolean(mediaBusy) || uploadingImage}
+                  onChange={onHeroPick}
+                />
+              </label>
+            </ScrollReveal>
+
+            <ScrollReveal as="section" className="settings__sheet" aria-labelledby="settings-logo-title">
+              <h2 id="settings-logo-title">Logo</h2>
+              <p className="settings__hint">
+                Prikazuje se uz naziv vašeg poslovanja.
+              </p>
+              <div className="settings__media-logo-row">
+                <div
+                  className={[
+                    'settings__media-mark',
+                    studio.logoUrl ? 'has-image' : '',
+                  ].filter(Boolean).join(' ')}
+                  style={studio.logoUrl
+                    ? { backgroundImage: `url("${mediaUrl(studio.logoUrl)}")` }
+                    : undefined}
+                  aria-hidden={Boolean(studio.logoUrl)}
+                >
+                  {!studio.logoUrl ? <span>Bez loga</span> : null}
+                </div>
+                <label className={`settings__file${mediaBusy === 'logo' ? ' is-busy' : ''}`}>
+                  {mediaBusy === 'logo' ? 'Spremamo…' : (studio.logoUrl ? 'Promijenite logo' : 'Dodajte logo')}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={Boolean(mediaBusy) || uploadingImage}
+                    onChange={onLogoPick}
+                  />
+                </label>
+              </div>
+            </ScrollReveal>
+
+            <ScrollReveal
+              as="section"
+              className="settings__sheet settings__sheet--gallery"
+              aria-labelledby="settings-gallery-title"
+            >
+              <div className="settings__media-gallery-head">
+                <div>
+                  <div className="settings__media-gallery-title">
+                    <h2 id="settings-gallery-title">Galerija</h2>
+                    <span className="settings__media-count" aria-label={`${galleryImages.length} od ${GALLERY_MAX} slika`}>
+                      {galleryImages.length}
+                      /
+                      {GALLERY_MAX}
+                    </span>
+                  </div>
+                  <p className="settings__hint">
+                    Fotografije prostora na vašoj stranici. Kliknite sliku za pregled.
+                  </p>
+                </div>
+              </div>
+
+              <ul className="settings__media-grid">
+                {galleryShots.map((item, index) => {
+                  const removing = mediaBusy === `remove:${item.key}`;
+                  return (
+                    <li key={item.key} className="settings__media-tile">
+                      <button
+                        type="button"
+                        className="settings__media-tile-shot"
+                        style={{ backgroundImage: `url("${item.src}")` }}
+                        aria-label={`Pregledajte fotografiju ${index + 1}`}
+                        onClick={() => setGalleryPreview(index)}
+                      />
+                      <button
+                        className="settings__media-tile-remove"
+                        type="button"
+                        disabled={Boolean(mediaBusy) || removingGallery || removing}
+                        aria-label={`Uklonite fotografiju ${index + 1}`}
+                        onClick={() => onGalleryRemove(item.key)}
+                      >
+                        {removing ? '…' : 'Uklonite'}
+                      </button>
+                    </li>
+                  );
+                })}
+
+                {!galleryFull ? (
+                  <li className="settings__media-tile settings__media-tile--add">
+                    <label
+                      className={[
+                        'settings__media-add',
+                        mediaBusy === 'gallery' ? 'is-busy' : '',
+                      ].filter(Boolean).join(' ')}
+                    >
+                      <span className="settings__media-add-mark" aria-hidden="true">+</span>
+                      <strong>{mediaBusy === 'gallery' ? 'Spremamo…' : 'Dodajte fotografiju'}</strong>
+                      <em>Vidljiva odmah na stranici</em>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={Boolean(mediaBusy) || uploadingImage}
+                        onChange={onGalleryPick}
+                      />
+                    </label>
+                  </li>
+                ) : null}
+              </ul>
+
+              {galleryPreview >= 0 ? (
+                <GalleryLightbox
+                  shots={galleryShots}
+                  index={galleryPreview}
+                  onClose={() => setGalleryPreview(-1)}
+                  onIndex={setGalleryPreview}
+                />
+              ) : null}
+            </ScrollReveal>
+          </div>
         ) : null}
 
         {tab === 'account' ? (
           <div className="settings__stack">
-            <form id="settings-account" className="settings__sheet" onSubmit={saveAccount}>
+            <ScrollReveal as="form" id="settings-account" className="settings__sheet" onSubmit={saveAccount}>
               <div className="settings__grid">
                 <label>
                   Ime i prezime
@@ -816,15 +1097,15 @@ export default function SettingsPage() {
               <p className="settings__fine">
                 OIB nije obavezan sada — trebat će ga kad uključimo plaćanje karticom i izdavanje računa.
               </p>
-            </form>
-            <div className="settings__sheet">
+            </ScrollReveal>
+            <ScrollReveal as="div" className="settings__sheet">
               <UiThemePicker
                 value={uiTheme}
                 onChange={saveUiTheme}
                 disabled={savingTheme || savingAccount}
               />
-            </div>
-            <div className="settings__actions">
+            </ScrollReveal>
+            <ScrollReveal as="div" className="settings__actions">
               <button
                 className="settings__primary"
                 type="submit"
@@ -833,13 +1114,13 @@ export default function SettingsPage() {
               >
                 {savingAccount || savingBusiness ? 'Spremamo…' : 'Spremite račun'}
               </button>
-            </div>
+            </ScrollReveal>
           </div>
         ) : null}
 
         {tab === 'security' ? (
           <div className="settings__stack">
-            <form className="settings__sheet" onSubmit={savePassword}>
+            <ScrollReveal as="form" className="settings__sheet" onSubmit={savePassword}>
               <h2>Lozinka</h2>
               <p className="settings__lead">Koristite jaku lozinku koju ne dijelite s osobljem.</p>
               <div className="settings__grid">
@@ -885,24 +1166,24 @@ export default function SettingsPage() {
                   {savingPassword ? 'Spremamo…' : 'Promijenite lozinku'}
                 </button>
               </div>
-            </form>
+            </ScrollReveal>
 
-            <div className="settings__sheet settings__sheet--danger">
+            <ScrollReveal as="div" className="settings__sheet settings__sheet--danger">
               <h2>Sesija</h2>
               <p className="settings__lead">Odjavom se briše lokalni pristup na ovom uređaju.</p>
               <button className="settings__danger-btn" type="button" onClick={logout}>
                 Odjavite se
               </button>
-            </div>
+            </ScrollReveal>
           </div>
         ) : null}
 
         {tab === 'privacy' ? (
           <div className="settings__stack">
-            <article className="settings__sheet">
+            <ScrollReveal as="article" className="settings__sheet">
               <PrivacyConsentPanel />
-            </article>
-            <article className="settings__sheet">
+            </ScrollReveal>
+            <ScrollReveal as="article" className="settings__sheet">
               <h2>Podaci studija</h2>
               <p className="settings__lead">
                 Podaci članova i rezervacija vezani su uz vaš studio i koriste se
@@ -915,8 +1196,8 @@ export default function SettingsPage() {
                 <li>Lozinke se ne spremaju u čitljivom obliku.</li>
                 <li>Povlačenjem privole banner se ponovno prikazuje dok se privola ne da.</li>
               </ul>
-            </article>
-            <form className="settings__sheet settings__legal" onSubmit={requestSaveLegal}>
+            </ScrollReveal>
+            <ScrollReveal as="form" className="settings__sheet settings__legal" onSubmit={requestSaveLegal}>
               <h2>Pravila i privatnost poslovanja</h2>
               <p className="settings__lead">
                 Ovdje uređujete dokumente vašeg poslovanja: privatnost, uvjete rezervacija i
@@ -982,7 +1263,7 @@ export default function SettingsPage() {
                   {savingLegal ? 'Spremamo…' : 'Spremi pravila studija'}
                 </button>
               </div>
-            </form>
+            </ScrollReveal>
 
             {legalConfirmOpen ? (
               <div
@@ -1026,7 +1307,7 @@ export default function SettingsPage() {
                 </div>
               </div>
             ) : null}
-            <article className="settings__sheet">
+            <ScrollReveal as="article" className="settings__sheet">
               <h2>Dokumenti Blizarija</h2>
               <p className="settings__lead">
                 Odvojeno od dokumenata vašeg poslovanja. Blizari zasebno obrađuje podatke
@@ -1038,13 +1319,13 @@ export default function SettingsPage() {
                 <li><Link to="/uvjeti">Uvjeti korištenja Blizarija</Link></li>
                 <li><Link to="/kolacici">Politika kolačića Blizarija</Link></li>
               </ul>
-            </article>
+            </ScrollReveal>
           </div>
         ) : null}
 
         {tab === 'billing' ? (
           <div className="settings__stack">
-            <article className="settings__sheet">
+            <ScrollReveal as="article" className="settings__sheet">
               <div className="settings__plan">
                 <div>
                   <em>Trenutni plan</em>
@@ -1059,20 +1340,20 @@ export default function SettingsPage() {
                 <li>Radno vrijeme i kontakt</li>
                 <li className="is-muted">Online plaćanje — kasnije</li>
               </ul>
-            </article>
-            <article className="settings__sheet">
+            </ScrollReveal>
+            <ScrollReveal as="article" className="settings__sheet">
               <h2>Naplata</h2>
               <p className="settings__lead">
                 Kartice, računi i salonska blagajna nisu dio trenutačnog pilota.
                 Online naplata dolazi kasnije.
               </p>
-            </article>
+            </ScrollReveal>
           </div>
         ) : null}
 
         {tab === 'notifications' ? (
           <form className="settings__sheet settings__sheet--notify" onSubmit={savePrefs}>
-            <article className="settings__notify-channel">
+            <ScrollReveal as="article" className="settings__notify-channel">
               <NotifyChannelHeader
                 index="01"
                 title="E-pošta"
@@ -1093,9 +1374,9 @@ export default function SettingsPage() {
                   ['marketing', 'Novosti proizvoda', 'Rijetke obavijesti o Blizariju'],
                 ]}
               />
-            </article>
+            </ScrollReveal>
 
-            <article className="settings__notify-channel settings__notify-channel--push">
+            <ScrollReveal as="article" className="settings__notify-channel settings__notify-channel--push">
               <NotifyChannelHeader
                 index="02"
                 title="Push na uređaj"
@@ -1152,16 +1433,16 @@ export default function SettingsPage() {
                   ['reminderPush', 'Podsjetnik prije termina', 'Push prije početka treninga (uskoro)'],
                 ]}
               />
-            </article>
+            </ScrollReveal>
 
-            <footer className="settings__notify-foot">
+            <ScrollReveal as="footer" className="settings__notify-foot">
               <p className="settings__fine">
                 Odabir se sprema na vaš račun i lokalno na uređaju.
               </p>
               <button className="settings__primary" type="submit">
                 Spremite obavijesti
               </button>
-            </footer>
+            </ScrollReveal>
           </form>
         ) : null}
       </div>

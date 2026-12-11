@@ -64,7 +64,7 @@ Korisnik s obje uloge: izbornik „Uđi kao…”.
 
 Primjeri:
 
-- `anyminutes://s/{slug}/termini`  
+- `blizari://s/{slug}/termini`  
 - `https://…/s/{slug}/termini` (universal links u M5)  
 
 ---

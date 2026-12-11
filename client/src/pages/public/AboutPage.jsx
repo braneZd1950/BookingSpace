@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BrandWordmark from '../../components/BrandWordmark.jsx';
+import ScrollReveal from '../../components/ScrollReveal.jsx';
 import SeoHead from '../../components/SeoHead.jsx';
 import { contactEmail } from '../../lib/contact.js';
 import { organizationJsonLd } from '../../lib/seo.js';
@@ -87,6 +88,52 @@ function AboutMark({ type }) {
     );
   }
 
+  if (type === 'together') {
+    return (
+      <svg {...common}>
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M9.1 12.1 6.6 9.6a1.9 1.9 0 0 1 2.7-2.7l1.8 1.8"
+        />
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="m14.9 12.1 2.5-2.5a1.9 1.9 0 0 0-2.7-2.7l-1.8 1.8"
+        />
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          d="M10.2 11.4h3.6"
+        />
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M7.6 13.6c1.2 1.5 2.8 2.5 4.4 2.5s3.2-1 4.4-2.5"
+        />
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M9.3 17c.8.7 1.7 1.1 2.7 1.1s1.9-.4 2.7-1.1"
+        />
+      </svg>
+    );
+  }
+
   return (
     <svg {...common}>
       <path
@@ -130,7 +177,7 @@ export default function AboutPage() {
           </p>
         </header>
 
-        <section className="about__section" aria-labelledby="about-start">
+        <ScrollReveal className="about__section" aria-labelledby="about-start">
           <div className="about__section-head">
             <span className="about__section-icon" aria-hidden="true">
               <AboutMark type="start" />
@@ -156,9 +203,9 @@ export default function AboutPage() {
             </p>
             <p>Tako je nastala ideja o Blizariju.</p>
           </div>
-        </section>
+        </ScrollReveal>
 
-        <section className="about__section" aria-labelledby="about-who">
+        <ScrollReveal className="about__section" aria-labelledby="about-who">
           <div className="about__section-head">
             <span className="about__section-icon" aria-hidden="true">
               <AboutMark type="who" />
@@ -184,9 +231,9 @@ export default function AboutPage() {
               Želim graditi ono što ljudima stvarno treba.
             </p>
           </div>
-        </section>
+        </ScrollReveal>
 
-        <section className="about__section" aria-labelledby="about-why">
+        <ScrollReveal className="about__section" aria-labelledby="about-why">
           <div className="about__section-head">
             <span className="about__section-icon" aria-hidden="true">
               <AboutMark type="why" />
@@ -211,9 +258,9 @@ export default function AboutPage() {
               manje vremena za administraciju.
             </p>
           </div>
-        </section>
+        </ScrollReveal>
 
-        <section className="about__section" aria-labelledby="about-build">
+        <ScrollReveal className="about__section" aria-labelledby="about-build">
           <div className="about__section-head">
             <span className="about__section-icon" aria-hidden="true">
               <AboutMark type="build" />
@@ -239,9 +286,9 @@ export default function AboutPage() {
               kojem će se Blizari dalje razvijati.
             </p>
           </div>
-        </section>
+        </ScrollReveal>
 
-        <section className="about__section" aria-labelledby="about-promise">
+        <ScrollReveal className="about__section" aria-labelledby="about-promise">
           <div className="about__section-head">
             <span className="about__section-icon" aria-hidden="true">
               <AboutMark type="promise" />
@@ -259,11 +306,18 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
-        </section>
+        </ScrollReveal>
 
-        <section className="about__close" aria-labelledby="about-close">
-          <p className="about__kicker">Krenimo zajedno</p>
-          <h2 id="about-close">Blizari je tek na početku.</h2>
+        <ScrollReveal className="about__close" aria-labelledby="about-close">
+          <div className="about__section-head">
+            <span className="about__section-icon" aria-hidden="true">
+              <AboutMark type="together" />
+            </span>
+            <div>
+              <p className="about__kicker">Krenimo zajedno</p>
+              <h2 id="about-close">Blizari je tek na početku.</h2>
+            </div>
+          </div>
           <div className="about__prose">
             <p>
               Gradim Blizari s idejom da s vremenom postane koristan alat za što više
@@ -292,7 +346,7 @@ export default function AboutPage() {
               Natrag na početnu
             </Link>
           </div>
-        </section>
+        </ScrollReveal>
       </div>
     </main>
   );

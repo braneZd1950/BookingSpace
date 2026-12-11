@@ -15,7 +15,7 @@ function baseEnv(overrides = {}) {
       host: 'smtp.example.com',
       user: 'u',
       pass: 'p',
-      from: 'anyminutes <noreply@example.com>',
+      from: 'Blizari <noreply@example.com>',
     },
     cloudinary: {
       cloudName: 'demo',

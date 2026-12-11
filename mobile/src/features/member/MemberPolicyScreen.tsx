@@ -130,31 +130,31 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   tabIndex: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     width: 22,
   },
   tabLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
   },
   hint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
   },
   docTitle: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 24,
     marginBottom: 14,
   },
   docSection: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     marginTop: 12,
     marginBottom: 8,
   },
   docBody: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 22,
     marginBottom: 10,

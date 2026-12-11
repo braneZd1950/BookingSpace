@@ -107,7 +107,7 @@ export function paletteSurfaceVars(theme, { dark = isResolvedDarkMode() } = {}) 
       '--brand-strong': `color-mix(in srgb, ${theme.primaryColor} 42%, #ffffff)`,
       '--member-ink': 'var(--fg)',
       '--member-canvas': 'var(--bg)',
-      fontFamily: theme.fontFamily,
+      fontFamily: 'Geologica, sans-serif',
     };
   }
   return {
@@ -123,6 +123,6 @@ export function paletteSurfaceVars(theme, { dark = isResolvedDarkMode() } = {}) 
     '--brand-strong': theme.primaryColor,
     '--member-ink': theme.ink,
     '--member-canvas': theme.canvas,
-    fontFamily: theme.fontFamily,
+    fontFamily: 'Geologica, sans-serif',
   };
 }

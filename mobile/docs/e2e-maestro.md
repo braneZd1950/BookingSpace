@@ -1,6 +1,6 @@
 # Mobile E2E (Maestro)
 
-Dubinski UI tokovi za Android APK `hr.anyminutes.app` (brand **Blizari**).
+Dubinski UI tokovi za Android APK `hr.blizari.app` (brand **Blizari**).
 
 Dio kompletne test matrice: [../../docs/23-e2e-deep-security.md](../../docs/23-e2e-deep-security.md)
 
@@ -10,7 +10,7 @@ Dio kompletne test matrice: [../../docs/23-e2e-deep-security.md](../../docs/23-e
 
 1. Instaliran [Maestro CLI](https://maestro.mobile.dev/getting-started/installing-maestro)  
 2. Emulator ili uređaj s instaliranim preview / e2e APK-om **i radnom mrežom**  
-3. App package: `hr.anyminutes.app`  
+3. App package: `hr.blizari.app`  
 4. Ako app visi na crnom splashu (`expo-updates` / offline) — popravi mrežu ili koristi build bez blokirajućeg updatea  
 
 ---

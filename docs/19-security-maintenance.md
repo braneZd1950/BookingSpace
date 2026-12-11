@@ -1,6 +1,6 @@
 # Održavanje sigurnosti (ops)
 
-Indeks: [README.md](README.md) · Pravila: [10-security-rules.md](10-security-rules.md) · Env: [22-render-env-checklist.md](22-render-env-checklist.md)
+Indeks: [README.md](README.md) · Program: [PLATFORM_SECURITY_PROGRAM.md](PLATFORM_SECURITY_PROGRAM.md) · Pravila: [10-security-rules.md](10-security-rules.md) · Env: [22-render-env-checklist.md](22-render-env-checklist.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](BACKUP_POLICY.md) · DR: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)
 
 Kratki ops checklist — bez teške birokracije. Server je izvor istine; UI role checkovi su samo pogodnost.
 
@@ -22,9 +22,10 @@ Kratki ops checklist — bez teške birokracije. Server je izvor istine; UI role
 3. JWT `tokenVersion` — logout / lozinka poništava stare tokene  
 4. `ADMIN_EMAILS` — bootstrap izvan produkcije  
 5. Helmet (osnovni headeri)  
-6. Rate limit kreiranja rezervacija  
+6. Rate limit kreiranja rezervacija i auth (IP, 20/15 min; forgot 8/15 min)  
 7. Upload: magic bytes, ne samo mimetype  
-8. Invite osoblja — privremena lozinka samo e-poštom  
+8. Nema CSRF tokena — sesija je Bearer JWT, ne cookie (vidi [10-security-rules.md](10-security-rules.md))  
+9. Invite osoblja — privremena lozinka samo e-poštom  
 
 ---
 
@@ -46,6 +47,8 @@ Kratki ops checklist — bez teške birokracije. Server je izvor istine; UI role
 - `npm run test:limits` prije većeg prometa  
 - Render logovi: `[mail]`, `[security]`, Sentry  
 - Rotacija tajni ako procurе  
-- Nakon incidente: bump tokenVersion / logout  
+- Nakon incidente: bump tokenVersion / logout · runbook [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)  
+- Atlas Network Access / backup status (vidi [DATABASE_SECURITY.md](DATABASE_SECURITY.md))  
+- Vanjski backup uspjeh / mjesečni restore drill ([BACKUP_POLICY.md](BACKUP_POLICY.md))  
 
 Detaljnija stres-suite: [21-limits-testing.md](21-limits-testing.md).

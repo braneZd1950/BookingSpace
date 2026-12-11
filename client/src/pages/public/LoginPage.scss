@@ -79,6 +79,18 @@
     radial-gradient(circle at 1px 1px, rgb(16 44 47 / 10%) 1px, transparent 0) 0 0 / 18px 18px;
 }
 
+.login__watermark {
+  position: absolute;
+  top: 3.5rem;
+  right: -4%;
+  z-index: 0;
+  line-height: 0;
+  user-select: none;
+  transform: rotate(-8deg);
+  pointer-events: none;
+  animation: login-mark 22s ease-in-out infinite alternate;
+}
+
 .login__layout {
   position: relative;
   z-index: 1;
@@ -148,7 +160,7 @@
 .login h1 {
   margin: 0;
   max-width: 10ch;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(2.15rem, 6vw, 3.35rem);
   font-weight: 650;
   font-optical-sizing: auto;
@@ -390,6 +402,16 @@
   }
 }
 
+@keyframes login-mark {
+  from {
+    transform: rotate(-8deg) translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: rotate(-6deg) translate3d(-1.5%, 1%, 0);
+  }
+}
+
 @media (max-width: 720px) {
   .login__layout {
     grid-template-columns: 1fr;
@@ -442,8 +464,13 @@
   .login__spine-mark::after,
   .login__shaft,
   .login__orb,
+  .login__watermark,
   .login__submit:hover {
     animation: none;
     transform: none;
+  }
+
+  .login__watermark {
+    transform: rotate(-8deg);
   }
 }

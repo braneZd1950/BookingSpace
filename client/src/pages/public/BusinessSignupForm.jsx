@@ -501,6 +501,68 @@ function LayoutSketch({ id, primary, soft, canvas }) {
   );
 }
 
+function LayoutPicker({ value, onChange, layouts, primary, soft, canvas }) {
+  const railRef = useRef(null);
+
+  function shift(direction) {
+    const rail = railRef.current;
+    if (!rail) return;
+    const card = rail.querySelector('.biz-layout');
+    const gap = 14;
+    const step = card ? card.getBoundingClientRect().width + gap : 300;
+    rail.scrollBy({ left: direction * step, behavior: 'smooth' });
+  }
+
+  return (
+    <div className="biz-layouts-shell">
+      <button
+        type="button"
+        className="biz-rail__nav biz-rail__nav--prev"
+        aria-label="Prethodni raspored"
+        onClick={() => shift(-1)}
+      >
+        ‹
+      </button>
+      <div
+        className="biz-layouts"
+        ref={railRef}
+        role="radiogroup"
+        aria-label="Raspored stranice"
+      >
+        {layouts.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            role="radio"
+            aria-checked={value === item.id}
+            className={value === item.id ? 'biz-layout is-selected' : 'biz-layout'}
+            onClick={() => onChange(item.id)}
+          >
+            <LayoutSketch
+              id={item.id}
+              primary={primary}
+              soft={soft}
+              canvas={canvas}
+            />
+            <span className="biz-layout__copy">
+              <span className="biz-layout__name">{item.name}</span>
+              <span className="biz-layout__note">{item.note}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        className="biz-rail__nav biz-rail__nav--next"
+        aria-label="Sljedeći raspored"
+        onClick={() => shift(1)}
+      >
+        ›
+      </button>
+    </div>
+  );
+}
+
 function basicsProblems(values) {
   const problems = {};
   if (!isEmail(values.email.trim())) {
@@ -557,6 +619,8 @@ function studioForLegal(values) {
     email: values.email.trim(),
     phone: '',
     address: '',
+    niche: values.niche,
+    nicheCustom: values.niche === 'generic' ? values.nicheCustom.trim() : '',
   };
 }
 
@@ -1028,31 +1092,18 @@ export default function BusinessSignupForm({ className = '' }) {
                   raspoređeni na vašoj stranici.
                 </p>
               </div>
-              <div className="biz-layouts" role="radiogroup" aria-label="Raspored stranice">
-                {pageLayouts.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="radio"
-                    aria-checked={values.layout === item.id}
-                    className={values.layout === item.id ? 'biz-layout is-selected' : 'biz-layout'}
-                    onClick={() => update('layout', item.id)}
-                  >
-                    <LayoutSketch
-                      id={item.id}
-                      primary={chosen.theme.primaryColor}
-                      soft={chosen.theme.secondaryColor}
-                      canvas={chosen.theme.canvas}
-                    />
-                    <span className="biz-layout__name">{item.name}</span>
-                    <span className="biz-layout__note">{item.note}</span>
-                  </button>
-                ))}
-              </div>
+              <LayoutPicker
+                value={values.layout}
+                onChange={(layout) => update('layout', layout)}
+                layouts={pageLayouts}
+                primary={chosen.theme.primaryColor}
+                soft={chosen.theme.secondaryColor}
+                canvas={chosen.theme.canvas}
+              />
             </div>
 
             <div className="biz-form__block biz-form__block--colors">
-              <div className="biz-form__block-head">
+              <div className="biz-form__block-head biz-form__block-head--stack">
                 <div className="biz-form__block-title">
                   <h3>Boja stranice</h3>
                   <p className="biz-form__hint">
@@ -1060,19 +1111,20 @@ export default function BusinessSignupForm({ className = '' }) {
                     Promjena boje odmah će se prikazati u pregledu stranice.
                   </p>
                 </div>
-                <span
-                  className="biz-form__chosen-chip"
-                  style={{ color: chosen.theme.primaryColor }}
+                <p
+                  className="biz-form__chosen"
+                  style={{ '--chosen-color': chosen.theme.primaryColor }}
                 >
-                  <span
-                    className="biz-color-picks__chosen-dot"
-                    style={{ background: chosen.theme.primaryColor }}
-                    aria-hidden="true"
-                  />
-                  Odabrana boja:
-                  {' '}
-                  {chosen.name}
-                </span>
+                  <span className="biz-form__chosen-label">Odabrana boja</span>
+                  <span className="biz-form__chosen-value">
+                    <span
+                      className="biz-color-picks__chosen-dot"
+                      style={{ background: chosen.theme.primaryColor }}
+                      aria-hidden="true"
+                    />
+                    {chosen.name}
+                  </span>
+                </p>
               </div>
               <ColorRail
                 value={values.palette}
@@ -1210,28 +1262,26 @@ export default function BusinessSignupForm({ className = '' }) {
                 <p className="biz-legal-kicker">Pravila i privatnost</p>
                 <h3>Vaše poslovanje. Vaša pravila.</h3>
                 <p className="biz-form__hint">
-                  Svako poslovanje ima svoje usluge, klijente i način rada. Zato vam Blizari
-                  omogućuje da postavite vlastite informacije o privatnosti, uvjete pružanja
-                  usluga i pravila rezervacija.
-                </p>
-                <p className="biz-form__hint">
-                  Dobit ćete prilagodljive predloške koje možete urediti prema stvarnom načinu
-                  poslovanja. Dokumente možete dopuniti i kasnije u postavkama.
+                  Predlošci su već ispunjeni nazivom i podacima koje ste unijeli — spremni za
+                  objavu. Pregledajte ih i nastavite; detalje (adresa, OIB, posebna pravila)
+                  možete dopuniti kasnije u postavkama.
                 </p>
                 <p className="biz-legal-callout">
                   <strong>Važno:</strong>
                   {' '}
                   Vi ste odgovorni za usluge koje pružate svojim klijentima i za pravila koja
-                  određujete. Blizari pruža tehničku platformu za upravljanje poslovanjem i
-                  rezervacijama. Predlošci nisu gotovi pravno usklađeni dokumenti ni pravni savjet.
+                  određujete. Blizari pruža tehničku platformu. Predlošci nisu zamjena za
+                  pravni savjet.
                 </p>
               </div>
 
               <div className="biz-legal-section">
                 <h4 className="biz-legal-section__title">Dokumenti vašeg poslovanja</h4>
                 <p className="biz-form__hint">
-                  Objavljuju se na stranici vašeg poslovanja. Upišite stvarne podatke subjekta
-                  (naziv, adresa, OIB ako je primjenjivo) — sam naziv stranice nije dovoljan.
+                  Objavljuju se na stranici vašeg poslovanja. Tekst je već prilagođen
+                  {' '}
+                  {values.businessName.trim() || 'vašem poslovanju'}
+                  .
                 </p>
 
                 <div className="biz-legal-tabs" role="tablist" aria-label="Dokumenti poslovanja">
@@ -1299,12 +1349,13 @@ export default function BusinessSignupForm({ className = '' }) {
                       <LegalDocIcon type="terms" />
                     </span>
                     <div>
-                      <strong>Vaše poslovanje</strong>
-                      <p>
-                        Samostalno pružate usluge, upravljate rezervacijama, određujete cijene
-                        i komunicirate sa svojim klijentima. Za obradu njihovih podataka u svrhu
-                        pružanja usluga odgovorni ste kao voditelj obrade.
-                      </p>
+                      <strong>{values.businessName.trim() || 'Vaše poslovanje'}</strong>
+                      <p className="biz-legal-relation__role">Voditelj obrade · vaši klijenti</p>
+                      <ul className="biz-legal-relation__points">
+                        <li>Pružate usluge, cijene i komunikaciju</li>
+                        <li>Upravljate rezervacijama i članarinama</li>
+                        <li>Odgovorni ste za podatke svojih klijenata</li>
+                      </ul>
                     </div>
                   </article>
                   <article className="biz-legal-relation__card">
@@ -1313,18 +1364,17 @@ export default function BusinessSignupForm({ className = '' }) {
                     </span>
                     <div>
                       <strong>Blizari</strong>
-                      <p>
-                        Pruža tehničku platformu za predstavljanje usluga, primanje rezervacija
-                        i upravljanje poslovanjem. Kada obrađuje podatke vaših klijenata prema
-                        vašim uputama, djeluje kao izvršitelj obrade. Zasebno obrađuje podatke
-                        poslovnih korisnika radi računa, naplate i sigurnosti.
-                      </p>
+                      <p className="biz-legal-relation__role">Platforma · izvršitelj obrade</p>
+                      <ul className="biz-legal-relation__points">
+                        <li>Tehnička platforma za rezervacije i stranicu</li>
+                        <li>Obrađuje podatke klijenata po vašim uputama</li>
+                        <li>Zasebno vodi račune, naplatu i sigurnost</li>
+                      </ul>
                     </div>
                   </article>
                 </div>
                 <p className="biz-legal-relation__footnote">
-                  Vaši dokumenti uređuju odnos s vašim klijentima. Dokumenti Blizarija uređuju
-                  odnos s platformom.
+                  Vaši dokumenti → odnos s klijentima. Dokumenti Blizarija → odnos s platformom.
                 </p>
               </div>
 

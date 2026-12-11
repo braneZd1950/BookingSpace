@@ -59,7 +59,7 @@ https://expo.dev/artifacts/eas/qeBgOOjbfezHC9_P-ZRTMhktaTZ07_e3khq-oCoZjno.apk
 *(build `1.0.3` / profile `preview` — istječe ~2026-12-05; po potrebi novi `eas build -p android --profile preview`)*
 
 Expo install stranica (pregled buildova):  
-https://expo.dev/accounts/branezd1950/projects/anyminutes/builds
+https://expo.dev/accounts/branezd1950/projects/blizari/builds
 
 **Instalacija (Android):**
 1. Preuzmi APK  

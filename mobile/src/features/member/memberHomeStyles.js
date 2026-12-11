@@ -25,7 +25,7 @@ export const memberHomeStyles = StyleSheet.create({
     flexGrow: 1,
   },
   error: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: '#FCA5A5',
     marginBottom: 12,
@@ -38,7 +38,7 @@ export const memberHomeStyles = StyleSheet.create({
     marginBottom: 22,
   },
   passLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -46,7 +46,7 @@ export const memberHomeStyles = StyleSheet.create({
     marginBottom: 8,
   },
   passTitle: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 28,
     lineHeight: 32,
     color: '#F7FCFA',
@@ -59,14 +59,14 @@ export const memberHomeStyles = StyleSheet.create({
     gap: 10,
   },
   passIndex: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: 'rgba(94, 234, 212, 0.7)',
     width: 22,
   },
   passMetaText: {
     flex: 1,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.82)',
@@ -79,7 +79,7 @@ export const memberHomeStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   ctaPrimaryLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     letterSpacing: 0.15,
     color: '#042F2E',
@@ -91,13 +91,13 @@ export const memberHomeStyles = StyleSheet.create({
     marginBottom: 22,
   },
   noticeText: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.72)',
   },
   navKicker: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
@@ -120,11 +120,11 @@ export const memberHomeStyles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   navLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
   },
   navNote: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     marginTop: 2,
   },
@@ -135,12 +135,12 @@ export const memberHomeStyles = StyleSheet.create({
     gap: 8,
   },
   hoursTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     marginBottom: 4,
   },
   hoursLine: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 20,
   },
@@ -152,7 +152,7 @@ export const memberHomeStyles = StyleSheet.create({
   },
   detailText: {
     flex: 1,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 21,
   },

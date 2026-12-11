@@ -19,9 +19,20 @@ const emptyForm = {
   description: '',
   duration: '60',
   capacity: '12',
+  price: '',
   cancelWindow: '60',
   membershipRequired: true,
 };
+
+function formatListPrice(price) {
+  const value = Number(price);
+  if (!Number.isFinite(value) || value <= 0) return '';
+  return new Intl.NumberFormat('hr-HR', {
+    style: 'currency',
+    currency: 'EUR',
+    maximumFractionDigits: 2,
+  }).format(value);
+}
 
 function Shell({ children }) {
   return (
@@ -79,11 +90,13 @@ export default function ServicesPage() {
 
   function openEdit(item) {
     setEditingId(item.id);
+    const priceValue = Number(item.price);
     setForm({
       name: item.name || 'Termin',
       description: item.description || '',
       duration: String(item.durationMinutes ?? 60),
       capacity: String(item.capacity ?? 12),
+      price: Number.isFinite(priceValue) && priceValue > 0 ? String(priceValue) : '',
       cancelWindow: String(item.cancellationWindowMinutes ?? 60),
       membershipRequired: item.membershipRequired !== false,
     });
@@ -120,6 +133,8 @@ export default function ServicesPage() {
     const durationMinutes = Number(form.duration);
     const capacity = Number(form.capacity);
     const cancellationWindowMinutes = Number(form.cancelWindow);
+    const priceRaw = String(form.price || '').trim().replace(',', '.');
+    const price = priceRaw === '' ? 0 : Number(priceRaw);
     if (!Number.isFinite(durationMinutes) || durationMinutes < 1) {
       setFormError('Upišite trajanje u minutama.');
       return;
@@ -132,6 +147,10 @@ export default function ServicesPage() {
       setFormError('Upišite rok otkaza u minutama.');
       return;
     }
+    if (!Number.isFinite(price) || price < 0) {
+      setFormError('Upišite cijenu u eurima (0 ili prazno = bez javne cijene).');
+      return;
+    }
 
     const body = {
       name: form.name.trim(),
@@ -140,7 +159,7 @@ export default function ServicesPage() {
       slotIntervalMinutes: durationMinutes,
       capacity,
       cancellationWindowMinutes,
-      price: 0,
+      price,
       membershipRequired: form.membershipRequired,
     };
 
@@ -205,7 +224,7 @@ export default function ServicesPage() {
           <p className="services__eyebrow">Ponuda</p>
           <h1>Usluge</h1>
           <p className="services__lede">
-            Naziv, trajanje, kapacitet i rok otkaza — ovo članovi biraju pri rezervaciji.
+            Naziv, cijena, trajanje i kapacitet — aktivne usluge i cijenik vide se na početnoj stranici.
           </p>
         </div>
         <button className="services__primary" type="button" onClick={openCreate}>
@@ -285,7 +304,19 @@ export default function ServicesPage() {
               </label>
 
               <fieldset className="services__block">
-                <legend>Trajanje i kapacitet</legend>
+                <legend>Cijena, trajanje i kapacitet</legend>
+                <label className="services__field">
+                  <span>Cijena (EUR)</span>
+                  <input
+                    inputMode="decimal"
+                    value={form.price}
+                    onChange={(event) => setForm((current) => ({
+                      ...current,
+                      price: event.target.value,
+                    }))}
+                    placeholder="npr. 25 — prazno = bez javne cijene"
+                  />
+                </label>
                 <div className="services__pair">
                   <label className="services__field">
                     <span>Trajanje (min)</span>
@@ -450,6 +481,7 @@ export default function ServicesPage() {
           {visible.map((item) => {
             const active = item.active !== false;
             const busy = busyId === item.id;
+            const priceLabel = formatListPrice(item.price);
             return (
               <li key={item.id} className={active ? undefined : 'is-muted'}>
                 <div className="services__row-copy">
@@ -463,6 +495,7 @@ export default function ServicesPage() {
                     <p>{item.description}</p>
                   ) : null}
                   <p>
+                    {priceLabel ? `${priceLabel} · ` : ''}
                     {item.durationMinutes || '—'}
                     {' '}
                     min · max

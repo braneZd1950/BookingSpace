@@ -896,32 +896,32 @@ export default function MemberBookScreen({
 
 const styles = StyleSheet.create({
   studio: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: '#14B8A6',
     marginBottom: 4,
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.7)',
     marginBottom: 8,
   },
   plan: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(94, 234, 212, 0.9)',
     marginBottom: 12,
   },
   error: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(251, 113, 133, 0.95)',
     marginBottom: 10,
   },
   ok: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: '#14B8A6',
     marginBottom: 10,
@@ -935,19 +935,19 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   kicker: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     color: 'rgba(232, 242, 239, 0.45)',
   },
   gateTitle: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 24,
     color: '#F7FCFA',
   },
   gateLead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 21,
     color: 'rgba(232, 242, 239, 0.72)',
@@ -968,20 +968,20 @@ const styles = StyleSheet.create({
   },
   stepChipDisabled: { opacity: 0.45 },
   stepChipLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.65)',
   },
   stepChipLabelOn: { color: '#5EEAD4' },
   section: { marginBottom: 22 },
   sectionTitle: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 26,
     color: '#F7FCFA',
     marginBottom: 8,
   },
   hint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.62)',
     marginBottom: 12,
@@ -998,12 +998,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.1)',
   },
   serviceName: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     color: '#F7FCFA',
   },
   serviceMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.58)',
     marginTop: 4,
@@ -1024,7 +1024,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   ghostLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
     color: '#E8F2EF',
   },
@@ -1045,12 +1045,12 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   slotTriggerLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     color: BRAND.onDark,
   },
   slotTriggerMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(148, 163, 184, 0.95)',
     marginTop: 2,
@@ -1071,18 +1071,18 @@ const styles = StyleSheet.create({
   },
   dayChipClosed: { opacity: 0.4 },
   dayName: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     color: 'rgba(232, 242, 239, 0.7)',
   },
   dayNum: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 22,
     color: '#F7FCFA',
     marginVertical: 2,
   },
   dayMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 10,
     color: 'rgba(232, 242, 239, 0.55)',
   },
@@ -1099,12 +1099,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.12)',
   },
   trainerName: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#F7FCFA',
   },
   trainerTitle: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.6)',
   },
@@ -1131,12 +1131,12 @@ const styles = StyleSheet.create({
   },
   slotChipDisabled: { opacity: 0.38 },
   slotTime: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
     color: BRAND.onDark,
   },
   slotMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 10,
     color: 'rgba(148, 163, 184, 0.95)',
     marginTop: 1,
@@ -1152,7 +1152,7 @@ const styles = StyleSheet.create({
   },
   ctaDisabled: { opacity: 0.45 },
   ctaLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
     color: '#FFFFFF',
   },
@@ -1174,7 +1174,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(20, 184, 166, 0.16)',
   },
   filterLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.65)',
   },
@@ -1188,12 +1188,12 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(232, 242, 239, 0.14)',
   },
   bookingTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#F7FCFA',
   },
   bookingMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     lineHeight: 18,
     color: 'rgba(232, 242, 239, 0.62)',
@@ -1206,12 +1206,12 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(94, 234, 212, 0.45)',
   },
   cancelLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: '#14B8A6',
   },
   locked: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.45)',
   },

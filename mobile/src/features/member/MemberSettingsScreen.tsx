@@ -742,29 +742,29 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   backLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
   },
   studio: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     marginBottom: 6,
   },
   kicker: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
   title: {
-    fontFamily: 'CormorantGaramond_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 36,
     lineHeight: 40,
     marginBottom: 8,
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     marginBottom: 18,
@@ -786,12 +786,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sectionTabLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     lineHeight: 18,
   },
   section: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     marginTop: 14,
     marginBottom: 10,
@@ -811,7 +811,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderRadius: 8,
     paddingHorizontal: 14,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     marginBottom: 10,
   },
@@ -823,23 +823,23 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   prefLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
   },
   prefHint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     lineHeight: 18,
     marginTop: 2,
   },
   error: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: '#FCA5A5',
     marginBottom: 8,
   },
   note: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     marginBottom: 8,
   },
@@ -851,7 +851,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   ctaLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
   },
   ctaGhost: {
@@ -863,7 +863,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   ctaGhostLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
   },
   dangerBtn: {
@@ -875,7 +875,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   dangerLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#FFFFFF',
   },
@@ -891,7 +891,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   legalLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
     flex: 1,
   },
@@ -900,12 +900,12 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   legalMeta: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: BRAND.teal,
   },
   legalBasis: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     lineHeight: 18,
     color: 'rgba(148, 163, 184, 0.95)',
@@ -917,24 +917,24 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(148, 163, 184, 0.22)',
   },
   legalClauseIndex: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 11,
     letterSpacing: 0.8,
     color: BRAND.teal,
   },
   legalClauseTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     color: BRAND.onDark,
   },
   legalParagraph: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     lineHeight: 20,
     color: 'rgba(148, 163, 184, 0.95)',
   },
   legalLaw: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     lineHeight: 18,
     color: BRAND.teal,

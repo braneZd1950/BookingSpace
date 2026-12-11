@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.68)',
@@ -293,12 +293,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   emptyTitle: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 24,
     color: '#F7FCFA',
   },
   emptyLead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 21,
     color: 'rgba(232, 242, 239, 0.68)',
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
     left: 20,
     right: 20,
     bottom: 28,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.72)',
     textAlign: 'center',

@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   brand: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 26,
     lineHeight: 30,
     letterSpacing: -0.5,

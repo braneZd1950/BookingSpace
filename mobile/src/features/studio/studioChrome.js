@@ -48,13 +48,13 @@ export const studioChromeStyles = StyleSheet.create({
     paddingRight: 8,
   },
   backLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 15,
     color: '#14B8A6',
     maxWidth: 260,
   },
   title: {
-    fontFamily: 'CormorantGaramond_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 40,
     lineHeight: 44,
     letterSpacing: -0.6,
@@ -62,7 +62,7 @@ export const studioChromeStyles = StyleSheet.create({
     marginBottom: 8,
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.66)',

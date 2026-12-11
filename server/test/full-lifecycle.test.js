@@ -342,7 +342,7 @@ describe('full lifecycle API', () => {
         theme: {
           primaryColor: '#0e6b73',
           secondaryColor: '#d7eef0',
-          fontFamily: 'Figtree, sans-serif',
+          fontFamily: 'Geologica, sans-serif',
           borderRadius: '0.6rem',
           buttonStyle: 'soft',
         },

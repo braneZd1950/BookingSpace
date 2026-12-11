@@ -221,10 +221,10 @@ export const FEATURE_PAGES = {
 
 export const FEATURES_HUB = {
   path: '/funkcionalnosti',
-  title: 'Funkcionalnosti Blizaria — rezervacije, članovi, termini',
+  title: 'Mogućnosti Blizaria — rezervacije, članovi, termini',
   description:
     'Pregled onoga što Blizari nudi danas: online rezervacije, članovi, usluge, članarine i vlastita poslovna stranica.',
-  h1: 'Funkcionalnosti Blizaria',
+  h1: 'Mogućnosti Blizaria',
   lead:
     'Samo ono što je dostupno u pilotu — bez obećanja koja još nisu u proizvodu.',
 };
@@ -299,19 +299,15 @@ export function getPrerenderCatalog() {
     href: page.path,
     label: page.h1,
   }));
-  const featureLinks = Object.values(FEATURE_PAGES).map((page) => ({
-    href: page.path,
-    label: page.h1,
-  }));
 
   const staticPages = [
     {
       path: HOME_SEO.path,
       title: HOME_SEO.title,
       description: HOME_SEO.description,
-      h1: 'Upravljajte svojim poslovanjem i terminima na jednom mjestu.',
+      h1: 'Vaš termin. U džepu.',
       lead:
-        'Blizari je platforma za poslovanja koja žele jednostavnije upravljati terminima, rezervacijama, klijentima i uslugama. Kreirajte vlastitu poslovnu stranicu, omogućite online rezervacije i pratite poslovanje iz jedne aplikacije.',
+        'Rezervirajte, otkažite i pratite članarinu na webu i u aplikaciji — isti račun, bez poruka i dogovaranja.',
       bullets: [
         'Vlastita poslovna stranica i online rezervacije',
         'Upravljanje terminima, uslugama i kapacitetima',
@@ -321,7 +317,7 @@ export function getPrerenderCatalog() {
       links: [
         { href: '/register', label: 'Isprobajte Blizari' },
         { href: '/za-koga-je-blizari', label: 'Za koga je Blizari' },
-        { href: '/funkcionalnosti', label: 'Funkcionalnosti' },
+        { href: '/#mogucnosti', label: 'Što možete danas' },
         { href: '/cijene', label: 'Cijene' },
       ],
       jsonLd: [organizationJsonLd(), websiteJsonLd(), softwareApplicationJsonLd()],
@@ -350,7 +346,7 @@ export function getPrerenderCatalog() {
       links: [
         { href: '/register', label: page.cta || 'Isprobajte Blizari' },
         { href: AUDIENCE_HUB.path, label: 'Sve djelatnosti' },
-        { href: FEATURES_HUB.path, label: 'Funkcionalnosti' },
+        { href: '/#mogucnosti', label: 'Što možete danas' },
       ],
       jsonLd: breadcrumbJsonLd([
         { name: 'Početna', path: '/' },
@@ -359,37 +355,6 @@ export function getPrerenderCatalog() {
       ]),
       changefreq: 'monthly',
       priority: '0.8',
-    })),
-    {
-      path: FEATURES_HUB.path,
-      title: FEATURES_HUB.title,
-      description: FEATURES_HUB.description,
-      h1: FEATURES_HUB.h1,
-      lead: FEATURES_HUB.lead,
-      links: featureLinks,
-      jsonLd: [
-        softwareApplicationJsonLd(),
-        breadcrumbJsonLd([
-          { name: 'Početna', path: '/' },
-          { name: 'Funkcionalnosti', path: FEATURES_HUB.path },
-        ]),
-      ],
-      changefreq: 'monthly',
-      priority: '0.85',
-    },
-    ...Object.values(FEATURE_PAGES).map((page) => ({
-      ...page,
-      links: [
-        { href: '/register', label: 'Isprobajte Blizari' },
-        { href: FEATURES_HUB.path, label: 'Sve funkcionalnosti' },
-      ],
-      jsonLd: breadcrumbJsonLd([
-        { name: 'Početna', path: '/' },
-        { name: 'Funkcionalnosti', path: FEATURES_HUB.path },
-        { name: page.h1, path: page.path },
-      ]),
-      changefreq: 'monthly',
-      priority: '0.75',
     })),
     {
       path: PRICING_SEO.path,
@@ -413,21 +378,6 @@ export function getPrerenderCatalog() {
       ]),
       changefreq: 'monthly',
       priority: '0.8',
-    },
-    {
-      path: '/mogucnosti',
-      title: `Mogućnosti ${BRAND.name} — rezervacije, članovi, termini`,
-      description:
-        'Pregled mogućnosti Blizaria: vlastita stranica, online rezervacije, raspored, članovi i članarine na jednom mjestu.',
-      h1: 'Mogućnosti Blizaria',
-      lead:
-        'Blizari vam pomaže organizirati svakodnevni rad, upravljati klijentima i rezervacijama te omogućiti jednostavniji način dogovaranja termina.',
-      links: [
-        { href: '/funkcionalnosti', label: 'Detaljne funkcionalnosti' },
-        { href: '/register', label: 'Napravite svoju stranicu' },
-      ],
-      changefreq: 'monthly',
-      priority: '0.7',
     },
     {
       path: '/o-nama',

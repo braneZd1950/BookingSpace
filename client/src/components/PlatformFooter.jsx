@@ -5,7 +5,6 @@ import './PlatformFooter.scss';
 
 const footerLinks = [
   ['/za-koga-je-blizari', 'Za koga'],
-  ['/funkcionalnosti', 'Funkcionalnosti'],
   ['/cijene', 'Cijene'],
   ['/o-nama', 'O Blizariju'],
   ['/privatnost', 'Privatnost'],
@@ -29,7 +28,7 @@ export default function PlatformFooter({
           </Link>
           <p className="platform-foot__slogan">{BRAND.sloganHr}</p>
           <p className="platform-foot__blurb">
-            Platforma za jednostavnije upravljanje uslužnim poslovanjem.
+            Raspored i klijenti. Na jednom mjestu.
           </p>
         </div>
 

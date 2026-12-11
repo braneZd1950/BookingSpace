@@ -1,18 +1,14 @@
 import {
-  CormorantGaramond_500Medium,
-  CormorantGaramond_600SemiBold,
-} from '@expo-google-fonts/cormorant-garamond';
-import {
-  Outfit_400Regular,
-  Outfit_500Medium,
-  Outfit_600SemiBold,
-} from '@expo-google-fonts/outfit';
+  Geologica_400Regular,
+  Geologica_500Medium,
+  Geologica_600SemiBold,
+  Geologica_700Bold,
+} from '@expo-google-fonts/geologica';
 
-/** Jedan paket fontova za cijelu app — učitava se samo u App.tsx. */
+/** Jedan font za cijelu app — učitava se samo u App.tsx. */
 export const APP_FONTS = {
-  CormorantGaramond_500Medium,
-  CormorantGaramond_600SemiBold,
-  Outfit_400Regular,
-  Outfit_500Medium,
-  Outfit_600SemiBold,
+  Geologica_400Regular,
+  Geologica_500Medium,
+  Geologica_600SemiBold,
+  Geologica_700Bold,
 };

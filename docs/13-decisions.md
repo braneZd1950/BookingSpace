@@ -17,7 +17,7 @@ Indeks: [README.md](README.md) · Status: [16-current-status.md](16-current-stat
 | 9 | Lean FE prvo; backend više nije „frozen” | Diraj najmanju površinu; dokumentiraj |
 | 10 | Sport prvi; igraonica/wellness samo priprema | [15](15-niches-playroom-wellness.md) |
 | 11 | `membershipRequired` kasnije konfigurabilan po niši | |
-| 12 | Brand **Blizari** u UI-u | Repo / Expo slug mogu još zvati anyminutes / bookingspace |
+| 12 | Brand **Blizari** | Naziv aplikacije, mailova, sluga i packagea je Blizari. Stari naziv se ne koristi. |
 | 13 | Mobile = Expo/RN u `mobile/`, web ostaje primarni | Isti API; docs prve, kod od faze M1 — [mobile/docs](../mobile/docs/README.md) |
 | 14 | Online iza flaga | `ONLINE_ENABLED = false` dok ne kažemo |
 | 15 | Otkrij = opt-in sloj | SaaS (privatno) i javno otkrivanje odvojeno; vlasnik bira |

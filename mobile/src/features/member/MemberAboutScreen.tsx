@@ -51,20 +51,20 @@ export default function MemberAboutScreen({
 const styles = StyleSheet.create({
   section: { marginBottom: 22 },
   kicker: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginBottom: 8,
   },
   sectionTitle: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 24,
     lineHeight: 28,
     marginBottom: 10,
   },
   body: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 22,
     marginBottom: 8,
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   promiseTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     marginBottom: 6,
   },

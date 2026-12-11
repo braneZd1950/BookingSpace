@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   legalDot: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.28)',
     paddingHorizontal: 2,
@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   legalLinkLabel: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     letterSpacing: 0.2,
     color: 'rgba(232, 242, 239, 0.52)',

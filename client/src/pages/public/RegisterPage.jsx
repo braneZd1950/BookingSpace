@@ -4,6 +4,7 @@ import { useGoogleAuthMutation } from '../../api/authApi.js';
 import { useLazyMyTenantsQuery } from '../../api/tenantApi.js';
 import BrandWordmark from '../../components/BrandWordmark.jsx';
 import GoogleAuthButton from '../../components/GoogleAuthButton.jsx';
+import ScrollReveal from '../../components/ScrollReveal.jsx';
 import { SeoNoIndex } from '../../components/SeoHead.jsx';
 import { loadStudio, saveStudio } from '../../lib/studio.js';
 import { studioFromTenant } from '../owner/studioSync.js';
@@ -95,6 +96,9 @@ export default function RegisterPage() {
         <span className="register__orb register__orb--a" />
         <span className="register__orb register__orb--b" />
         <span className="register__grain" />
+        <span className="register__watermark">
+          <BrandWordmark slot="watermark" tone="dark" decorative />
+        </span>
       </div>
 
       <div className="register__layout">
@@ -105,7 +109,7 @@ export default function RegisterPage() {
         </aside>
 
         <div className="register__stage">
-          <header className="register__intro">
+          <ScrollReveal as="header" className="register__intro">
             {path ? (
               <button
                 type="button"
@@ -121,10 +125,15 @@ export default function RegisterPage() {
             <p className="register__kicker">{intro.kicker}</p>
             <h1>{intro.title}</h1>
             <p className="register__lead">{intro.lead}</p>
-          </header>
+          </ScrollReveal>
 
           {!path ? (
-            <div className="register__paths" role="group" aria-label="Vrsta registracije">
+            <ScrollReveal
+              as="div"
+              className="register__paths"
+              role="group"
+              aria-label="Vrsta registracije"
+            >
               <button
                 type="button"
                 className="register__path"
@@ -150,11 +159,11 @@ export default function RegisterPage() {
                 </span>
                 <span className="register__path-cta">Nastavi kao partner</span>
               </button>
-            </div>
+            </ScrollReveal>
           ) : null}
 
           {path === 'partner' ? (
-            <>
+            <ScrollReveal as="div" className="register__flow">
               <div className="register__google">
                 <GoogleAuthButton
                   intent="register"
@@ -171,17 +180,19 @@ export default function RegisterPage() {
                 </p>
               </div>
               <BusinessSignupForm className="register__desk" />
-            </>
+            </ScrollReveal>
           ) : null}
 
           {path === 'civilian' ? (
-            <ClientSignupForm className="register__desk" />
+            <ScrollReveal as="div" className="register__flow">
+              <ClientSignupForm className="register__desk" />
+            </ScrollReveal>
           ) : null}
 
-          <p className="register__links">
+          <ScrollReveal as="p" className="register__links">
             <Link to="/">Natrag na početnu</Link>
             <Link to="/login">Prijava</Link>
-          </p>
+          </ScrollReveal>
         </div>
       </div>
     </main>

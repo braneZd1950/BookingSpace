@@ -137,7 +137,7 @@ async function upsertStudio(owner) {
       theme: {
         primaryColor: '#243056',
         secondaryColor: '#d9e0ef',
-        fontFamily: 'Figtree, sans-serif',
+        fontFamily: 'Geologica, sans-serif',
         borderRadius: '0.5rem',
         buttonStyle: 'soft',
       },

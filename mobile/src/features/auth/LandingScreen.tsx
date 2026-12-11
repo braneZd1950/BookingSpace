@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   },
   slogan: {
     marginTop: 10,
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
     letterSpacing: 0.2,
     color: BRAND.teal,
@@ -363,7 +363,7 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
   },
   headline: {
-    fontFamily: 'CormorantGaramond_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 34,
     lineHeight: 38,
     letterSpacing: -0.5,
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 16,
     lineHeight: 25,
     color: 'rgba(248, 250, 252, 0.74)',
@@ -379,7 +379,7 @@ const styles = StyleSheet.create({
     marginBottom: 18,
   },
   cue: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     letterSpacing: 1.4,
     textTransform: 'uppercase',
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   ctaPrimaryLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 16,
     letterSpacing: 0.15,
     color: '#FFFFFF',
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   ctaGhostLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 16,
     color: BRAND.onDark,
   },
@@ -433,12 +433,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   quickLinkLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: BRAND.teal,
   },
   quickDot: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.35)',
   },

@@ -74,6 +74,7 @@ export function StudioHome() {
       city={city}
       layout={findLayout(studio.layout).id}
       bookTo="/stranica/termini"
+      manageServicesTo="/stranica/usluge"
       slug={studio.slug}
       legalBase={studio.slug ? `/s/${studio.slug}` : ''}
       withBar={false}

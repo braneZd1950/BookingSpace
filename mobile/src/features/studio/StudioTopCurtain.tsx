@@ -184,14 +184,14 @@ const styles = StyleSheet.create({
     color: DARK_SURFACE.accent,
   },
   title: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 18,
     color: BRAND.onDark,
     marginTop: -2,
     marginBottom: 2,
   },
   subtitle: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(148, 163, 184, 0.95)',
   },

@@ -10,7 +10,7 @@ const envPath = path.join(root, '.env');
 
 console.log('VAPID_PUBLIC_KEY=' + keys.publicKey);
 console.log('VAPID_PRIVATE_KEY=' + keys.privateKey);
-console.log('VAPID_SUBJECT=mailto:kontakt@anyminutes.hr');
+console.log('VAPID_SUBJECT=mailto:kontakt@blizari.hr');
 
 if (!write) {
   console.log('\nDodaj u .env u rootu repoa ili pokreni: npm run generate:vapid -- --write');
@@ -21,7 +21,7 @@ let text = fs.existsSync(envPath) ? fs.readFileSync(envPath, 'utf8') : '';
 const lines = {
   VAPID_PUBLIC_KEY: keys.publicKey,
   VAPID_PRIVATE_KEY: keys.privateKey,
-  VAPID_SUBJECT: 'mailto:kontakt@anyminutes.hr',
+  VAPID_SUBJECT: 'mailto:kontakt@blizari.hr',
 };
 
 for (const [key, value] of Object.entries(lines)) {

@@ -439,12 +439,12 @@ export default function MemberCalendarScreen({
 
 const styles = StyleSheet.create({
   banner: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     marginBottom: 10,
   },
   error: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     marginBottom: 10,
   },
@@ -461,7 +461,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   todayLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 12,
   },
   monthNav: {
@@ -478,7 +478,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   monthLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     minWidth: 120,
     textAlign: 'center',
@@ -500,7 +500,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(37, 99, 235, 0.18)',
   },
   filterLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
   },
   filterLabelOn: {
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
   weekLabel: {
     width: `${100 / 7}%`,
     textAlign: 'center',
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
   },
   grid: {
@@ -537,11 +537,11 @@ const styles = StyleSheet.create({
     borderColor: BRAND.blueBright,
   },
   cellDay: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
   },
   cellMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 10,
     marginTop: 1,
   },
@@ -570,16 +570,16 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   legendLabel: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 11,
   },
   hint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     lineHeight: 19,
   },
   curtainEmpty: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: 'rgba(148, 163, 184, 0.95)',
     paddingVertical: 8,
@@ -593,18 +593,18 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(148, 163, 184, 0.2)',
   },
   slotTime: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: BRAND.onDark,
   },
   slotName: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(226, 232, 240, 0.9)',
     marginTop: 2,
   },
   slotMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(148, 163, 184, 0.95)',
     marginTop: 2,
@@ -615,7 +615,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
   },
   slotBadgeLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 11,
     color: BRAND.onDark,
   },
@@ -627,7 +627,7 @@ const styles = StyleSheet.create({
     backgroundColor: DARK_SURFACE.cta,
   },
   bookCtaLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#FFFFFF',
   },

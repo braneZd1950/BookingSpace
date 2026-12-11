@@ -19,12 +19,12 @@ const LABELS = {
 export function FeaturesHubPage() {
   const crumbs = [
     { name: 'Početna', path: '/' },
-    { name: 'Funkcionalnosti', path: FEATURES_HUB.path },
+    { name: 'Mogućnosti', path: FEATURES_HUB.path },
   ];
   return (
     <MarketingSeoPage
       seo={FEATURES_HUB}
-      kicker="Funkcionalnosti"
+      kicker="Mogućnosti"
       h1={FEATURES_HUB.h1}
       lead={FEATURES_HUB.lead}
       secondaryLabel="Mogućnosti (pregled)"
@@ -51,14 +51,14 @@ export function FeatureDetailPage() {
 
   const crumbs = [
     { name: 'Početna', path: '/' },
-    { name: 'Funkcionalnosti', path: FEATURES_HUB.path },
+    { name: 'Mogućnosti', path: FEATURES_HUB.path },
     { name: LABELS[feature] || feature, path: page.path },
   ];
 
   return (
     <MarketingSeoPage
       seo={page}
-      kicker="Funkcionalnost"
+      kicker="Mogućnosti"
       h1={page.h1}
       lead={page.lead}
       bullets={page.bullets}

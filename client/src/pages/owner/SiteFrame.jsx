@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import GalleryLightbox from '../../components/GalleryLightbox.jsx';
 import PlatformFooter from '../../components/PlatformFooter.jsx';
 import useResolvedDarkMode from '../../hooks/useResolvedDarkMode.js';
 import { nichePlaceLine } from '../../lib/nicheLabels.js';
@@ -43,6 +44,7 @@ function galleryShots(galleryImages, heroSrc) {
 }
 
 function GalleryBlock({ shots, emptyCopy = false }) {
+  const [active, setActive] = useState(-1);
   if (!shots.length) {
     return emptyCopy ? (
       <section>
@@ -59,14 +61,25 @@ function GalleryBlock({ shots, emptyCopy = false }) {
         {shots.map((src, index) => {
           const role = index === 0 ? 'a' : index === 1 ? 'b' : 'c';
           return (
-            <figure
+            <button
               key={`${src}-${index}`}
+              type="button"
               className={filled ? 'site__shot' : `site__shot site__shot--${role}`}
               style={photoStyle(src, 'center')}
+              aria-label={`Otvori fotografiju ${index + 1}`}
+              onClick={() => setActive(index)}
             />
           );
         })}
       </div>
+      {active >= 0 ? (
+        <GalleryLightbox
+          shots={shots}
+          index={active}
+          onClose={() => setActive(-1)}
+          onIndex={setActive}
+        />
+      ) : null}
     </section>
   );
 }
@@ -93,7 +106,6 @@ function LiveFooter({
       <div className="site__foot-aura" aria-hidden="true" />
       <div className="site__foot-grid site__foot-grid--simple">
         <div className="site__foot-brand">
-          <p className="site__foot-eyebrow">Vaša poveznica</p>
           <strong>{name}</strong>
           <p>Rezervirajte termin online — prema radnom vremenu i pravilima poslovanja.</p>
           {bookTo ? (
@@ -110,7 +122,7 @@ function LiveFooter({
             <p className="site__foot-eyebrow">Pravila poslovanja</p>
             <p className="site__foot-rules-lead">
               Politika privatnosti, uvjeti poslovanja i kolačići ovog poslovanja —
-              odvojeno od pravila platforme Blizari ispod.
+              odvojeno od pravila platforme Blizari.
             </p>
           </div>
           <nav className="site__foot-legal" aria-label="Pravila poslovanja">
@@ -152,6 +164,7 @@ function formatServicePrice(price) {
 function ServicesBlock({
   services,
   bookTo,
+  manageServicesTo = '',
   showAll,
   onToggleAll,
 }) {
@@ -165,9 +178,17 @@ function ServicesBlock({
         <div className="site__offer-head">
           <div>
             <h3>Usluge i aktivnosti</h3>
-            <p>Ponuda još nije objavljena. Provjerite termine ili kontaktirajte poslovanje.</p>
+            <p>
+              {manageServicesTo
+                ? 'Još nema objavljenih usluga. Dodajte ponudu i cijene da se vide na početnoj.'
+                : 'Ponuda još nije objavljena. Provjerite termine ili kontaktirajte poslovanje.'}
+            </p>
           </div>
-          {bookTo ? (
+          {manageServicesTo ? (
+            <Link className="site__offer-link" to={manageServicesTo}>
+              Dodajte usluge
+            </Link>
+          ) : bookTo ? (
             <Link className="site__offer-link" to={bookTo}>
               Pogledajte termine
             </Link>
@@ -321,6 +342,7 @@ export default function SiteFrame({
   city = '',
   layout = 'banner',
   bookTo = '',
+  manageServicesTo = '',
   legalBase = '',
   slug = '',
   withBar = true,
@@ -389,6 +411,7 @@ export default function SiteFrame({
           <ServicesBlock
             services={activeServices}
             bookTo={canBook ? bookTo : ''}
+            manageServicesTo={manageServicesTo}
             showAll={showAllServices}
             onToggleAll={() => setShowAllServices((value) => !value)}
           />

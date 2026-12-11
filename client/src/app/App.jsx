@@ -5,6 +5,7 @@ import '../api/pushApi.js';
 import PublicLayout from '../components/PublicLayout.jsx';
 import ThemeSync from '../components/ThemeSync.jsx';
 import CalendarPage from '../pages/owner/CalendarPage.jsx';
+import GalleryPage from '../pages/owner/GalleryPage.jsx';
 import LaunchPlanPage from '../pages/owner/LaunchPlanPage.jsx';
 import MembersPage from '../pages/owner/MembersPage.jsx';
 import OnlinePage from '../pages/owner/OnlinePage.jsx';
@@ -24,12 +25,12 @@ import GoogleAnalytics from '../components/GoogleAnalytics.jsx';
 import UsageTracker from '../components/UsageTracker.jsx';
 import StudioAnalyticsPage from '../pages/owner/StudioAnalyticsPage.jsx';
 import {
+  GALLERY_ENABLED,
   LAUNCH_PLAN_ENABLED,
   ONLINE_ENABLED,
 } from '../lib/studioFeatures.js';
 import ForgotPasswordPage from '../pages/public/ForgotPasswordPage.jsx';
 import DiscoverPage from '../pages/public/DiscoverPage.jsx';
-import FeaturesPage from '../pages/public/FeaturesPage.jsx';
 import HomePage from '../pages/public/HomePage.jsx';
 import LoginPage from '../pages/public/LoginPage.jsx';
 import AdminGate from '../pages/admin/AdminGate.jsx';
@@ -47,7 +48,6 @@ import {
 import PlatformAnalyticsPage from '../pages/public/PlatformAnalyticsPage.jsx';
 import AboutPage from '../pages/public/AboutPage.jsx';
 import { AudienceDetailPage, AudienceHubPage } from '../pages/public/AudiencePages.jsx';
-import { FeatureDetailPage, FeaturesHubPage } from '../pages/public/FeatureSeoPages.jsx';
 import PricingPage from '../pages/public/PricingPage.jsx';
 import RegisterPage from '../pages/public/RegisterPage.jsx';
 import ConfirmEmailPage from '../pages/public/ConfirmEmailPage.jsx';
@@ -101,6 +101,7 @@ export default function App() {
         <Route path="/stranica" element={<StudioLayout />}>
           <Route index element={<StudioHome />} />
           <Route path="termini" element={<TerminiPage />} />
+          {GALLERY_ENABLED ? <Route path="galerija" element={<GalleryPage />} /> : null}
           {ONLINE_ENABLED ? <Route path="online" element={<OnlinePage />} /> : null}
           <Route path="kalendar" element={<CalendarPage />} />
           <Route path="clanovi" element={<MembersPage />} />
@@ -112,9 +113,9 @@ export default function App() {
         </Route>
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/mogucnosti" element={<FeaturesPage />} />
-          <Route path="/funkcionalnosti" element={<FeaturesHubPage />} />
-          <Route path="/funkcionalnosti/:feature" element={<FeatureDetailPage />} />
+          <Route path="/mogucnosti" element={<Navigate to="/#mogucnosti" replace />} />
+          <Route path="/funkcionalnosti" element={<Navigate to="/#mogucnosti" replace />} />
+          <Route path="/funkcionalnosti/:feature" element={<Navigate to="/#mogucnosti" replace />} />
           <Route path="/za-koga-je-blizari" element={<AudienceHubPage />} />
           <Route path="/za-koga-je-blizari/:niche" element={<AudienceDetailPage />} />
           <Route path="/cijene" element={<PricingPage />} />

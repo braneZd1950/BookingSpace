@@ -1,6 +1,6 @@
 # Render Environment — checklist
 
-Indeks: [README.md](README.md) · Go-live: [20-production-launch.md](20-production-launch.md)
+Indeks: [README.md](README.md) · Go-live: [20-production-launch.md](20-production-launch.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Backup job: [BACKUP_POLICY.md](BACKUP_POLICY.md)
 
 **Gdje:** Render → Web Service (Opcija A) → **Environment**  
 Sve na **isti** servis. Ne commitaj `.env` / `.env.production`.
@@ -32,7 +32,7 @@ Predložak: [`.env.production.example`](../.env.production.example)
 
 | Key | Primjer |
 | --- | --- |
-| `EMAIL_FROM` | `anyminutes <noreply@…>` |
+| `EMAIL_FROM` | `Blizari <noreply@…>` |
 | `SMTP_HOST` | `smtp-relay.brevo.com` |
 | `SMTP_PORT` | `587` |
 | `SMTP_SECURE` | `false` |
@@ -71,13 +71,18 @@ Bez storeova — gumb **instalira na uređaj** (ne otvara novu stranicu):
 
 Primjer (Expo install stranica nakon EAS builda):
 
-`VITE_MOBILE_APK_URL=https://expo.dev/accounts/branezd1950/projects/anyminutes/builds/<BUILD_ID>`
+`VITE_MOBILE_APK_URL=https://expo.dev/accounts/branezd1950/projects/blizari/builds/<BUILD_ID>`
 
-Bolje dugoročno: stavi APK u `client/public/downloads/anyminutes.apk` pa:
+Bolje dugoročno: stavi APK u `client/public/downloads/blizari.apk` pa:
 
-`VITE_MOBILE_APK_URL=https://bookingspaceapp.onrender.com/downloads/anyminutes.apk`
+`VITE_MOBILE_APK_URL=https://bookingspaceapp.onrender.com/downloads/blizari.apk`
 
 Nakon izmjene `VITE_*`: **Clear build cache & deploy**.
+
+## Backup job (Faza 3 — odvojeno od web tajni)
+
+Vanjski backup **ne** treba dijeliti iste credentials kao app write user. Predložene varijable i retencija: [BACKUP_POLICY.md](BACKUP_POLICY.md).  
+Idealno: zaseban Cron Job / GitHub Action secrets (`BACKUP_MONGO_URI`, `BACKUP_ENCRYPTION_KEY`, S3/B2 ključevi) — ne `VITE_*`.
 
 ## Ne stavljati na Render
 

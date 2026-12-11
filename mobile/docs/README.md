@@ -5,7 +5,7 @@ Isti pristup kao web: **Build → Measure → Learn**, korak po korak.
 
 Backend i baza **već postoje** (`server/` + MongoDB). Mobile je klijent na isti REST API.
 
-Brand: **Blizari** · Package: `hr.anyminutes.app`
+Brand: **Blizari** · Package: `hr.blizari.app`
 
 ---
 

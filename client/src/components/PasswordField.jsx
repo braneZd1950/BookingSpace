@@ -42,6 +42,7 @@ export default function PasswordField({
   invalid,
   error,
   textToggle = false,
+  'aria-describedby': ariaDescribedBy,
 }) {
   const [visible, setVisible] = useState(false);
   const tip = visible ? 'Sakrij lozinku' : 'Prikaži lozinku';
@@ -59,6 +60,7 @@ export default function PasswordField({
         minLength={minLength}
         placeholder={placeholder}
         aria-invalid={invalid || undefined}
+        aria-describedby={ariaDescribedBy}
       />
       <button
         type="button"

@@ -2,7 +2,7 @@
  * Ručno promoviraj postojećeg korisnika u super admina (role: ADMIN).
  *
  * Primjer (iz server/):
- *   node scripts/promote-super-admin.js admin@anyminutes.hr
+ *   node scripts/promote-super-admin.js admin@blizari.hr
  *
  * Super admin se NE stvara preko /admin UI — samo ovako ili direktno u MongoDB.
  */

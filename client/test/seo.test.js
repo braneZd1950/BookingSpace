@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   AUDIENCE_PAGES,
-  FEATURE_PAGES,
   HOME_SEO,
   PRICING_SEO,
   absoluteUrl,
@@ -34,11 +33,9 @@ test('absoluteUrl joins origin and path', () => {
   else process.env.VITE_SITE_URL = prev;
 });
 
-test('audience and feature catalogs keep stable public paths', () => {
+test('audience catalog keeps stable public paths', () => {
   assert.equal(AUDIENCE_PAGES.fitness.path, '/za-koga-je-blizari/fitness');
-  assert.equal(FEATURE_PAGES['online-rezervacije'].path, '/funkcionalnosti/online-rezervacije');
   assert.ok(AUDIENCE_PAGES.fitness.bullets.length >= 4);
-  assert.ok(FEATURE_PAGES['clanarine-i-paketi'].h1);
 });
 
 test('json-ld helpers expose brand and breadcrumbs', () => {
@@ -61,7 +58,8 @@ test('prerender catalog includes home, pricing and landing routes', () => {
   assert.ok(paths.includes(HOME_SEO.path));
   assert.ok(paths.includes(PRICING_SEO.path));
   assert.ok(paths.includes('/za-koga-je-blizari/fitness'));
-  assert.ok(paths.includes('/funkcionalnosti/online-rezervacije'));
+  assert.ok(!paths.includes('/funkcionalnosti'));
+  assert.ok(!paths.includes('/mogucnosti'));
   assert.ok(paths.includes('/privatnost'));
   for (const page of catalog) {
     assert.ok(page.title);

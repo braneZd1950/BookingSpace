@@ -37,7 +37,7 @@
 }
 
 .biz-form__step-no {
-  font-family: Figtree, system-ui, sans-serif;
+  font-family: Geologica, sans-serif;
   font-size: 0.95rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -51,7 +51,7 @@
 .biz-form__section-title {
   margin: 0;
   color: var(--fg);
-  font-family: Figtree, system-ui, sans-serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.05rem;
   font-weight: 750;
   letter-spacing: -0.02em;
@@ -114,10 +114,25 @@
     grid-area: stage;
     position: sticky;
     top: 1.1rem;
+    align-self: start;
+    z-index: 1;
   }
 
   .biz-form__actions--atelier {
     grid-area: actions;
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    margin-top: 0.15rem;
+    padding: 0.95rem 0 0.15rem;
+    border-top: 1px solid color-mix(in srgb, var(--brand) 12%, var(--line));
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--surface) 72%, transparent) 0%,
+        var(--surface) 28%,
+        var(--surface) 100%
+      );
   }
 }
 
@@ -238,7 +253,7 @@
 
 .biz-form__block h3 {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.35rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -254,6 +269,45 @@
   background: color-mix(in srgb, currentColor 12%, transparent);
   font-size: 0.74rem;
   font-weight: 750;
+}
+
+.biz-form__chosen {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.85rem 0 0;
+  border-top: 1px solid color-mix(in srgb, var(--brand) 12%, var(--line));
+  color: var(--fg);
+}
+
+.biz-form__chosen-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.biz-form__chosen-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.45rem 0.85rem 0.45rem 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--chosen-color, var(--brand)) 12%, var(--surface));
+  color: var(--chosen-color, var(--brand-strong, var(--brand)));
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.biz-form__chosen-value .biz-color-picks__chosen-dot {
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
 }
 
 .biz-form__error,
@@ -343,7 +397,7 @@
 
 .biz-form__atelier-title {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(1.45rem, 3vw, 1.85rem);
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -443,8 +497,25 @@
   margin-bottom: 0.35rem;
 }
 
+.biz-form__block-head--stack {
+  display: grid;
+  gap: 0.95rem;
+  margin-bottom: 0.85rem;
+}
+
 .biz-form__block-head .biz-form__block-title {
   margin-bottom: 0;
+  min-width: 0;
+}
+
+.biz-form__block-head--stack .biz-form__block-title {
+  gap: 0.45rem;
+}
+
+.biz-form__block-head--stack .biz-form__hint {
+  max-width: 38rem;
+  font-size: 0.95rem;
+  line-height: 1.55;
 }
 
 .biz-form__hint--center {
@@ -771,6 +842,18 @@
   outline-offset: 2px;
 }
 
+.biz-layouts-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.biz-layouts-shell .biz-rail__nav {
+  align-self: center;
+}
+
 .biz-template__tag {
   position: absolute;
   top: 0.85rem;
@@ -801,21 +884,63 @@
 }
 
 .biz-layouts {
-  display: grid;
-  gap: 0.75rem;
+  display: flex;
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.2rem 0.15rem 0.55rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.35rem;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--brand) 40%, var(--line)) transparent;
+  -webkit-overflow-scrolling: touch;
 }
 
-@media (min-width: 40rem) {
-  .biz-layouts {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.biz-layouts::-webkit-scrollbar {
+  height: 0.35rem;
+}
+
+.biz-layouts::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 35%, var(--line));
+}
+
+.biz-layout {
+  flex: 0 0 min(18.5rem, 86%);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-content: start;
+  min-width: 0;
+  min-height: 100%;
+  padding: 0.8rem;
+  scroll-snap-align: start;
+}
+
+.biz-layout__copy {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.biz-layout__name {
+  display: block;
+}
+
+.biz-layout__note {
+  display: block;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  hyphens: auto;
 }
 
 .biz-sketch {
   display: grid;
   gap: 0.28rem;
   width: 100%;
-  height: 6.4rem;
+  height: 7.2rem;
   padding: 0.42rem;
   border-radius: 0.72rem;
   background: var(--sketch-canvas, color-mix(in srgb, var(--bg) 70%, #fff));
@@ -1175,7 +1300,7 @@
   border-radius: 0.55rem;
   background: var(--preview-brand);
   color: var(--preview-on);
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -1264,7 +1389,7 @@
 .biz-preview h4 {
   position: relative;
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(1.3rem, 2.5vw, 1.65rem);
   font-weight: 650;
   letter-spacing: -0.035em;
@@ -1389,8 +1514,8 @@
 }
 
 @media (max-width: 40rem) {
-  .biz-layouts {
-    grid-template-columns: 1fr;
+  .biz-layout {
+    flex-basis: min(17rem, 88%);
   }
 
   .biz-form {
@@ -1431,7 +1556,7 @@
 
 .biz-legal-section__title {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.05rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1489,7 +1614,7 @@
 
 .biz-legal-tabs__index {
   color: var(--accent);
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 0.78rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -1518,6 +1643,7 @@
 
 .biz-legal-relation__grid {
   display: grid;
+  grid-template-columns: 1fr;
   gap: 0.65rem;
 }
 
@@ -1526,24 +1652,55 @@
   grid-template-columns: 2.55rem minmax(0, 1fr);
   gap: 0.8rem;
   align-items: start;
-  padding: 0.9rem;
+  padding: 0.95rem 1rem;
   border: 1px solid color-mix(in srgb, var(--brand) 12%, var(--line));
   border-radius: 0.85rem;
-  background: rgb(255 255 255 / 48%);
+  background: rgb(255 255 255 / 55%);
 }
 
 .biz-legal-relation__card strong {
   display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.95rem;
+  margin: 0;
+  font-size: 0.98rem;
   letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
-.biz-legal-relation__card p {
+.biz-legal-relation__role {
+  margin: 0.2rem 0 0.55rem;
+  color: color-mix(in srgb, var(--brand) 72%, var(--fg));
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.biz-legal-relation__points {
+  list-style: none;
+  display: grid;
+  gap: 0.35rem;
   margin: 0;
+  padding: 0;
+}
+
+.biz-legal-relation__points li {
+  position: relative;
+  padding-left: 0.85rem;
   color: var(--muted);
   font-size: 0.84rem;
-  line-height: 1.45;
+  line-height: 1.4;
+}
+
+.biz-legal-relation__points li::before {
+  content: '';
+  position: absolute;
+  top: 0.45em;
+  left: 0;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--brand) 55%, var(--line));
 }
 
 .biz-legal-relation__footnote {
@@ -1616,7 +1773,7 @@ a.biz-legal-platform__item:hover {
 
 .biz-legal-editor__head h4 {
   margin: 0.2rem 0 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.15rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1679,7 +1836,7 @@ a.biz-legal-platform__item:hover {
 
 .biz-legal-preview h4 {
   margin: 0;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.45rem;
   font-weight: 640;
   letter-spacing: -0.035em;
@@ -1701,7 +1858,7 @@ a.biz-legal-platform__item:hover {
 
 .biz-legal-preview__title {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 0.98rem;
   font-weight: 650;
   letter-spacing: -0.02em;
@@ -1729,10 +1886,6 @@ a.biz-legal-platform__item:hover {
 @media (min-width: 64rem) {
   .biz-legal-tabs {
     grid-template-columns: 1fr;
-  }
-
-  .biz-legal-relation__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

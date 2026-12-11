@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import BrandWordmark from '../../components/BrandWordmark.jsx';
+import ScrollReveal from '../../components/ScrollReveal.jsx';
 import SeoHead from '../../components/SeoHead.jsx';
 import './FeaturesPage.scss';
 import './MarketingSeoPage.scss';
@@ -12,8 +13,8 @@ export default function MarketingSeoPage({
   bullets = [],
   ctaLabel = 'Isprobajte Blizari',
   ctaTo = '/register',
-  secondaryLabel = 'Pogledajte funkcionalnosti',
-  secondaryTo = '/funkcionalnosti',
+  secondaryLabel = 'Što možete danas',
+  secondaryTo = '/#mogucnosti',
   children,
   jsonLd,
   breadcrumbs,
@@ -67,17 +68,21 @@ export default function MarketingSeoPage({
         </header>
 
         {bullets.length ? (
-          <section className="seo-mkt__list" aria-label="Što dobivate">
+          <ScrollReveal as="section" className="seo-mkt__list" aria-label="Što dobivate">
             <h2 className="seo-mkt__h2">Što možete raditi danas</h2>
             <ul>
               {bullets.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
-          </section>
+          </ScrollReveal>
         ) : null}
 
-        {children}
+        {children ? (
+          <ScrollReveal as="div" className="seo-mkt__body">
+            {children}
+          </ScrollReveal>
+        ) : null}
       </div>
     </main>
   );

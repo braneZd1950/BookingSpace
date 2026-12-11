@@ -2,7 +2,7 @@
 
 Multi-tenant SaaS za rezervacije termina, kapacitet, članarine i jednostavnu javnu stranicu studija — web + native (Expo).
 
-*(Repo / npm / Expo slug mogu još zvati `bookingspace` / `anyminutes` — u UI-u je brand **Blizari**. Android package: `hr.anyminutes.app`.)*
+Brand je **Blizari**. Android package: `hr.blizari.app`. Expo slug: `blizari`.
 
 ---
 

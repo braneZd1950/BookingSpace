@@ -80,7 +80,7 @@ npm run web
 ## Što trebaš vidjeti (landing)
 
 - Tamna “night studio” pozadina (ne web kalendar-hero)  
-- Veliki brand **anyminutes**  
+- Veliki brand **Blizari**  
 - Naslov: „Vaš termin. U džepu.”  
 - Gumbi **Prijava** i **Samo pogledaj**  
 - Kratka animacija ulaska (brand → crta → tekst → gumbi)  

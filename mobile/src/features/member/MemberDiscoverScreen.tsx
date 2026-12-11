@@ -319,7 +319,7 @@ export default function MemberDiscoverScreen({
 
 const styles = StyleSheet.create({
   headline: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 22,
     lineHeight: 28,
     marginTop: 4,
@@ -329,7 +329,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 14,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     marginBottom: 12,
   },
@@ -341,11 +341,11 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
   },
   catLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
   },
   error: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     marginBottom: 10,
   },
@@ -356,30 +356,30 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   kicker: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 1.2,
     textTransform: 'uppercase',
     marginBottom: 10,
   },
   sectionTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 16,
     marginBottom: 4,
   },
   sectionNote: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     marginBottom: 8,
   },
   footerCopy: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 20,
     marginBottom: 8,
   },
   hint: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 20,
   },
@@ -391,21 +391,21 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
   },
   rowMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     marginTop: 2,
   },
   rowNote: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     marginTop: 4,
   },
   rowAction: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
   },
   pressed: { opacity: 0.82 },

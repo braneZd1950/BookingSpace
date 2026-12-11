@@ -30,7 +30,7 @@ export async function sendPushToUser(userId, payload) {
   if (subs.length === 0) return { sent: 0, skipped: false };
 
   const body = JSON.stringify({
-    title: payload.title || 'anyminutes',
+    title: payload.title || 'Blizari',
     body: payload.body || '',
     data: payload.data || {},
   });

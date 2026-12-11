@@ -656,7 +656,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(20, 184, 166, 0.16)',
   },
   todayLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
     color: '#5EEAD4',
   },
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   monthTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 16,
     color: '#E8F2EF',
   },
@@ -706,7 +706,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(20, 184, 166, 0.16)',
   },
   filterChipLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.65)',
     maxWidth: 140,
@@ -721,7 +721,7 @@ const styles = StyleSheet.create({
   weekLabel: {
     width: `${100 / 7}%`,
     textAlign: 'center',
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     color: 'rgba(232, 242, 239, 0.42)',
   },
@@ -746,7 +746,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(94, 234, 212, 0.7)',
   },
   cellDay: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
     color: '#E8F2EF',
   },
@@ -757,7 +757,7 @@ const styles = StyleSheet.create({
     color: '#F7FCFA',
   },
   cellCount: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 10,
     color: 'rgba(232, 242, 239, 0.7)',
   },
@@ -785,12 +785,12 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
   legendLabel: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 11,
     color: 'rgba(232, 242, 239, 0.55)',
   },
   hintLine: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.42)',
     marginBottom: 12,
@@ -848,14 +848,14 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(232, 242, 239, 0.08)',
   },
   dayTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 18,
     color: '#E8F2EF',
     marginTop: -2,
     marginBottom: 2,
   },
   dayMeta: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.55)',
   },
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   emptyLine: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.5)',
     paddingTop: 8,
@@ -890,22 +890,22 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   slotName: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     color: '#F7FCFA',
   },
   slotTime: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.55)',
   },
   slotCap: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 12,
     color: '#14B8A6',
   },
   slotFree: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.42)',
     marginBottom: 2,
@@ -925,17 +925,17 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   memberName: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: '#E8F2EF',
   },
   memberStatus: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 11,
     color: 'rgba(232, 242, 239, 0.45)',
   },
   memberDetail: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 11,
     color: 'rgba(232, 242, 239, 0.4)',
     marginTop: 2,
@@ -953,13 +953,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   pickerTitle: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 17,
     color: '#F7FCFA',
     marginBottom: 4,
   },
   pickerLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.5)',
     textTransform: 'uppercase',
@@ -988,7 +988,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(20, 184, 166, 0.18)',
   },
   pickerChipLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.7)',
   },
@@ -1003,7 +1003,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(20, 184, 166, 0.2)',
   },
   pickerDoneLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     color: '#5EEAD4',
   },

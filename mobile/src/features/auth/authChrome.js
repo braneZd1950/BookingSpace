@@ -36,7 +36,7 @@ export const authChromeStyles = StyleSheet.create({
     marginBottom: 20,
   },
   backLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.62)',
   },
@@ -54,14 +54,14 @@ export const authChromeStyles = StyleSheet.create({
     flexShrink: 1,
   },
   brand: {
-    fontFamily: 'CormorantGaramond_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 28,
     lineHeight: 32,
     letterSpacing: -0.6,
     color: '#F7FCFA',
   },
   title: {
-    fontFamily: 'CormorantGaramond_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 40,
     lineHeight: 44,
     letterSpacing: -0.6,
@@ -69,7 +69,7 @@ export const authChromeStyles = StyleSheet.create({
     marginBottom: 10,
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     color: 'rgba(232, 242, 239, 0.68)',
@@ -78,7 +78,7 @@ export const authChromeStyles = StyleSheet.create({
   form: { gap: 18 },
   field: { gap: 8 },
   label: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     letterSpacing: 1.1,
     textTransform: 'uppercase',
@@ -90,7 +90,7 @@ export const authChromeStyles = StyleSheet.create({
     borderColor: 'rgba(232, 242, 239, 0.22)',
     borderRadius: 6,
     paddingHorizontal: 14,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 16,
     color: '#F7FCFA',
     backgroundColor: 'rgba(10, 20, 18, 0.45)',
@@ -99,12 +99,12 @@ export const authChromeStyles = StyleSheet.create({
     borderColor: 'rgba(251, 113, 133, 0.7)',
   },
   fieldError: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     color: 'rgba(251, 113, 133, 0.95)',
   },
   formError: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 20,
     color: 'rgba(251, 113, 133, 0.95)',
@@ -118,7 +118,7 @@ export const authChromeStyles = StyleSheet.create({
     justifyContent: 'center',
   },
   submitLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 16,
     letterSpacing: 0.15,
     color: '#FFFFFF',
@@ -132,12 +132,12 @@ export const authChromeStyles = StyleSheet.create({
     gap: 12,
   },
   linkLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
     color: '#14B8A6',
   },
   linkMuted: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     color: 'rgba(232, 242, 239, 0.55)',
   },

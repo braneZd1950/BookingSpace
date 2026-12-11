@@ -80,6 +80,18 @@
     radial-gradient(circle at 1px 1px, rgb(16 44 47 / 10%) 1px, transparent 0) 0 0 / 18px 18px;
 }
 
+.register--atelier .register__watermark {
+  position: absolute;
+  top: 3.5rem;
+  right: -4%;
+  z-index: 0;
+  line-height: 0;
+  user-select: none;
+  transform: rotate(-8deg);
+  pointer-events: none;
+  animation: register-mark 22s ease-in-out infinite alternate;
+}
+
 .register--atelier .register__layout {
   position: relative;
   z-index: 1;
@@ -134,7 +146,6 @@
   align-content: start;
   gap: 1.5rem;
   width: min(34rem, 100%);
-  animation: register-rise 0.9s 0.08s ease both;
 }
 
 .register--atelier.register--choose .register__stage {
@@ -187,7 +198,7 @@
 .register--atelier h1 {
   margin: 0;
   max-width: 16ch;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(2.05rem, 5.5vw, 3.1rem);
   font-weight: 650;
   font-optical-sizing: auto;
@@ -210,7 +221,6 @@
   margin: 0;
   padding: 0;
   border-top: 1px solid var(--reg-edge);
-  animation: register-rise 0.85s 0.1s ease both;
 }
 
 .register--atelier .register__path {
@@ -247,7 +257,7 @@
 }
 
 .register--atelier .register__path-title {
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(1.25rem, 2.8vw, 1.55rem);
   font-weight: 650;
   letter-spacing: -0.025em;
@@ -284,11 +294,15 @@
   transform: translateY(-1px);
 }
 
+.register--atelier .register__flow {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .register--atelier .register__google {
   margin: 0;
   padding-top: 0.2rem;
   border-top: 1px solid var(--reg-edge);
-  animation: register-rise 0.85s 0.08s ease both;
 }
 
 .register--atelier .register__google-note {
@@ -307,7 +321,6 @@
 
 .register--atelier .register__desk {
   margin-top: 0;
-  animation: register-rise 0.9s 0.12s ease both;
 }
 
 .register--atelier .register__links {
@@ -319,7 +332,6 @@
   padding-top: 0.25rem;
   color: color-mix(in srgb, var(--reg-ink) 70%, var(--bg));
   font-size: 0.92rem;
-  animation: register-rise 0.9s 0.16s ease both;
 }
 
 .register--atelier .register__links a {
@@ -383,6 +395,33 @@
   }
 }
 
+@keyframes register-mark {
+  from {
+    transform: rotate(-8deg) translate3d(0, 0, 0);
+  }
+
+  to {
+    transform: rotate(-6deg) translate3d(-1.5%, 1%, 0);
+  }
+}
+
+.home-reveal .register__path {
+  opacity: 0;
+  transform: translateY(0.9rem);
+  transition:
+    opacity 0.65s ease-in-out,
+    transform 0.65s ease-in-out;
+}
+
+.home-reveal.is-in .register__path {
+  opacity: 1;
+  transform: none;
+}
+
+.home-reveal.is-in .register__path:nth-child(2) {
+  transition-delay: 0.1s;
+}
+
 @media (max-width: 720px) {
   .register--atelier .register__layout {
     grid-template-columns: 1fr;
@@ -427,9 +466,20 @@
   .register--atelier .register__spine-mark::after,
   .register--atelier .register__shaft,
   .register--atelier .register__orb,
+  .register--atelier .register__watermark,
   .register--atelier .register__path:hover .register__path-cta {
     animation: none;
     transform: none;
+  }
+
+  .register--atelier .register__watermark {
+    transform: rotate(-8deg);
+  }
+
+  .home-reveal .register__path {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 
@@ -445,7 +495,7 @@
 .register:not(.register--atelier) h1 {
   margin: 0;
   max-width: none;
-  font-family: 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(2rem, 5vw, 2.7rem);
   font-weight: 640;
 }

@@ -98,7 +98,7 @@ function AppRoot() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return undefined;
     const style = document.createElement('style');
-    style.setAttribute('data-anyminutes-overflow', 'true');
+    style.setAttribute('data-blizari-overflow', 'true');
     style.textContent = `
       html, body, #root {
         width: 100%;
@@ -352,7 +352,7 @@ function AppRoot() {
 
   return (
     <View style={[styles.shell, styles.placeholder]}>
-      <Text style={styles.placeholderBrand}>anyminutes</Text>
+      <Text style={styles.placeholderBrand}>Blizari</Text>
       <Text style={styles.placeholderTitle}>Pregled</Text>
       <Text style={styles.placeholderLead}>
         Ekran pregleda stiže u sljedećem koraku. Za sada se vratite na početnu.

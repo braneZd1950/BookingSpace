@@ -4,7 +4,7 @@
 
 services:
   - type: web
-    name: anyminutes
+    name: blizari
     runtime: node
     plan: starter
     region: frankfurt

@@ -3,11 +3,12 @@
   flex-direction: column;
   min-height: 100vh;
   max-width: 100%;
-  overflow-x: hidden;
+  /* clip avoids a nested vertical scrollport (hidden forces overflow-y: auto) */
+  overflow-x: clip;
 }
 
 .public > main {
   flex: 1;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }

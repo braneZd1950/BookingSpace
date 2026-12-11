@@ -116,7 +116,7 @@
 
 .site--live .site__hero h2 {
   max-width: 14ch;
-  font-family: 'Source Serif 4', Fraunces, Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(2.8rem, 8vw, 4.8rem);
   font-weight: 640;
   letter-spacing: -0.045em;
@@ -150,7 +150,7 @@
   border-radius: 999px;
   background: var(--site-brand);
   color: var(--site-on, #fff);
-  font-family: Figtree, sans-serif;
+  font-family: Geologica, sans-serif;
   font-weight: 750;
   text-decoration: none;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
@@ -279,7 +279,7 @@
 
 .site__offer-card h4 {
   margin: 0;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: 1.28rem;
   font-weight: 650;
   letter-spacing: -0.03em;
@@ -432,12 +432,22 @@
 }
 
 .site__shot {
+  display: block;
+  width: 100%;
   margin: 0;
+  padding: 0;
   min-height: 11rem;
+  border: 0;
   border-radius: 0.9rem;
   background-color: var(--site-soft);
   background-position: center;
   background-size: cover;
+  cursor: zoom-in;
+}
+
+.site__shot:focus-visible {
+  outline: 2px solid var(--site-brand, var(--brand));
+  outline-offset: 3px;
 }
 
 .site__shot--a {
@@ -512,7 +522,7 @@
 .site__foot-brand strong {
   display: block;
   margin-bottom: 0.45rem;
-  font-family: Fraunces, 'Source Serif 4', Georgia, serif;
+  font-family: Geologica, sans-serif;
   font-size: clamp(1.4rem, 3vw, 1.85rem);
   font-weight: 650;
   letter-spacing: -0.035em;

@@ -2,7 +2,7 @@
 
 Indeks: [README.md](README.md) · Web status: [../../docs/16-current-status.md](../../docs/16-current-status.md)
 
-**Ažurirano:** 2026-11-21 · Brand: **Blizari** · Package: `hr.anyminutes.app`
+**Ažurirano:** 2026-11-21 · Brand: **Blizari** · Package: `hr.blizari.app`
 
 ---
 

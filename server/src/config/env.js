@@ -97,7 +97,7 @@ const env = {
   vapid: {
     publicKey: blank('VAPID_PUBLIC_KEY'),
     privateKey: blank('VAPID_PRIVATE_KEY'),
-    subject: blank('VAPID_SUBJECT') || 'mailto:kontakt@anyminutes.hr',
+    subject: blank('VAPID_SUBJECT') || 'mailto:kontakt@blizari.hr',
   },
   adminEmails: blank('ADMIN_EMAILS')
     .split(',')

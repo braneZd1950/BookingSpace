@@ -159,8 +159,8 @@ export default function DiscoverPage() {
             </div>
           </header>
           <div className="member-discover__actions">
-            <Link className="member-discover__ghost" to="/mogucnosti">
-              Mogućnosti Blizaria
+            <Link className="member-discover__ghost" to="/#mogucnosti">
+              Što možete danas
             </Link>
             <Link className="member-discover__primary" to="/register">
               Napravite svoju Blizari stranicu

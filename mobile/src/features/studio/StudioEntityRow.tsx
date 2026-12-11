@@ -96,7 +96,7 @@ export default function StudioEntityRow({
 
 export const entityRowStyles = StyleSheet.create({
   rowPlan: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: 'rgba(232, 242, 239, 0.72)',
   },
@@ -122,7 +122,7 @@ export const entityRowStyles = StyleSheet.create({
     color: 'rgba(251, 191, 36, 0.95)',
   },
   teamNote: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.45)',
   },

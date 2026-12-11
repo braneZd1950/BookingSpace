@@ -25,19 +25,19 @@ export const studioHomeStyles = StyleSheet.create({
     backgroundColor: 'rgba(10, 20, 18, 0.4)',
   },
   menuLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 15,
     color: '#F7FCFA',
   },
   menuNote: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     lineHeight: 17,
     color: 'rgba(232, 242, 239, 0.5)',
   },
   hint: {
     marginTop: 12,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 13,
     lineHeight: 18,
     color: 'rgba(94, 234, 212, 0.75)',

@@ -92,22 +92,22 @@ export const memberChromeStyles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   backLabel: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
   },
   studio: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 12,
     marginBottom: 6,
   },
   title: {
-    fontFamily: 'CormorantGaramond_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 36,
     lineHeight: 40,
     marginBottom: 8,
   },
   lead: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 15,
     lineHeight: 22,
     marginBottom: 22,

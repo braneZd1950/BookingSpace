@@ -4,7 +4,7 @@ import test from 'node:test';
 
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = process.env.JWT_SECRET || randomBytes(32).toString('base64url');
-process.env.MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/anyminutes-seal-test';
+process.env.MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/blizari-seal-test';
 process.env.CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
 process.env.EXPORT_SEAL_SECRET = process.env.EXPORT_SEAL_SECRET || 'test-export-seal-secret';
 

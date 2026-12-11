@@ -20,6 +20,8 @@ export function legalBody(tenant, kind) {
     email: tenant?.email || '',
     phone: tenant?.phone || '',
     address: tenant?.address || '',
+    niche: tenant?.niche || '',
+    nicheCustom: tenant?.nicheCustom || '',
   };
   if (kind === 'privacy') return generateStudioPrivacy(studio);
   if (kind === 'terms') return generateStudioTerms(studio);

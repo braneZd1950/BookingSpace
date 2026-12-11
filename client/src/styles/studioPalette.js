@@ -1,4 +1,4 @@
-const siteType = 'Figtree, sans-serif';
+const siteType = 'Geologica, sans-serif';
 
 function palette(id, name, primary, soft, canvas, ink) {
   return {

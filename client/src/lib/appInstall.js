@@ -27,7 +27,7 @@ export function armAppInstallListener() {
   const onPrompt = (event) => {
     event.preventDefault();
     deferredInstallPrompt = event;
-    window.dispatchEvent(new CustomEvent('anyminutes:appinstall-ready'));
+    window.dispatchEvent(new CustomEvent('blizari:appinstall-ready'));
   };
   window.addEventListener('beforeinstallprompt', onPrompt);
   return () => window.removeEventListener('beforeinstallprompt', onPrompt);

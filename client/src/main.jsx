@@ -7,7 +7,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { store } from './app/store.js';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { armAppInstallListener } from './lib/appInstall.js';
-import { registerPushServiceWorker } from './lib/push.js';
+import { clearDevServiceWorkers, registerPushServiceWorker } from './lib/push.js';
 import { applyPublicLightTheme } from './lib/uiTheme.js';
 import App from './app/App.jsx';
 import './styles/global.scss';
@@ -15,7 +15,11 @@ import './styles/global.scss';
 /* Public chrome by default; ThemeSync switches to the account theme after login. */
 applyPublicLightTheme();
 armAppInstallListener();
-void registerPushServiceWorker().catch(() => {});
+void clearDevServiceWorkers()
+  .catch(() => {})
+  .finally(() => {
+    void registerPushServiceWorker().catch(() => {});
+  });
 
 createRoot(document.getElementById('root'), {
   onUncaughtError: Sentry.reactErrorHandler((error, errorInfo) => {

@@ -148,7 +148,7 @@ test('MVP flow: business, membership, booking and cancellation', { timeout: 6000
       theme: {
         primaryColor: '#b33b2e',
         secondaryColor: '#f3d5d0',
-        fontFamily: 'Figtree, sans-serif',
+        fontFamily: 'Geologica, sans-serif',
         borderRadius: '0.5rem',
         buttonStyle: 'soft',
       },

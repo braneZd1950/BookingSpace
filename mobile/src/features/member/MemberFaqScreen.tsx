@@ -161,13 +161,13 @@ const styles = StyleSheet.create({
   },
   question: {
     flex: 1,
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 14,
     lineHeight: 20,
   },
   answer: {
     marginTop: 10,
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 14,
     lineHeight: 21,
   },

@@ -612,7 +612,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(94, 234, 212, 0.12)',
   },
   dayWeek: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 11,
     letterSpacing: 0.4,
     color: 'rgba(232, 242, 239, 0.48)',
@@ -622,7 +622,7 @@ const styles = StyleSheet.create({
     color: 'rgba(94, 234, 212, 0.9)',
   },
   dayNum: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 18,
     color: '#E8F2EF',
   },
@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
     color: '#F7FCFA',
   },
   hostHint: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 14,
     color: 'rgba(94, 234, 212, 0.9)',
     marginTop: 4,
@@ -647,7 +647,7 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
   copyOk: {
-    fontFamily: 'Outfit_500Medium',
+    fontFamily: 'Geologica_500Medium',
     fontSize: 13,
     color: '#14B8A6',
     marginTop: 2,
@@ -661,12 +661,12 @@ const styles = StyleSheet.create({
     borderTopColor: 'rgba(232, 242, 239, 0.12)',
   },
   rowTime: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 16,
     color: '#F7FCFA',
   },
   rowService: {
-    fontFamily: 'Outfit_400Regular',
+    fontFamily: 'Geologica_400Regular',
     fontSize: 12,
     color: 'rgba(232, 242, 239, 0.42)',
   },
@@ -681,7 +681,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(251, 113, 133, 0.08)',
   },
   cancelLabel: {
-    fontFamily: 'Outfit_600SemiBold',
+    fontFamily: 'Geologica_600SemiBold',
     fontSize: 13,
     color: '#FCA5A5',
   },

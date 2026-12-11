@@ -137,7 +137,7 @@ app.get('/api/health', (req, res) => {
 // Intentional crash for Sentry first-error verification (non-production only).
 if (env.nodeEnv !== 'production') {
   app.get('/api/debug-sentry', () => {
-    throw new Error('Sentry debug error (anyminutes-api)');
+    throw new Error('Sentry debug error (blizari-api)');
   });
 }
 

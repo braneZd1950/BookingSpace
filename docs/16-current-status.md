@@ -1,7 +1,7 @@
 # Status proizvoda — demo / pilot
 
 **Ažurirano:** 2026-11-21 · Brand u UI-u: **Blizari**  
-*(Repo / npm / Expo slug mogu još zvati `bookingspace` / `anyminutes`; package id: `hr.anyminutes.app`.)*  
+Brand: **Blizari**. Package: `hr.blizari.app`. Expo slug: `blizari`.  
 Indeks: [README.md](README.md)
 
 Ovo je **istina o tome što je u kodu**, ne plan. Lean dokumenti opisuju učenje; nisu blokada razvoja.

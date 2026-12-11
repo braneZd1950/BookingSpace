@@ -19,8 +19,25 @@ export function pushSupported() {
   );
 }
 
+/** In Vite/dev a SW can cache shell HTML and leave Chrome on a blank page. */
+export async function clearDevServiceWorkers() {
+  if (!import.meta.env.DEV || typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
+    return;
+  }
+  const regs = await navigator.serviceWorker.getRegistrations();
+  await Promise.all(regs.map((reg) => reg.unregister()));
+  if (typeof caches !== 'undefined') {
+    const keys = await caches.keys();
+    await Promise.all(keys.map((key) => caches.delete(key)));
+  }
+}
+
 export async function registerPushServiceWorker() {
   if (!pushSupported()) return null;
+  if (import.meta.env.DEV) {
+    await clearDevServiceWorkers();
+    return null;
+  }
   const reg = await navigator.serviceWorker.register('/sw.js');
   await navigator.serviceWorker.ready;
   return reg;

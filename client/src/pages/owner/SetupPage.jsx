@@ -723,7 +723,7 @@ export default function SetupPage() {
               {problems.mapsUrl ? <span className="setup__error">{problems.mapsUrl}</span> : null}
             </section>
 
-            <section className="setup__card" aria-labelledby="hours-title">
+            <section className="setup__card setup__card--hours" aria-labelledby="hours-title">
               <div className="setup__card-head">
                 <span className="setup__card-icon" aria-hidden="true">
                   <SetupSectionIcon type="hours" />
@@ -731,56 +731,59 @@ export default function SetupPage() {
                 <div>
                   <h2 id="hours-title">Radno vrijeme</h2>
                   <p className="setup__card-lead">
-                    Odredite kada ste dostupni svojim klijentima. Prikazano radno vrijeme
-                    pomoći će im da lakše isplaniraju svoj dolazak.
+                    Kada ste otvoreni za klijente. Termine i stvarnu dostupnost
+                    postavljate u sljedećim koracima.
                   </p>
                 </div>
               </div>
-              <p className="setup__note">
-                Ovo je redovno radno vrijeme poslovanja, ne raspored rezervacija.
-                Termine, usluge i stvarnu dostupnost postavljate u sljedećim koracima.
-              </p>
-              <div className="setup__hours-tools">
+
+              <div className="setup__hours-bar">
                 <button
                   className="setup__ghost"
                   type="button"
                   onClick={copyHoursAcrossWeekdays}
                 >
-                  Kopiraj radno vrijeme
+                  Kopiraj na otvorene dane
                 </button>
-                <span className="setup__hours-tools-hint">
-                  Prenosi sate s prvog otvorenog radnog dana na ostale otvorene dane u tjednu.
-                </span>
+                <p className="setup__hours-bar-hint">
+                  Prenosi sate s prvog otvorenog dana na ostale otvorene dane.
+                </p>
               </div>
-              <div className="setup__days">
+
+              <div className="setup__days" role="list">
                 {hourRows.map((entry) => {
                   const key = Array.isArray(entry) ? entry[0] : entry.key;
                   const label = Array.isArray(entry) ? entry[1] : entry.label;
                   const row = draft.hours?.[key] || fallbackHours[key];
                   const isHoliday = key === 'holidays';
+                  const open = Boolean(row?.works);
                   return (
                     <div
                       className={[
                         'setup__day',
-                        row?.works ? '' : 'is-closed',
+                        open ? 'is-open' : 'is-closed',
                         isHoliday ? 'setup__day--holiday' : '',
                       ].filter(Boolean).join(' ')}
                       key={key}
+                      role="listitem"
                     >
                       <label className="setup__check">
                         <span className="setup__switch">
                           <input
                             type="checkbox"
                             role="switch"
-                            checked={Boolean(row?.works)}
-                            aria-checked={Boolean(row?.works)}
+                            checked={open}
+                            aria-checked={open}
                             onChange={(event) => changeHours(key, { works: event.target.checked })}
                           />
                           <span aria-hidden="true" />
                         </span>
-                        {label}
+                        <span className="setup__day-label">
+                          <strong>{label}</strong>
+                          <em>{open ? 'Otvoreno' : 'Zatvoreno'}</em>
+                        </span>
                       </label>
-                      {row?.works ? (
+                      {open ? (
                         <div className="setup__span">
                           <TimeSelect
                             label={`${label}, od`}
@@ -807,10 +810,10 @@ export default function SetupPage() {
                   );
                 })}
               </div>
+
               <p className="setup__note setup__note--soft">
-                Blagdani mogu imati posebno radno vrijeme. Godišnje odmore i jednokratne
-                iznimke kasnije blokirate u kalendaru — redovno radno vrijeme nije jedino
-                mjerilo dostupnosti termina.
+                Blagdani mogu imati posebno vrijeme. Odmore i jednokratne iznimke
+                kasnije blokirate u kalendaru.
               </p>
               {problems.hours ? <span className="setup__error">{problems.hours}</span> : null}
             </section>

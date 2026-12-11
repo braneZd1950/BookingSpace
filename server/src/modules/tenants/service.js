@@ -208,6 +208,8 @@ async function ensureTenantLegal(tenant) {
     email: tenant.email,
     phone: tenant.phone,
     address: tenant.address,
+    niche: tenant.niche,
+    nicheCustom: tenant.nicheCustom,
   });
   tenant.siteSettings = tenant.siteSettings || {};
   tenant.siteSettings.legal = {
@@ -245,6 +247,8 @@ export async function createTenant(user, input) {
       email: input.email,
       phone: input.phone,
       address: input.address,
+      niche: input.niche,
+      nicheCustom: input.nicheCustom,
     });
     const legalSeed = {
       privacy: input.legal?.privacy?.trim() || generatedLegal.privacy,

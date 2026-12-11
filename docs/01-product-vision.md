@@ -2,7 +2,7 @@
 
 Indeks: [README.md](README.md) · Status: [16-current-status.md](16-current-status.md)
 
-Brand u aplikaciji: **Blizari** (repo može još zvati `anyminutes` / `bookingspace`).
+Brand u aplikaciji: **Blizari**.
 
 ---
 

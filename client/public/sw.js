@@ -1,5 +1,5 @@
-/* anyminutes — installable PWA + Web Push */
-const SHELL_CACHE = 'anyminutes-shell-v1';
+/* Blizari — installable PWA + Web Push */
+const SHELL_CACHE = 'blizari-shell-v1';
 const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
 });
 
 self.addEventListener('push', (event) => {
-  let payload = { title: 'anyminutes', body: '', data: {} };
+  let payload = { title: 'Blizari', body: '', data: {} };
   try {
     if (event.data) payload = { ...payload, ...event.data.json() };
   } catch {
@@ -60,7 +60,7 @@ self.addEventListener('push', (event) => {
   }
 
   event.waitUntil(
-    self.registration.showNotification(payload.title || 'anyminutes', {
+    self.registration.showNotification(payload.title || 'Blizari', {
       body: payload.body || '',
       data: payload.data || {},
       icon: '/icons/icon-192.png',

@@ -12,7 +12,7 @@ function sealSecret() {
 
 function canonicalPayload({ documentId, contentHash, signedAt, signerEmail }) {
   return [
-    'anyminutes-export-v1',
+    'blizari-export-v1',
     documentId,
     contentHash,
     signedAt,

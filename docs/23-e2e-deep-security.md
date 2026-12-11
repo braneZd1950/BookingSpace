@@ -89,7 +89,7 @@ Zahtijeva:
 
 1. Maestro CLI  
 2. Emulator/uređaj s **mrežom**  
-3. Instaliran preview/e2e APK (`hr.anyminutes.app`)  
+3. Instaliran preview/e2e APK (`hr.blizari.app`)  
 4. App koja nije blokirana na `expo-updates` (offline emulator → crni splash)
 
 Authenticated booking flowovi čekaju stabilan seed account.

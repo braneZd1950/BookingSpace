@@ -192,6 +192,7 @@ export default function StudioLayout() {
       && current.palette === next.palette
       && current.layout === next.layout
       && current.heroImageUrl === next.heroImageUrl
+      && current.logoUrl === next.logoUrl
       && current.guideDone === next.guideDone
       && JSON.stringify(current.hours) === JSON.stringify(next.hours)
       && JSON.stringify(current.sections) === JSON.stringify(next.sections)
