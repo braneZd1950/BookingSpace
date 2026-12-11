@@ -55,60 +55,63 @@ export default function GalleryLightbox({ shots, index, onClose, onIndex }) {
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      onClick={onClose}
     >
-      <header
-        className="gallery-lightbox__chrome"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <p id={titleId} className="gallery-lightbox__meta">
-          {label}
-        </p>
-        <button
-          ref={closeRef}
-          className="gallery-lightbox__close"
-          type="button"
-          aria-label="Zatvori"
-          onClick={onClose}
-        >
-          Zatvori
-        </button>
-      </header>
+      <button
+        type="button"
+        className="gallery-lightbox__backdrop"
+        aria-label="Zatvori galeriju"
+        tabIndex={-1}
+        onClick={onClose}
+      />
 
-      <div
-        className="gallery-lightbox__stage"
-        onClick={(event) => event.stopPropagation()}
-      >
-        {total > 1 ? (
+      <div className="gallery-lightbox__panel">
+        <header className="gallery-lightbox__chrome">
+          <p id={titleId} className="gallery-lightbox__meta">
+            {label}
+          </p>
           <button
-            className="gallery-lightbox__nav gallery-lightbox__nav--prev"
+            ref={closeRef}
+            className="gallery-lightbox__close"
             type="button"
-            aria-label="Prethodna slika"
-            onClick={() => onIndex((safeIndex - 1 + total) % total)}
+            aria-label="Zatvori"
+            onClick={onClose}
           >
-            ‹
+            Zatvori
           </button>
-        ) : null}
+        </header>
 
-        <div className="gallery-lightbox__frame">
-          <img
-            className="gallery-lightbox__image"
-            src={current.src}
-            alt={current.alt || `Fotografija ${label}`}
-            draggable="false"
-          />
+        <div className="gallery-lightbox__stage">
+          {total > 1 ? (
+            <button
+              className="gallery-lightbox__nav gallery-lightbox__nav--prev"
+              type="button"
+              aria-label="Prethodna slika"
+              onClick={() => onIndex((safeIndex - 1 + total) % total)}
+            >
+              ‹
+            </button>
+          ) : null}
+
+          <div className="gallery-lightbox__frame">
+            <img
+              className="gallery-lightbox__image"
+              src={current.src}
+              alt={current.alt || `Fotografija ${label}`}
+              draggable="false"
+            />
+          </div>
+
+          {total > 1 ? (
+            <button
+              className="gallery-lightbox__nav gallery-lightbox__nav--next"
+              type="button"
+              aria-label="Sljedeća slika"
+              onClick={() => onIndex((safeIndex + 1) % total)}
+            >
+              ›
+            </button>
+          ) : null}
         </div>
-
-        {total > 1 ? (
-          <button
-            className="gallery-lightbox__nav gallery-lightbox__nav--next"
-            type="button"
-            aria-label="Sljedeća slika"
-            onClick={() => onIndex((safeIndex + 1) % total)}
-          >
-            ›
-          </button>
-        ) : null}
       </div>
     </div>,
     document.body,

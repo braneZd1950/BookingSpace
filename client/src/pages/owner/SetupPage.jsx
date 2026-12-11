@@ -618,8 +618,8 @@ export default function SetupPage() {
                   </p>
                 </div>
               </div>
-              <label className="setup__field">
-                <span className="visually-hidden">Opis poslovanja</span>
+              <label className="setup__field" htmlFor="studio-about">
+                Opis poslovanja
                 <textarea
                   id="studio-about"
                   name="description"
