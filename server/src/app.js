@@ -168,17 +168,57 @@ if (clientDist) {
   console.log(`[web] serving SPA from ${clientDist}`);
 
   // Canonical URLs without trailing slash (except "/").
+  // Relative Location only — never trust raw req.path/url for open redirects.
   app.use((req, res, next) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       next();
       return;
     }
-    if (req.path.length > 1 && req.path.endsWith('/')) {
-      const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
-      res.redirect(301, `${req.path.replace(/\/+$/, '')}${qs}`);
+    if (req.path.length <= 1 || !req.path.endsWith('/')) {
+      next();
       return;
     }
-    next();
+
+    let pathname = req.path;
+    while (pathname.length > 1 && pathname.endsWith('/')) {
+      pathname = pathname.slice(0, -1);
+    }
+    // Same-host relative path only (blocks //evil.com and scheme URLs).
+    if (
+      !pathname.startsWith('/')
+      || pathname.startsWith('//')
+      || pathname.includes('\\')
+      || pathname.includes('://')
+    ) {
+      next();
+      return;
+    }
+
+    const qIndex = req.url.indexOf('?');
+    const search = qIndex >= 0 ? req.url.slice(qIndex) : '';
+    const base = 'https://local.invalid';
+    let location;
+    try {
+      const parsed = new URL(`${pathname}${search}`, base);
+      if (parsed.origin !== base) {
+        next();
+        return;
+      }
+      location = `${parsed.pathname}${parsed.search}`;
+    } catch {
+      next();
+      return;
+    }
+    if (
+      !location.startsWith('/')
+      || location.startsWith('//')
+      || location.includes('://')
+    ) {
+      next();
+      return;
+    }
+
+    res.redirect(301, location);
   });
 
   // Defense-in-depth: keep private app shells out of search indexes.
