@@ -336,7 +336,7 @@ Legenda: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFORMATIONAL**
 
 - Dokumentirano kao “zeleni prolaz nije garantiran u CI”
 
-#### T-04 — MEDIUM — Coverage rupa: per-email lockout, ADMIN audit, password policy (još nisu featurei)
+#### T-04 — MEDIUM — Coverage rupa: per-email lockout, ADMIN audit, password policy — **zatvoreno u Fazi 3/5** (`security-phase3.test.js`)
 
 - Dodati testove **kad** se implementiraju
 
@@ -441,9 +441,11 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 ### FAZA 5 — TESTIRANJE
 
-1. Regresija `test:security`, `test:ci`, Playwright  
-2. Novi testovi za lockout/audit  
-3. Capacity race re-run  
+1. ✅ Regresija `test:security` (41), server `test:ci` (69), client (40), Playwright deep (15)  
+2. ✅ Lockout/audit/password u `security-phase3.test.js` (Faza 3; regresija u Fazi 5)  
+3. ✅ Capacity race re-run (`booking-overlap-race.test.js` — 2/2)  
+4. ✅ E2E helper: `PW_API_URL` / `E2E_API_PORT` da ne gađa lokalni `npm run dev`  
+
 
 ### FAZA 6 — DEVOPS & DOCS
 

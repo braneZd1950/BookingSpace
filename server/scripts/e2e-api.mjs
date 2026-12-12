@@ -13,12 +13,16 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || randomBytes(32).toString('bas
 process.env.JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '2h';
 process.env.CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || 'http://127.0.0.1:4173';
 process.env.CLIENT_ORIGINS = process.env.CLIENT_ORIGINS
-  || 'http://127.0.0.1:4173,http://127.0.0.1:5173,http://localhost:4173,http://localhost:5173';
+  || 'http://127.0.0.1:4173,http://127.0.0.1:4174,http://127.0.0.1:5173,http://localhost:4173,http://localhost:5173';
 process.env.SMTP_HOST = '';
 process.env.SMTP_USER = '';
 process.env.SMTP_PASS = '';
 process.env.EMAIL_FROM = '';
 process.env.SENTRY_DSN = '';
+// Dense Playwright matrices; express limiter still skips in NODE_ENV=test.
+process.env.E2E_DISABLE_RATE_LIMIT = process.env.E2E_DISABLE_RATE_LIMIT || '1';
+process.env.EXPORT_SEAL_SECRET = process.env.EXPORT_SEAL_SECRET
+  || randomBytes(32).toString('base64url');
 
 const memory = await MongoMemoryServer.create();
 process.env.MONGO_URI = memory.getUri();

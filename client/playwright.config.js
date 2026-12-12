@@ -47,6 +47,7 @@ export default defineConfig({
       env: {
         ...process.env,
         PORT: process.env.E2E_API_PORT || '4001',
+        CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || baseURL,
       },
     },
     {
@@ -63,4 +64,11 @@ export default defineConfig({
       },
     },
   ],
+  // Ensure helper fetches hit the ephemeral API, not a local `npm run dev` on :4001.
+  env: {
+    ...process.env,
+    E2E_API_PORT: process.env.E2E_API_PORT || '4001',
+    PW_API_URL: process.env.PW_API_URL
+      || `http://127.0.0.1:${process.env.E2E_API_PORT || 4001}/api`,
+  },
 });

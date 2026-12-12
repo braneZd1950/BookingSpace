@@ -3,7 +3,9 @@
  * Targets the ephemeral e2e API (MongoMemory) on :4001 by default.
  */
 
-export const apiBase = (process.env.PW_API_URL || 'http://127.0.0.1:4001/api').replace(/\/$/, '');
+const e2eApiPort = process.env.E2E_API_PORT || '4001';
+export const apiBase = (process.env.PW_API_URL
+  || `http://127.0.0.1:${e2eApiPort}/api`).replace(/\/$/, '');
 
 export async function api(path, { method = 'GET', token, body, headers: extra } = {}) {
   const headers = { ...(extra || {}) };
