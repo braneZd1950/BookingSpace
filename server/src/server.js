@@ -2,9 +2,11 @@ import app from './app.js';
 import { connectDb, disconnectDb } from './config/db.js';
 import env from './config/env.js';
 import { assertProductionReady } from './config/productionGuard.js';
+import { startMembershipExpireScheduler } from './jobs/expireMemberships.js';
 import { verifyMail } from './utils/mail.js';
 
 let server;
+let membershipExpireJob;
 
 async function start() {
   const readiness = assertProductionReady(env);
@@ -15,6 +17,10 @@ async function start() {
   await connectDb();
   const mail = await verifyMail();
   console.log(`[mail] ${mail.message}`);
+
+  const expireEnabled = env.nodeEnv === 'production'
+    || process.env.ENABLE_MEMBERSHIP_EXPIRE_JOB === '1';
+  membershipExpireJob = startMembershipExpireScheduler({ enabled: expireEnabled });
 
   server = app.listen(env.port, () => {
     console.log(`API listening on port ${env.port} (${env.nodeEnv})`);
@@ -31,6 +37,7 @@ async function start() {
 
 async function shutdown(signal) {
   console.log(`${signal} received, shutting down`);
+  membershipExpireJob?.stop?.();
 
   if (!server) {
     await disconnectDb();

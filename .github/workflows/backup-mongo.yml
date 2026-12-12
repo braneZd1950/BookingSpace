@@ -1,0 +1,45 @@
+# Backup B — scheduled encrypted mongodump.
+# Requires repo secrets: BACKUP_MONGO_URI, BACKUP_ENCRYPTION_KEY,
+# and optionally BACKUP_S3_* + AWS credentials for upload.
+# Does NOT run against production app write credentials.
+name: backup-mongo
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 03:15 UTC daily — adjust after first successful manual run
+    - cron: '15 3 * * *'
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    # Skip until secrets exist so forks / fresh clones do not fail CI noise.
+    if: ${{ vars.BACKUP_JOB_ENABLED == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install MongoDB Database Tools
+        run: |
+          wget -q https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
+          tar -xzf mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
+          echo "$PWD/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_PATH"
+      - name: Run Backup B
+        env:
+          BACKUP_MONGO_URI: ${{ secrets.BACKUP_MONGO_URI }}
+          BACKUP_ENCRYPTION_KEY: ${{ secrets.BACKUP_ENCRYPTION_KEY }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_REGION: ${{ secrets.BACKUP_S3_REGION }}
+          BACKUP_S3_ACCESS_KEY: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
+          BACKUP_S3_SECRET_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
+          BACKUP_OUT_DIR: ${{ runner.temp }}/backups
+        run: node scripts/backup/backup-mongo.mjs
+      - name: Upload encrypted artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blizari-backup-enc
+          path: ${{ runner.temp }}/backups/*.enc
+          retention-days: 7
+          if-no-files-found: error

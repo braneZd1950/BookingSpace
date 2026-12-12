@@ -2,7 +2,7 @@
 
 Indeks: [README.md](README.md) · Backup: [BACKUP_POLICY.md](BACKUP_POLICY.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)
 
-**Status:** Faza 2 — runbook. Brojevi RPO/RTO su **ciljevi** dok ih Faza 4 (restore drill) ne potvrdi.  
+**Status:** Faza 4 — runbook + `scripts/backup/restore-mongo.mjs`. RPO/RTO ostaju **ciljevi** dok ops ne upiše prvi uspješan drill u tablicu dolje.  
 **Zlatno pravilo:** nikad automatski ne prepisuj produkcijsku bazu bez eksplicitne potvrde vlasnika.
 
 ---
@@ -93,21 +93,25 @@ Drži izvan repozitorija (password manager / ops sheet):
 
 ## Postupak restore (Backup B — vanjski)
 
-*Detaljne naredbe dolaze u Fazi 3 uz skriptu; ovo je redoslijed.*
+```bash
+# Staging / privremeni URI — NE produkcijski MONGO_URI
+export BACKUP_ENCRYPTION_KEY=…
+export RESTORE_MONGO_URI=mongodb+srv://…/blizari_restore_drill
+npm run backup:restore -- --file ./tmp/backups/blizari-backup-YYYY-MM-DD.archive.gz.enc
+```
+
+Skripta odbija restore ako `RESTORE_MONGO_URI` dijeli host/db s `MONGO_URI` (osim `--force-same-cluster` uz vlasničku potvrdu).
 
 1. **Odaberi** datoteku: `blizari-backup-YYYY-MM-DD.archive.gz.enc`.  
-2. Preuzmi na kontrolirani stroj (ne dijeljeni laptop bez diska enkripcije).  
-3. **Integritet:** veličina / checksum ako ga čuvaš uz objekt.  
-4. **Dekriptiraj** s `BACKUP_ENCRYPTION_KEY` (samo lokalno / secret env).  
-5. Podigni **privremeni** Mongo (Atlas temporary cluster ili Docker) — **ne** produ.  
-6. `mongorestore` u test bazu.  
-7. **Provjere integriteta:**
-   - broj `users`, `tenants`, `bookings`, `sessions` / termina (prilagodi imenima kolekcija)
+2. Preuzmi na kontrolirani stroj.  
+3. Pokreni `backup:restore` na **staging / privremeni** cluster.  
+4. **Provjere integriteta:**
+   - broj `users`, `tenants`, `bookings`, `memberships`
    - jedan login owner + jedan član
    - `GET /api/health`
    - uzorak rezervacija za poznati tenant
-8. Ako OK i odobreno: restore na produkcijski cluster **ili** preusmjeri `MONGO_URI` na novi cluster.  
-9. Evidencija: tko, kada, koji dump, trajanje, rezultat.
+5. Ako OK i odobreno: restore na produkcijski cluster **ili** preusmjeri `MONGO_URI` na novi cluster.  
+6. Evidencija u tablici ispod.
 
 ### Restore iz Atlas Backup A
 
@@ -144,7 +148,7 @@ Drži izvan repozitorija (password manager / ops sheet):
 
 | Datum | Dump korišten | Trajanje | Rezultat | Napomena |
 | --- | --- | --- | --- | --- |
-| _(popuni u Fazi 4)_ | | | | |
+| _(čeka prvi ops drill — treba staging Atlas / privremeni cluster)_ | | | | Skripte: `npm run backup:mongo` / `backup:restore` |
 
 ---
 

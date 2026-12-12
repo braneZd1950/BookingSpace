@@ -19,7 +19,9 @@
     "generate:jwt-secret": "node src/utils/generateJwtSecret.js",
     "generate:jwt-secret:write": "node src/utils/generateJwtSecret.js --write",
     "generate:vapid": "node scripts/generate-vapid.js",
-    "generate:vapid:write": "node scripts/generate-vapid.js --write"
+    "generate:vapid:write": "node scripts/generate-vapid.js --write",
+    "memberships:expire": "node scripts/expire-memberships.js",
+    "db:sync-indexes": "node scripts/sync-indexes.js"
   },
   "dependencies": {
     "@sentry/node": "^11.27.0",

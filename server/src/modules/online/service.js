@@ -3,6 +3,7 @@ import path from 'path';
 import { v2 as cloudinary } from 'cloudinary';
 import env from '../../config/env.js';
 import Membership from '../../models/Membership.js';
+import OnlineWatch from '../../models/OnlineWatch.js';
 import OnlineWorkout from '../../models/OnlineWorkout.js';
 import Tenant from '../../models/Tenant.js';
 import User from '../../models/User.js';
@@ -101,20 +102,98 @@ function accessFor(membership) {
   return { free: false, reason: 'NO_SESSIONS', sessionsRemaining: 0 };
 }
 
-function toMemberCard(workout, access, actor) {
-  const unlocked = access.free;
+function toMemberCard(workout, access, actor, { watched = false } = {}) {
+  const canPlay = access.free || watched;
   return {
     id: workout._id,
     title: workout.title,
     description: workout.description || '',
     durationMinutes: workout.durationMinutes,
     price: workout.price,
-    free: unlocked,
-    accessReason: access.reason,
+    free: access.free,
+    accessReason: watched ? 'ALREADY_REDEEMED' : access.reason,
     sessionsRemaining: access.sessionsRemaining,
-    videoUrl: unlocked ? memberFacingVideoUrl(workout, actor) : null,
-    locked: !unlocked,
+    // Playable URL only after redeem/play (or prior watch). Catalog must not leak Cloudinary URLs.
+    videoUrl: watched && actor ? memberFacingVideoUrl(workout, actor) : null,
+    locked: !canPlay,
+    redeemed: watched,
   };
+}
+
+async function isStudioStaff(actor, tenantId) {
+  try {
+    await requireMember(actor, tenantId, MANAGE_ROLES);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * First play for a membership+workout debits one session credit (if limited).
+ * Replays of the same workout under the same membership are free.
+ */
+export async function ensureOnlineSessionDebit(actor, tenantId, workout) {
+  if (!actor?._id) throw new HttpError(401, 'Unauthorized');
+  if (await isStudioStaff(actor, tenantId)) {
+    return { debited: false, staff: true, membership: null };
+  }
+
+  const tenant = await Tenant.findById(tenantId).select('timezone');
+  const today = zonedNow(tenant?.timezone || 'Europe/Zagreb').date;
+  const membership = await activeMembershipFor(actor._id, tenantId, today);
+  const access = accessFor(membership);
+  if (!access.free || !membership) {
+    throw new HttpError(403, 'Forbidden', { code: access.reason || 'FORBIDDEN' });
+  }
+
+  const existing = await OnlineWatch.findOne({
+    membershipId: membership._id,
+    workoutId: workout._id,
+  });
+  if (existing) {
+    return { debited: false, staff: false, membership, watch: existing };
+  }
+
+  const unlimited = membership.sessionsIncluded == null;
+  try {
+    const watch = await OnlineWatch.create({
+      tenantId,
+      userId: actor._id,
+      membershipId: membership._id,
+      workoutId: workout._id,
+      sessionsDebited: unlimited ? 0 : 1,
+    });
+
+    if (!unlimited) {
+      const updated = await Membership.findOneAndUpdate(
+        {
+          _id: membership._id,
+          status: 'ACTIVE',
+          sessionsIncluded: { $ne: null },
+          $expr: { $lt: ['$sessionsUsed', '$sessionsIncluded'] },
+        },
+        { $inc: { sessionsUsed: 1 } },
+        { returnDocument: 'after' },
+      );
+      if (!updated) {
+        await OnlineWatch.deleteOne({ _id: watch._id });
+        throw new HttpError(409, 'No sessions remaining', { code: 'NO_SESSIONS' });
+      }
+      return { debited: true, staff: false, membership: updated, watch };
+    }
+
+    return { debited: false, staff: false, membership, watch };
+  } catch (error) {
+    if (error?.code === 11000) {
+      const watch = await OnlineWatch.findOne({
+        membershipId: membership._id,
+        workoutId: workout._id,
+      });
+      return { debited: false, staff: false, membership, watch };
+    }
+    throw error;
+  }
 }
 
 export async function listManaged(actor, tenantId) {
@@ -242,28 +321,68 @@ export async function listForMember(actor, tenantId) {
   const membership = actor ? await activeMembershipFor(actor._id, tenantId, today) : null;
   const access = accessFor(membership);
   const rows = await OnlineWorkout.find({ tenantId, active: true }).sort({ createdAt: -1 });
+
+  let watchedIds = new Set();
+  if (actor?._id && membership) {
+    const watches = await OnlineWatch.find({
+      userId: actor._id,
+      tenantId,
+      workoutId: { $in: rows.map((row) => row._id) },
+    }).select('workoutId');
+    watchedIds = new Set(watches.map((row) => String(row.workoutId)));
+  }
+
   return {
     access: {
       freeCatalog: access.free,
       reason: access.reason,
       sessionsRemaining: access.sessionsRemaining ?? null,
     },
-    workouts: rows.map((item) => toMemberCard(item, access, actor)),
+    workouts: rows.map((item) => toMemberCard(item, access, actor, {
+      watched: watchedIds.has(String(item._id)),
+    })),
+  };
+}
+
+/**
+ * Redeem one session credit (if needed) and return a playable workout card.
+ * Keep ONLINE_ENABLED=false on the client until this path is covered by UX.
+ */
+export async function playWorkout(actor, tenantId, workoutId) {
+  if (!actor?._id) throw new HttpError(401, 'Unauthorized');
+  const workout = await OnlineWorkout.findOne({ _id: workoutId, tenantId, active: true });
+  if (!workout) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+
+  const debit = await ensureOnlineSessionDebit(actor, tenantId, workout);
+  const membership = debit.membership
+    || (debit.staff ? null : await activeMembershipFor(
+      actor._id,
+      tenantId,
+      zonedNow('Europe/Zagreb').date,
+    ));
+  const access = debit.staff
+    ? { free: true, reason: 'STAFF', sessionsRemaining: null }
+    : accessFor(membership);
+
+  return {
+    debited: Boolean(debit.debited),
+    access: {
+      reason: access.reason,
+      sessionsRemaining: access.sessionsRemaining ?? null,
+    },
+    workout: toMemberCard(workout, access, actor, { watched: true }),
   };
 }
 
 async function actorCanStreamWorkout(actor, tenantId, workout) {
+  if (!workout.active) return false;
+  if (await isStudioStaff(actor, tenantId)) return true;
   try {
-    await requireMember(actor, tenantId, MANAGE_ROLES);
+    await ensureOnlineSessionDebit(actor, tenantId, workout);
     return true;
   } catch {
-    // fall through to membership check
+    return false;
   }
-  const tenant = await Tenant.findById(tenantId).select('timezone');
-  const today = zonedNow(tenant?.timezone || 'Europe/Zagreb').date;
-  const membership = await activeMembershipFor(actor._id, tenantId, today);
-  const access = accessFor(membership);
-  return Boolean(access.free && workout.active);
 }
 
 function resolveLocalVideoPath(videoUrl, tenantId) {

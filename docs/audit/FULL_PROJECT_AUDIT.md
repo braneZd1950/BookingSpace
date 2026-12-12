@@ -433,10 +433,11 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 ### FAZA 4 — DATABASE & PERFORMANCE
 
-1. Implementirati Backup B + staging restore drill  
-2. Membership expire job  
-3. Migrations policy + autoIndex off u prod  
-4. Online debit prije enable  
+1. ✅ Backup B skripte + GHA workflow; restore drill **čeka staging** (evidencija u DR)  
+2. ✅ Membership expire job (`expireMemberships` + produ scheduler / CLI)  
+3. ✅ Migrations policy (`docs/database/DATABASE_MIGRATIONS.md`) + autoIndex off u prod  
+4. ✅ Online debit na `POST …/online/:id/play` (+ stream); `ONLINE_ENABLED` i dalje false  
+
 
 ### FAZA 5 — TESTIRANJE
 

@@ -3,6 +3,7 @@ import {
   createWorkout,
   listForMember,
   listManaged,
+  playWorkout,
   removeWorkout,
   streamWorkoutMedia,
   updateWorkout,
@@ -49,6 +50,15 @@ export async function remove(req, res) {
 
 export async function catalog(req, res) {
   const result = await listForMember(req.user || null, req.input.params.tenantId);
+  res.json(result);
+}
+
+export async function play(req, res) {
+  const result = await playWorkout(
+    req.user,
+    req.input.params.tenantId,
+    req.input.params.workoutId,
+  );
   res.json(result);
 }
 

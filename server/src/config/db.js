@@ -24,8 +24,14 @@ export function normalizeMongoUri(uri) {
 }
 
 export async function connectDb() {
+  // Production: never auto-build indexes on boot (use `npm --prefix server run db:sync-indexes`).
+  if (env.nodeEnv === 'production') {
+    mongoose.set('autoIndex', false);
+  }
+
   await mongoose.connect(normalizeMongoUri(env.mongoUri), {
     serverSelectionTimeoutMS: 10000,
+    autoIndex: env.nodeEnv !== 'production',
   });
 
   const { host, name } = mongoose.connection;

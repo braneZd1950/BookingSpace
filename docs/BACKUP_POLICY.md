@@ -2,7 +2,7 @@
 
 Indeks: [README.md](README.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · DR: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)
 
-**Status:** Faza 2 — politika i dizajn. Automatska skripta / cron = **Faza 3** (nakon odobrenja).  
+**Status:** Faza 4 — skripte i workflow spremni. Ops mora postaviti tajne + jednom uspješno pokrenuti restore drill (evidencija u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)).  
 **Ne** spremaj nešifrirane dumpove na javne URL-ove, laptop kao jedinu kopiju, ni Render disk kao jedinu kopiju.
 
 ---
@@ -42,23 +42,31 @@ Prilagodi kad poraste volumen / trošak; ne skraćuj ispod 7 dnevnih bez zapisa 
 
 ---
 
-## Format vanjskog backupa (cilj Faze 3)
+## Format vanjskog backupa
 
 ```text
 blizari-backup-YYYY-MM-DD.archive.gz.enc
 ```
 
-Tok (konceptualno):
+Tok (implementirano):
 
-1. Spoji se **Backup** MongoDB userom (read-only), ne app adminom.
-2. `mongodump` u archive formatu (MongoDB Database Tools).
-3. Kompresija (gzip / ugrađeno u archive).
-4. **Šifriranje** prije uploada (npr. AES-256-GCM; ključ `BACKUP_ENCRYPTION_KEY` ≠ `MONGO_URI` ≠ `JWT_SECRET`).
-5. Upload na B2/S3 s credentialsima koji imaju **samo** put/write/list na backup bucket (idealno + Object Lock / immutability ako je dostupno i odobreno).
-6. Zapiši status (ok / fail) + pošalji upozorenje na fail (mail i/ili Sentry).
-7. Obriši lokalni privremeni file; primijeni retention na remote objekte.
+1. Spoji se **Backup** MongoDB userom (read-only), ne app adminom (`BACKUP_MONGO_URI`).
+2. `mongodump --archive --gzip` (MongoDB Database Tools).
+3. **Šifriranje** AES-256-GCM (`scripts/backup/lib/cryptoArchive.mjs`; ključ `BACKUP_ENCRYPTION_KEY` ≠ `MONGO_URI` ≠ `JWT_SECRET`).
+4. Opcionalni upload na B2/S3 preko AWS CLI (`BACKUP_S3_*`).
+5. Lokalni retention na `BACKUP_OUT_DIR` (default 30 dnevnih `.enc`).
+6. Obriši nešifriran archive lokalno (osim `BACKUP_KEEP_LOCAL=1`).
 
-**Pokretanje:** scheduled job (GitHub Actions `schedule` ili Render Cron) — **nikad** kao javni HTTP endpoint koji korisnik može triggerati.
+**Pokretanje:**
+
+```bash
+npm run backup:mongo
+# restore na staging (ne produ):
+RESTORE_MONGO_URI=… npm run backup:restore -- --file path/to/blizari-backup-YYYY-MM-DD.archive.gz.enc
+```
+
+GitHub Actions: `.github/workflows/backup-mongo.yml` (uključi s `BACKUP_JOB_ENABLED=true` + secrets).  
+**Nikad** kao javni HTTP endpoint.
 
 ---
 
@@ -72,7 +80,7 @@ Tok (konceptualno):
 
 Procjena za zatvoreni pilot (mala baza): tipično **&lt; nekoliko € / mjesec** storagea; točan iznos ovisi o veličini dumpa × retenciji. Ne uvoditi plaćeni SIEM zbog backupa.
 
-### Env predložak (Faza 3 — ne commitati vrijednosti)
+### Env predložak (ne commitati vrijednosti)
 
 ```text
 BACKUP_MONGO_URI=          # read-only user, odvojen od app MONGO_URI
@@ -112,36 +120,14 @@ Pun postupak: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md).
 4. Produkcijski overwrite **samo** uz eksplicitnu pisanu potvrdu vlasnika.  
 5. Nikad automatski cron koji prepisuje produkciju.
 
-### Mjesečni drill (Faza 4+)
+### Mjesečni drill
 
 - [ ] Uzmi najnoviji `.enc`  
-- [ ] Dekriptiraj → restore na test  
-- [ ] Usporedi brojače / smoke  
-- [ ] Zapiši trajanje (RTO vježba) i probleme  
+- [ ] `npm run backup:restore` na staging / privremeni cluster  
+- [ ] Usporedi brojače / smoke (`GET /api/health`, login)  
+- [ ] Zapiši trajanje (RTO vježba) u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)  
 
----
-
-## Što Faza 3 implementira (nakon odobrenja)
-
-1. Skripta `mongodump` + encrypt + upload  
-2. Retention cleanup  
-3. Cron raspored  
-4. Fail alert  
-5. Kratke upute “kako ručno pokrenuti” u ovom dokumentu (dopuna)  
-6. Ažuriranje `.env.production.example` **samo** komentarima / placeholderima za backup job (bez tajni)
-
-**Faza 3 ne radi:** brisanje produkcije, plaćene usluge bez OK, mijenjanje app `MONGO_URI` bez odobrenja.
-
----
-
-## Privremeno dok Faza 3 nije gotova
-
-Do automatike:
-
-1. Potvrdi Atlas Backup A.  
-2. Jednokratno: ručni šifrirani dump na B2 (ops osoba) — čak i bez CI.  
-3. Jedan test restore na non-prod.  
-4. Zapiši datum u [24-closed-pilot.md](24-closed-pilot.md) / privatni ops sheet.
+**Kod ima skripte; prvi uspješan ops drill još treba evidenciju** (staging Atlas = Faza 6 / O-01).
 
 ---
 

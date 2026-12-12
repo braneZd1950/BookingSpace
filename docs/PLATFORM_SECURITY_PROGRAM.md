@@ -135,7 +135,7 @@ Jednom mjesečno restore ide na praznu test bazu. Produkcija se ne prepisuje bez
 | 3 | Kod | Brojač po emailu u `service.js` + test | **Gotovo** — 9. kriva prijava istog emaila je 429 |
 | 4 | Kod | Audit admin ulaska u `access.js` | **Djelomično** — `admin_tenant_access` UsageEvent. Step-up lozinka još nije |
 | 5 | Vlasnik | Atlas useri, mreža, backup | Checklist u [DATABASE_SECURITY.md](DATABASE_SECURITY.md) ispunjen |
-| 6 | Vlasnik + kod nakon odobrenja | Šifrirani vanjski dump i jedan restore na test | Zapis datuma i trajanja u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
+| 6 | Vlasnik + kod | Šifrirani vanjski dump (`npm run backup:mongo`) i restore na staging | **Kod gotov**; evidencija drillova u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) čeka staging |
 | 7 | Kasnije | MFA za admine, zatim Cloudflare uz vlastitu domenu | Nije uvjet zatvorenog pilota |
 
 Koraci 2–4 idu zajedno s `npm run test:security` i `npm run test:limits`. Ne diraju produkcijski `MONGO_URI`.

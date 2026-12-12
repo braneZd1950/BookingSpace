@@ -4,7 +4,7 @@ import { createRateLimiter } from '../../middleware/rateLimit.js';
 import { createDiskUploader } from '../../middleware/upload.js';
 import { validate } from '../../middleware/validate.js';
 import { requireTenantRole } from '../access.js';
-import { catalog, create, list, media, remove, update, upload } from './controller.js';
+import { catalog, create, list, media, play, remove, update, upload } from './controller.js';
 import {
   createOnlineSchema,
   onlineItemParamsSchema,
@@ -39,6 +39,13 @@ onlineRoutes.get(
   optionalAuth,
   validate(onlineMediaSchema),
   media,
+);
+
+onlineRoutes.post(
+  '/:workoutId/play',
+  requireAuth,
+  validate(onlineItemParamsSchema),
+  play,
 );
 
 onlineRoutes.get(

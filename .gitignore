@@ -1,6 +1,7 @@
 node_modules/
 dist/
 uploads/
+tmp/
 client/test-results/
 client/playwright-report/
 client/blob-report/
