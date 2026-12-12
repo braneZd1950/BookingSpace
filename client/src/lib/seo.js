@@ -48,24 +48,76 @@ export const HOME_SEO = {
   path: '/',
 };
 
-/** Build a marketing landing entry without copy-pasted object shapes (Sonar duplication). */
-function landingPage(basePath, slug, { title, description, h1, lead, bullets, cta }) {
+const AUDIENCE_BASE = '/za-koga-je-blizari';
+const FEATURE_BASE = '/funkcionalnosti';
+const CTA_TRY = 'Isprobajte Blizari';
+const LINK_HOME = { name: 'Početna', path: '/' };
+
+/** Marketing landing entry — shared shape for audience/feature pages. */
+function landingPage(basePath, slug, fields) {
   return {
     path: `${basePath}/${slug}`,
-    title,
-    description,
-    h1,
-    lead,
-    bullets,
-    ...(cta ? { cta } : {}),
+    ...fields,
   };
 }
 
-const AUDIENCE_BASE = '/za-koga-je-blizari';
+function hubPage(path, fields) {
+  return { path, ...fields };
+}
+
+function schemaNode(type, fields) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': type,
+    ...fields,
+  };
+}
+
+function crumb(...items) {
+  return breadcrumbJsonLd([LINK_HOME, ...items]);
+}
+
+function prerenderPage({
+  path,
+  title,
+  description,
+  h1,
+  lead = '',
+  bullets,
+  links,
+  jsonLd,
+  changefreq = 'monthly',
+  priority = '0.6',
+}) {
+  return {
+    path,
+    title,
+    description,
+    h1,
+    ...(lead ? { lead } : {}),
+    ...(bullets ? { bullets } : {}),
+    ...(links ? { links } : {}),
+    ...(jsonLd !== undefined ? { jsonLd } : {}),
+    changefreq,
+    priority,
+  };
+}
+
+function legalPage(slug, title, description, h1, lead) {
+  return prerenderPage({
+    path: `/${slug}`,
+    title: `${title} — Blizari`,
+    description,
+    h1,
+    lead,
+    changefreq: 'yearly',
+    priority: '0.3',
+  });
+}
 
 /** Audience landings — unique copy, only shipped capabilities. */
-export const AUDIENCE_PAGES = {
-  fitness: landingPage(AUDIENCE_BASE, 'fitness', {
+export const AUDIENCE_PAGES = Object.fromEntries([
+  ['fitness', {
     title: 'Program za fitness studije i online rezervacije | Blizari',
     description:
       'Upravljajte grupnim treninzima, kapacitetima, članovima i članarinama. Omogućite online rezervacije putem vlastite stranice studija.',
@@ -81,8 +133,8 @@ export const AUDIENCE_PAGES = {
       'Pregled aktivnosti u studijskom prostoru',
     ],
     cta: 'Organizirajte svoj fitness studio uz Blizari',
-  }),
-  'pilates-yoga': landingPage(AUDIENCE_BASE, 'pilates-yoga', {
+  }],
+  ['pilates-yoga', {
     title: 'Program za Pilates i yoga studije | Blizari',
     description:
       'Organizirajte satove, kapacitete i članove. Klijenti rezerviraju online na vašoj stranici — vi zadržavate odnos s njima.',
@@ -97,8 +149,8 @@ export const AUDIENCE_PAGES = {
       'Staff / treneri kad trebate više osoba u rasporedu',
     ],
     cta: 'Podesite studio u Blizariju',
-  }),
-  'kozmeticki-saloni': landingPage(AUDIENCE_BASE, 'kozmeticki-saloni', {
+  }],
+  ['kozmeticki-saloni', {
     title: 'Program za kozmetičke i frizerske salone | Blizari',
     description:
       'Upravljajte terminima, uslugama i klijentima. Omogućite online rezervacije na vlastitoj stranici salona.',
@@ -113,8 +165,8 @@ export const AUDIENCE_PAGES = {
       'Bez indeksiranja tuđih klijenata — privatnost tenanta',
     ],
     cta: 'Pokrenite stranicu salona',
-  }),
-  igraonice: landingPage(AUDIENCE_BASE, 'igraonice', {
+  }],
+  ['igraonice', {
     title: 'Sustav za dječje igraonice i rođendaonice | Blizari',
     description:
       'Organizirajte rezervacije prostora i termina. Roditelji rezerviraju online, vi vidite raspored na jednom mjestu.',
@@ -129,8 +181,8 @@ export const AUDIENCE_PAGES = {
       'Pilot: naplata i dalje na način koji već koristite',
     ],
     cta: 'Organizirajte rezervacije uz Blizari',
-  }),
-  wellness: landingPage(AUDIENCE_BASE, 'wellness', {
+  }],
+  ['wellness', {
     title: 'Rezervacije za wellness centre | Blizari',
     description:
       'Upravljajte terminima, uslugama i klijentima u wellnessu. Online rezervacije na vašoj stranici, bez gubitka kontrole nad klijentima.',
@@ -145,23 +197,20 @@ export const AUDIENCE_PAGES = {
       'Analitika osnovnih aktivnosti studija',
     ],
     cta: 'Isprobajte Blizari za wellness',
-  }),
-};
+  }],
+].map(([slug, fields]) => [slug, landingPage(AUDIENCE_BASE, slug, fields)]));
 
-export const AUDIENCE_HUB = {
-  path: '/za-koga-je-blizari',
+export const AUDIENCE_HUB = hubPage(AUDIENCE_BASE, {
   title: 'Za koga je Blizari — djelatnosti i uslužna poslovanja',
   description:
     'Blizari je namijenjen fitnessu, pilatesu, salonima, igraonicama, wellnessu i drugim poslovanjima koja rade s terminima, članovima i rezervacijama.',
   h1: 'Za koga je Blizari',
   lead:
     'Ako radite s rasporedom, klijentima i rezervacijama, Blizari vam daje vlastitu stranicu i alate za organizaciju — bez preusmjeravanja klijenata konkurenciji.',
-};
+});
 
-const FEATURE_BASE = '/funkcionalnosti';
-
-export const FEATURE_PAGES = {
-  'online-rezervacije': landingPage(FEATURE_BASE, 'online-rezervacije', {
+export const FEATURE_PAGES = Object.fromEntries([
+  ['online-rezervacije', {
     title: 'Online rezervacije termina | Blizari',
     description:
       'Omogućite klijentima online rezervacije i otkaz na vašoj stranici. Vi upravljate kapacitetom i pravilima otkaza.',
@@ -174,8 +223,8 @@ export const FEATURE_PAGES = {
       'Otkaz unutar prozora koji postavite',
       'Obavijesti e-poštom (kad je SMTP podešen)',
     ],
-  }),
-  'upravljanje-clanovima': landingPage(FEATURE_BASE, 'upravljanje-clanovima', {
+  }],
+  ['upravljanje-clanovima', {
     title: 'Upravljanje članovima i klijentima | Blizari',
     description:
       'Dodajte članove, pratite status i obnovu paketa. Evidencija klijenata ostaje unutar vašeg studija.',
@@ -188,8 +237,8 @@ export const FEATURE_PAGES = {
       'Pozivnice i privremene lozinke e-poštom',
       'Odvojeni prostori po studiju (tenant izolacija)',
     ],
-  }),
-  'usluge-i-termini': landingPage(FEATURE_BASE, 'usluge-i-termini', {
+  }],
+  ['usluge-i-termini', {
     title: 'Upravljanje uslugama i terminima | Blizari',
     description:
       'Definirajte usluge, trajanje i kapacitete. Vodite dnevni raspored i kalendar rezervacija.',
@@ -202,8 +251,8 @@ export const FEATURE_PAGES = {
       'Kalendar i termini vlasnika',
       'Opcionalni trener / staff na rezervaciji',
     ],
-  }),
-  'clanarine-i-paketi': landingPage(FEATURE_BASE, 'clanarine-i-paketi', {
+  }],
+  ['clanarine-i-paketi', {
     title: 'Članarine i paketi | Blizari',
     description:
       'Vodite pakete i preostale termine. Blagajna i kartična naplata u appu nisu dio trenutačnog pilota.',
@@ -216,18 +265,17 @@ export const FEATURE_PAGES = {
       'Bez Stripe / online kartica u ovom demu',
       'Jasna komunikacija statusa članu',
     ],
-  }),
-};
+  }],
+].map(([slug, fields]) => [slug, landingPage(FEATURE_BASE, slug, fields)]));
 
-export const FEATURES_HUB = {
-  path: '/funkcionalnosti',
+export const FEATURES_HUB = hubPage(FEATURE_BASE, {
   title: 'Mogućnosti Blizaria — rezervacije, članovi, termini',
   description:
     'Pregled onoga što Blizari nudi danas: online rezervacije, članovi, usluge, članarine i vlastita poslovna stranica.',
   h1: 'Mogućnosti Blizaria',
   lead:
     'Samo ono što je dostupno u pilotu — bez obećanja koja još nisu u proizvodu.',
-};
+});
 
 export const PRICING_SEO = {
   path: '/cijene',
@@ -238,21 +286,17 @@ export const PRICING_SEO = {
 };
 
 export function organizationJsonLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Organization',
+  return schemaNode('Organization', {
     name: BRAND.name,
     url: siteOrigin(),
     email: contactEmail,
     slogan: BRAND.sloganHr,
     logo: absoluteUrl('/icons/icon-512.png'),
-  };
+  });
 }
 
 export function softwareApplicationJsonLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+  return schemaNode('SoftwareApplication', {
     name: BRAND.name,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Android (preview)',
@@ -264,30 +308,26 @@ export function softwareApplicationJsonLd() {
       priceCurrency: 'EUR',
       description: 'Besplatno tijekom zatvorenog pilota',
     },
-  };
+  });
 }
 
 export function websiteJsonLd() {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
+  return schemaNode('WebSite', {
     name: BRAND.name,
     url: siteOrigin(),
     inLanguage: 'hr',
-  };
+  });
 }
 
 export function breadcrumbJsonLd(items) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+  return schemaNode('BreadcrumbList', {
     itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
       item: absoluteUrl(item.path),
     })),
-  };
+  });
 }
 
 /**
@@ -295,13 +335,13 @@ export function breadcrumbJsonLd(items) {
  * Keep copy aligned with live React pages — only shipped capabilities.
  */
 export function getPrerenderCatalog() {
-  const audienceLinks = Object.values(AUDIENCE_PAGES).map((page) => ({
-    href: page.path,
-    label: page.h1,
-  }));
+  const audienceCrumb = { name: 'Za koga je Blizari', path: AUDIENCE_HUB.path };
+  const featuresLink = { href: '/#mogucnosti', label: 'Što možete danas' };
+  const registerLink = { href: '/register', label: CTA_TRY };
+  const contactLink = { href: '/kontakt', label: 'Kontakt' };
 
-  const staticPages = [
-    {
+  return [
+    prerenderPage({
       path: HOME_SEO.path,
       title: HOME_SEO.title,
       description: HOME_SEO.description,
@@ -315,48 +355,35 @@ export function getPrerenderCatalog() {
         'Klijenti ostaju vaši — Blizari nije katalog konkurencije',
       ],
       links: [
-        { href: '/register', label: 'Isprobajte Blizari' },
-        { href: '/za-koga-je-blizari', label: 'Za koga je Blizari' },
-        { href: '/#mogucnosti', label: 'Što možete danas' },
-        { href: '/cijene', label: 'Cijene' },
+        registerLink,
+        { href: AUDIENCE_HUB.path, label: 'Za koga je Blizari' },
+        featuresLink,
+        { href: PRICING_SEO.path, label: 'Cijene' },
       ],
       jsonLd: [organizationJsonLd(), websiteJsonLd(), softwareApplicationJsonLd()],
       changefreq: 'weekly',
       priority: '1.0',
-    },
-    {
-      path: AUDIENCE_HUB.path,
-      title: AUDIENCE_HUB.title,
-      description: AUDIENCE_HUB.description,
-      h1: AUDIENCE_HUB.h1,
-      lead: AUDIENCE_HUB.lead,
-      links: audienceLinks,
-      jsonLd: [
-        organizationJsonLd(),
-        breadcrumbJsonLd([
-          { name: 'Početna', path: '/' },
-          { name: 'Za koga je Blizari', path: AUDIENCE_HUB.path },
-        ]),
-      ],
-      changefreq: 'monthly',
+    }),
+    prerenderPage({
+      ...AUDIENCE_HUB,
+      links: Object.values(AUDIENCE_PAGES).map((page) => ({
+        href: page.path,
+        label: page.h1,
+      })),
+      jsonLd: [organizationJsonLd(), crumb(audienceCrumb)],
       priority: '0.9',
-    },
-    ...Object.values(AUDIENCE_PAGES).map((page) => ({
+    }),
+    ...Object.values(AUDIENCE_PAGES).map((page) => prerenderPage({
       ...page,
       links: [
-        { href: '/register', label: page.cta || 'Isprobajte Blizari' },
+        { href: '/register', label: page.cta || CTA_TRY },
         { href: AUDIENCE_HUB.path, label: 'Sve djelatnosti' },
-        { href: '/#mogucnosti', label: 'Što možete danas' },
+        featuresLink,
       ],
-      jsonLd: breadcrumbJsonLd([
-        { name: 'Početna', path: '/' },
-        { name: 'Za koga je Blizari', path: AUDIENCE_HUB.path },
-        { name: page.h1, path: page.path },
-      ]),
-      changefreq: 'monthly',
+      jsonLd: crumb(audienceCrumb, { name: page.h1, path: page.path }),
       priority: '0.8',
     })),
-    {
+    prerenderPage({
       path: PRICING_SEO.path,
       title: PRICING_SEO.title,
       description: PRICING_SEO.description,
@@ -370,16 +397,12 @@ export function getPrerenderCatalog() {
       ],
       links: [
         { href: '/register', label: 'Registrirajte studio' },
-        { href: '/kontakt', label: 'Kontakt' },
+        contactLink,
       ],
-      jsonLd: breadcrumbJsonLd([
-        { name: 'Početna', path: '/' },
-        { name: 'Cijene', path: PRICING_SEO.path },
-      ]),
-      changefreq: 'monthly',
+      jsonLd: crumb({ name: 'Cijene', path: PRICING_SEO.path }),
       priority: '0.8',
-    },
-    {
+    }),
+    prerenderPage({
       path: '/o-nama',
       title: 'O nama — Blizari',
       description:
@@ -387,15 +410,10 @@ export function getPrerenderCatalog() {
       h1: 'O nama',
       lead:
         'Jedna ideja i želja da vođenje poslovanja bude jednostavnije. Gradimo alat koji vlasnicima uslužnih poslovanja štedi vrijeme na administraciji — uz vlastitu stranicu i kontrolu nad klijentima.',
-      links: [
-        { href: '/register', label: 'Isprobajte Blizari' },
-        { href: '/kontakt', label: 'Kontakt' },
-      ],
+      links: [registerLink, contactLink],
       jsonLd: organizationJsonLd(),
-      changefreq: 'monthly',
-      priority: '0.6',
-    },
-    {
+    }),
+    prerenderPage({
       path: '/kontakt',
       title: 'Kontakt — Blizari',
       description:
@@ -403,10 +421,8 @@ export function getPrerenderCatalog() {
       h1: 'Kontakt',
       lead: `Za platformu pišite na ${contactEmail}. Za termine javite se svom studiju.`,
       links: [{ href: `mailto:${contactEmail}`, label: contactEmail }],
-      changefreq: 'monthly',
-      priority: '0.6',
-    },
-    {
+    }),
+    prerenderPage({
       path: '/otkrij',
       title: 'Otkrij usluge i studije — Blizari',
       description:
@@ -415,43 +431,32 @@ export function getPrerenderCatalog() {
       lead:
         'Samo poslovanja koja su eksplicitno uključila javno otkrivanje. Rezervacija ide na njihovu stranicu — ne na zajednički katalog klijenata.',
       links: [
-        { href: '/za-koga-je-blizari', label: 'Za vlasnike poslovanja' },
+        { href: AUDIENCE_HUB.path, label: 'Za vlasnike poslovanja' },
         { href: '/register', label: 'Otvorite studio' },
       ],
       changefreq: 'weekly',
       priority: '0.5',
-    },
-    {
-      path: '/privatnost',
-      title: 'Politika privatnosti — Blizari',
-      description:
-        'Kako Blizari obrađuje osobne podatke, pravna osnova, rokovi čuvanja i vaša prava prema GDPR-u.',
-      h1: 'Politika privatnosti',
-      lead: 'Jednostavno: što radimo s vašim podacima, zašto, koliko dugo — i kako ostvarujete svoja prava.',
-      changefreq: 'yearly',
-      priority: '0.3',
-    },
-    {
-      path: '/uvjeti',
-      title: 'Uvjeti korištenja — Blizari',
-      description:
-        'Uvjeti korištenja Blizari platforme za studije i članove — prava, obveze i ograničenja usluge.',
-      h1: 'Uvjeti korištenja',
-      lead: 'Pravila korištenja aplikacije za vlasnike studija i članove.',
-      changefreq: 'yearly',
-      priority: '0.3',
-    },
-    {
-      path: '/kolacici',
-      title: 'Politika kolačića — Blizari',
-      description:
-        'Koje kolačiće Blizari koristi, zašto i kako upravljati pristankom.',
-      h1: 'Politika kolačića',
-      lead: 'Što preglednik pamti kod nas — uglavnom da ostanete prijavljeni.',
-      changefreq: 'yearly',
-      priority: '0.3',
-    },
+    }),
+    legalPage(
+      'privatnost',
+      'Politika privatnosti',
+      'Kako Blizari obrađuje osobne podatke, pravna osnova, rokovi čuvanja i vaša prava prema GDPR-u.',
+      'Politika privatnosti',
+      'Jednostavno: što radimo s vašim podacima, zašto, koliko dugo — i kako ostvarujete svoja prava.',
+    ),
+    legalPage(
+      'uvjeti',
+      'Uvjeti korištenja',
+      'Uvjeti korištenja Blizari platforme za studije i članove — prava, obveze i ograničenja usluge.',
+      'Uvjeti korištenja',
+      'Pravila korištenja aplikacije za vlasnike studija i članove.',
+    ),
+    legalPage(
+      'kolacici',
+      'Politika kolačića',
+      'Koje kolačiće Blizari koristi, zašto i kako upravljati pristankom.',
+      'Politika kolačića',
+      'Što preglednik pamti kod nas — uglavnom da ostanete prijavljeni.',
+    ),
   ];
-
-  return staticPages;
 }
