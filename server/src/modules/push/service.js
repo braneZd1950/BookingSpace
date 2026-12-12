@@ -31,7 +31,7 @@ export async function upsertSubscription(user, input, userAgent = '') {
       },
       $setOnInsert: { endpoint },
     },
-    { upsert: true, new: true, setDefaultsOnInsert: true },
+    { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true },
   );
   return { id: String(doc._id), endpoint: doc.endpoint, client: doc.client };
 }

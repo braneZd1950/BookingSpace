@@ -2,6 +2,9 @@
   "name": "bookingspace",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
   "scripts": {
     "dev": "node scripts/dev.js",
     "test": "npm run test:all",

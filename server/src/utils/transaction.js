@@ -2,7 +2,11 @@ import mongoose from 'mongoose';
 
 function isUnsupportedTransaction(error) {
   const message = String(error?.message || '');
-  return message.includes('replica set') || message.includes('Transaction numbers');
+  return (
+    message.includes('replica set')
+    || message.includes('Transaction numbers')
+    || message.includes('does not support retryable writes')
+  );
 }
 
 export function sessionOptions(session) {

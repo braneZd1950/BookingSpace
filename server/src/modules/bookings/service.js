@@ -269,7 +269,7 @@ export async function createBooking(actor, input) {
             $expr: { $lt: ['$sessionsUsed', '$sessionsIncluded'] },
           },
           { $inc: { sessionsUsed: 1 } },
-          { new: true, ...sessionOptions(session) },
+          { returnDocument: 'after', ...sessionOptions(session) },
         );
         if (!updated) throw new HttpError(409, 'No sessions remaining', { code: 'NO_SESSIONS' });
         sessionsDebited = true;
@@ -600,7 +600,7 @@ async function mark(actor, bookingId, status, stamp, usageType) {
   const booking = await Booking.findOneAndUpdate(
     { _id: bookingId, status: 'CONFIRMED' },
     { $set },
-    { new: true },
+    { returnDocument: 'after' },
   );
   if (!booking) {
     throw new HttpError(409, 'Booking cannot be updated', { code: 'INVALID_STATE' });

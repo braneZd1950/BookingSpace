@@ -508,7 +508,7 @@ export async function resetPasswordWithToken(input) {
       $inc: { tokenVersion: 1 },
       $unset: { passwordResetTokenHash: 1, passwordResetExpires: 1 },
     },
-    { new: true },
+    { returnDocument: 'after' },
   );
 
   if (!updated) {
