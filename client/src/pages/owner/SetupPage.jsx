@@ -706,10 +706,8 @@ export default function SetupPage() {
                 />
               </label>
               <label>
-                <span>
-                  Google Maps poveznica
-                  <span className="setup__optional">opcionalno</span>
-                </span>
+                Google Maps poveznica
+                <span className="setup__optional">opcionalno</span>
                 <input
                   name="maps-url"
                   type="url"
@@ -767,9 +765,10 @@ export default function SetupPage() {
                       key={key}
                       role="listitem"
                     >
-                      <label className="setup__check">
+                      <div className="setup__check">
                         <span className="setup__switch">
                           <input
+                            id={`setup-hours-${key}`}
                             type="checkbox"
                             role="switch"
                             checked={open}
@@ -778,11 +777,12 @@ export default function SetupPage() {
                           />
                           <span aria-hidden="true" />
                         </span>
-                        <span className="setup__day-label">
+                        <label className="setup__day-label" htmlFor={`setup-hours-${key}`}>
+                          <span className="visually-hidden">Radni dan </span>
                           <strong>{label}</strong>
                           <em>{open ? 'Otvoreno' : 'Zatvoreno'}</em>
-                        </span>
-                      </label>
+                        </label>
+                      </div>
                       {open ? (
                         <div className="setup__span">
                           <TimeSelect
@@ -861,16 +861,18 @@ export default function SetupPage() {
                 const on = Boolean(draft.sections?.[key]);
                 return (
                   <li key={key}>
-                    <label className={on ? 'setup__section-item is-on' : 'setup__section-item'}>
+                    <div className={on ? 'setup__section-item is-on' : 'setup__section-item'}>
                       <span className="setup__section-icon" aria-hidden="true">
                         <SetupSectionIcon type={item.icon} />
                       </span>
-                      <span className="setup__section-copy">
+                      <label className="setup__section-copy" htmlFor={`setup-section-${key}`}>
+                        <span className="visually-hidden">Sekcija </span>
                         <strong>{item.label}</strong>
                         <em>{item.note}</em>
-                      </span>
+                      </label>
                       <span className="setup__switch">
                         <input
+                          id={`setup-section-${key}`}
                           type="checkbox"
                           role="switch"
                           checked={on}
@@ -879,7 +881,7 @@ export default function SetupPage() {
                         />
                         <span aria-hidden="true" />
                       </span>
-                    </label>
+                    </div>
                   </li>
                 );
               })}
