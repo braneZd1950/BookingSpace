@@ -1,7 +1,13 @@
 import { z } from 'zod';
 import { email } from '../fields.js';
+import { isStrongPassword, PASSWORD_POLICY_HINT } from '../../utils/password.js';
 
-const password = z.string().min(8).max(72);
+const password = z.string()
+  .min(10)
+  .max(72)
+  .refine(isStrongPassword, {
+    message: `Password must include ${PASSWORD_POLICY_HINT}`,
+  });
 
 export const registerSchema = z.object({
   body: z.object({

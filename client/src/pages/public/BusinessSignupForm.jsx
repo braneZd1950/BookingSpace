@@ -19,6 +19,7 @@ import { generateAllStudioLegal, paragraphsFromLegal } from '../owner/studioLega
 import { previewSlug } from './businessSlug.js';
 import './BusinessSignupForm.scss';
 import { isEmail } from '../../lib/isEmail.js';
+import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 
 const LEGAL_TABS = [
   {
@@ -573,9 +574,8 @@ function basicsProblems(values) {
   } else if (!previewSlug(values.businessName)) {
     problems.businessName = 'Naziv treba sadržavati barem jedno slovo ili broj.';
   }
-  if (values.password.length < 8) {
-    problems.password = 'Lozinka mora imati najmanje 8 znakova.';
-  }
+  const passwordError = passwordPolicyError(values.password);
+  if (passwordError) problems.password = passwordError;
   if (!values.passwordAgain) {
     problems.passwordAgain = 'Potvrdite lozinku.';
   } else if (values.password !== values.passwordAgain) {

@@ -21,6 +21,7 @@ import { register as registerRequest } from '../../api/auth.js';
 import AuthFormShell from './AuthFormShell';
 import AuthPasswordField from './AuthPasswordField';
 import { isEmail } from '../../../../shared/isEmail.js';
+import { passwordPolicyError } from '../../../../shared/passwordPolicy.js';
 import { authChromeStyles as chrome } from './authChrome.js';
 import { createTenant } from '../../api/tenants.js';
 import {
@@ -92,9 +93,8 @@ export default function RegisterScreen({
     const problems: Record<string, string> = {};
     if (!nextName) problems.name = 'Upišite ime.';
     if (!isEmail(nextEmail)) problems.email = 'Upišite ispravnu e-poštu.';
-    if (!password || password.length < 8) {
-      problems.password = 'Lozinka mora imati najmanje 8 znakova.';
-    }
+    const civilianPasswordError = passwordPolicyError(password);
+    if (civilianPasswordError) problems.password = civilianPasswordError;
     if (!acceptTerms) {
       problems.acceptTerms = 'Prihvatite privatnost i uvjete korištenja.';
     }
@@ -131,9 +131,8 @@ export default function RegisterScreen({
       problems.nicheCustom = 'Upišite čime se bavite.';
     }
     if (!isEmail(nextEmail)) problems.email = 'Upišite ispravnu e-poštu.';
-    if (!password || password.length < 8) {
-      problems.password = 'Lozinka mora imati najmanje 8 znakova.';
-    }
+    const partnerPasswordError = passwordPolicyError(password);
+    if (partnerPasswordError) problems.password = partnerPasswordError;
     if (!passwordAgain) problems.passwordAgain = 'Potvrdite lozinku.';
     else if (password !== passwordAgain) {
       problems.passwordAgain = 'Lozinke se ne podudaraju.';
@@ -273,7 +272,7 @@ export default function RegisterScreen({
                   }}
                   error={fieldErrors.password}
                   editable={!submitting}
-                  placeholder="Najmanje 8 znakova"
+                  placeholder="10+ znakova, veliko/malo/broj/simbol"
                   textContentType="newPassword"
                   autoComplete="new-password"
                 />
@@ -397,7 +396,7 @@ export default function RegisterScreen({
                   }}
                   error={fieldErrors.password}
                   editable={!submitting}
-                  placeholder="Najmanje 8 znakova"
+                  placeholder="10+ znakova, veliko/malo/broj/simbol"
                   textContentType="newPassword"
                   autoComplete="new-password"
                 />

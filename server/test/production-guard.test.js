@@ -73,6 +73,15 @@ test('productionGuard rejects ADMIN_EMAIL_BOOTSTRAP=true', () => {
   );
 });
 
+test('productionGuard rejects missing Cloudinary in production', () => {
+  assert.throws(
+    () => assertProductionReady(baseEnv({
+      cloudinary: { cloudName: '', apiKey: '', apiSecret: '' },
+    })),
+    /Cloudinary/,
+  );
+});
+
 test('productionGuard passes a complete production env', () => {
   const result = assertProductionReady(baseEnv());
   assert.equal(result.ok, true);

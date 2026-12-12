@@ -423,11 +423,13 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 ### FAZA 3 — SECURITY FIXES
 
-1. Per-email login lockout  
-2. ADMIN audit (+ step-up plan)  
-3. Production ignore `E2E_DISABLE_RATE_LIMIT`  
-4. Password policy  
-5. Cloudinary required-in-prod enforcement ako još nije hard fail  
+1. ✅ Per-email login lockout  
+2. ✅ ADMIN audit log (`admin_tenant_access`); step-up password **odgođen**  
+3. ✅ Production ignore `E2E_DISABLE_RATE_LIMIT`  
+4. ✅ Password policy (shared + web/mobile)  
+5. ✅ Cloudinary required-in-prod hard fail  
+6. ✅ Testovi + `docs/audit/SECURITY_AUDIT.md`  
+
 
 ### FAZA 4 — DATABASE & PERFORMANCE
 

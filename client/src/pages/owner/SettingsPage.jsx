@@ -47,6 +47,7 @@ import {
 import './SetupPage.scss';
 import './SettingsPage.scss';
 import { isEmail } from '../../lib/isEmail.js';
+import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 
 const REAL_ID = /^[a-f\d]{24}$/i;
 const DESCRIPTION_MAX = 500;
@@ -593,8 +594,9 @@ export default function SettingsPage() {
 
   async function savePassword(event) {
     event.preventDefault();
-    if (password.newPassword.length < 8) {
-      note('error', 'Nova lozinka treba barem 8 znakova.');
+    const policyError = passwordPolicyError(password.newPassword);
+    if (policyError) {
+      note('error', policyError);
       return;
     }
     if (password.newPassword !== password.again) {

@@ -33,6 +33,7 @@ export const platformActivitySchema = z.object({
       'booking_completed',
       'booking_no_show',
       'password_reset_requested',
+      'admin_tenant_access',
     ]).default('actions'),
     limit: z.coerce.number().int().min(1).max(200).default(100),
   }),

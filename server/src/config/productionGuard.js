@@ -83,7 +83,7 @@ export function assertProductionReady(env) {
 
   const cloud = env.cloudinary || {};
   if (!cloud.cloudName || !cloud.apiKey || !cloud.apiSecret) {
-    warnings.push('Cloudinary is not configured — local /uploads fallback is weaker for media');
+    errors.push('Cloudinary is required in production (CLOUDINARY_CLOUD_NAME / API_KEY / API_SECRET)');
   }
 
   const vapid = env.vapid || {};

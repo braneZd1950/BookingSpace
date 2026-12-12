@@ -110,4 +110,5 @@ npm ci --prefix mobile
 - Helmet 9, dotenv 18, web-push 4  
 - TypeScript na client/server  
 - Expo SDK 58.1.x / RN 0.89 (mobile)  
-- FAZA 3 security featurei (per-email lockout, ADMIN audit, …)
+- FAZA 3 security (lockout, password policy, ADMIN audit log) — vidi `SECURITY_AUDIT.md`  
+- FAZA 3 step-up password za destruktivne ADMIN akcije — još nije

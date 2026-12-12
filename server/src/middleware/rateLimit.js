@@ -31,11 +31,14 @@ export function createRateLimiter({
 
   // Ephemeral e2e / unit API: dense matrices skip 429 noise by default.
   // Limits flood can opt in per-request via FORCE_RATE_LIMIT=1.
+  // Never honour E2E_DISABLE_RATE_LIMIT in production.
   return function maybeRateLimit(req, res, next) {
-    if (
-      process.env.FORCE_RATE_LIMIT !== '1'
-      && (process.env.NODE_ENV === 'test' || process.env.E2E_DISABLE_RATE_LIMIT === '1')
-    ) {
+    const disableForTests = process.env.NODE_ENV === 'test'
+      || (
+        process.env.E2E_DISABLE_RATE_LIMIT === '1'
+        && process.env.NODE_ENV !== 'production'
+      );
+    if (process.env.FORCE_RATE_LIMIT !== '1' && disableForTests) {
       next();
       return;
     }

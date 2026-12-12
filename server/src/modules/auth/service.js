@@ -3,6 +3,11 @@ import bcrypt from 'bcryptjs';
 import User from '../../models/User.js';
 import env from '../../config/env.js';
 import { trackUsage } from '../../utils/analytics.js';
+import {
+  assertEmailAttemptsAllowed,
+  clearEmailAttempts,
+  recordEmailAttemptFailure,
+} from '../../utils/authAttemptLimiter.js';
 import { HttpError } from '../../utils/httpError.js';
 import {
   sendEmailChangeConfirmEmail,
@@ -83,13 +88,18 @@ export async function registerUser(input) {
 }
 
 export async function loginUser(input) {
-  const user = await User.findOne({ email: { $eq: String(input.email) } }).select('+passwordHash');
+  const email = String(input.email || '');
+  assertEmailAttemptsAllowed(email);
+
+  const user = await User.findOne({ email: { $eq: email } }).select('+passwordHash');
 
   if (user?.deletedAt) {
+    recordEmailAttemptFailure(email);
     throw new HttpError(401, 'Invalid email or password', { code: 'INVALID_CREDENTIALS' });
   }
 
   if (user && !user.passwordHash) {
+    recordEmailAttemptFailure(email);
     throw new HttpError(401, 'Ovaj račun koristi Google prijavu.', {
       code: 'GOOGLE_ONLY',
     });
@@ -98,8 +108,11 @@ export async function loginUser(input) {
   const passwordOk = await bcrypt.compare(input.password, user?.passwordHash || dummyHash);
 
   if (!user || !passwordOk) {
+    recordEmailAttemptFailure(email);
     throw new HttpError(401, 'Invalid email or password', { code: 'INVALID_CREDENTIALS' });
   }
+
+  clearEmailAttempts(email);
 
   trackUsage({
     type: 'login_success',
@@ -460,7 +473,12 @@ export async function revokeAccessTokens(user) {
 
 /** Always returns the same message so emails are not enumerable. */
 export async function requestPasswordReset(input) {
-  const user = await User.findOne({ email: { $eq: String(input.email) } })
+  const email = String(input.email || '');
+  assertEmailAttemptsAllowed(email);
+  // Same counter as login — prevents bypassing lockout via forgot-password.
+  recordEmailAttemptFailure(email);
+
+  const user = await User.findOne({ email: { $eq: email } })
     .select('+passwordResetTokenHash +passwordResetExpires');
 
   if (user) {

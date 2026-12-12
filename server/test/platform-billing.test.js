@@ -62,7 +62,7 @@ after(async () => {
 });
 
 test('platform billing: trial, mark paid, warn/invoice gated by mail', { timeout: 60000 }, async () => {
-  const password = 'test-pass-123';
+  const password = 'SecurePass1!';
 
   const owner = await request('/api/auth/register', {
     method: 'POST',

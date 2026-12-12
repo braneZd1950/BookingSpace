@@ -1,15 +1,32 @@
 import mongoose from 'mongoose';
 import TenantUser from '../models/TenantUser.js';
+import { trackUsage } from '../utils/analytics.js';
 import { HttpError } from '../utils/httpError.js';
 
 export const MANAGE_ROLES = ['BUSINESS_OWNER', 'STAFF'];
 
-export async function requireMember(user, tenantId, roles = []) {
+/**
+ * @param {object} user
+ * @param {string} tenantId
+ * @param {string[]} [roles]
+ * @param {{ path?: string }} [meta]
+ */
+export async function requireMember(user, tenantId, roles = [], meta = {}) {
   if (!mongoose.isValidObjectId(tenantId)) {
     throw new HttpError(400, 'Invalid id', { code: 'INVALID_ID' });
   }
 
   if (user.role === 'ADMIN') {
+    if (!meta.skipAdminAudit) {
+      const path = String(meta.path || '').trim() || 'requireMember';
+      trackUsage({
+        type: 'admin_tenant_access',
+        userId: user._id,
+        tenantId,
+        role: 'ADMIN',
+        path: path.slice(0, 200),
+      });
+    }
     return { tenantId, userId: user._id, role: 'ADMIN' };
   }
 
@@ -55,7 +72,10 @@ export async function assertTenantLinkedUser(
 export function requireTenantRole(...roles) {
   return async (req, res, next) => {
     try {
-      req.tenantAccess = await requireMember(req.user, req.params.tenantId, roles);
+      const path = `${req.method} ${req.baseUrl || ''}${req.route?.path || req.path || ''}`
+        .replace(/\/+/g, '/')
+        .slice(0, 200);
+      req.tenantAccess = await requireMember(req.user, req.params.tenantId, roles, { path });
       next();
     } catch (error) {
       next(error);

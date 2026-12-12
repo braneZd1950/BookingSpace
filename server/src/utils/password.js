@@ -1,4 +1,10 @@
 import { randomInt } from 'crypto';
+import {
+  PASSWORD_POLICY_HINT,
+  isStrongPassword,
+} from '../../../shared/passwordPolicy.js';
+
+export { PASSWORD_POLICY_HINT, isStrongPassword };
 
 /** Avoid ambiguous chars: 0/O, 1/l/I */
 const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';

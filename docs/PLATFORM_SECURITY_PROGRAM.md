@@ -2,7 +2,7 @@
 
 Indeks: [README.md](README.md) · Pravila: [10-security-rules.md](10-security-rules.md) · Ops: [19-security-maintenance.md](19-security-maintenance.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](BACKUP_POLICY.md) · DR: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)
 
-**Status:** prijedlog odobren za dokumentaciju. Koraci 2–4 u kodu **nisu** još implementirani. Koraci 1, 5 i 6 rade se u Atlasu, Renderu i password manageru.
+**Status:** koraci **2–3** i audit dio koraka **4** implementirani u kodu (2026-12-12). Step-up lozinka za destruktivne ADMIN akcije još nije. Koraci 1, 5 i 6 rade se u Atlasu, Renderu i password manageru. Detalj: [audit/SECURITY_AUDIT.md](audit/SECURITY_AUDIT.md).
 
 Cilj nije kupiti sigurnosni paket. Cilj je da ukraden korisnički račun, jedan API ključ ili jedan kompromitirani server ne otvori sve studije i ne obriše jedinu kopiju podataka.
 
@@ -131,9 +131,9 @@ Jednom mjesečno restore ide na praznu test bazu. Produkcija se ne prepisuje bez
 | # | Tko | Što | Gotovo kad |
 | --- | --- | --- | --- |
 | 1 | Vlasnik | Produkcijski `MONGO_URI` je nova baza. Lozinka `lozinka1234` ostaje samo na lokalnom testu. | Render env pokazuje drugi cluster. Lokalni login i dalje `admin@blizari.hr` / `lozinka1234` |
-| 2 | Kod | Jače pravilo lozinke u `schema.js` | Registracija `lozinka1234` pada. Stari login prolazi |
-| 3 | Kod | Brojač po emailu u `service.js` + test | 9. kriva prijava istog emaila je 429, i s drugog IP-a |
-| 4 | Kod | Audit admin ulaska u `access.js` | Log bez tajni. Destruktivne admin akcije traže lozinku |
+| 2 | Kod | Jače pravilo lozinke u `schema.js` | **Gotovo** — registracija `lozinka1234` pada. Stari login prolazi |
+| 3 | Kod | Brojač po emailu u `service.js` + test | **Gotovo** — 9. kriva prijava istog emaila je 429 |
+| 4 | Kod | Audit admin ulaska u `access.js` | **Djelomično** — `admin_tenant_access` UsageEvent. Step-up lozinka još nije |
 | 5 | Vlasnik | Atlas useri, mreža, backup | Checklist u [DATABASE_SECURITY.md](DATABASE_SECURITY.md) ispunjen |
 | 6 | Vlasnik + kod nakon odobrenja | Šifrirani vanjski dump i jedan restore na test | Zapis datuma i trajanja u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
 | 7 | Kasnije | MFA za admine, zatim Cloudflare uz vlastitu domenu | Nije uvjet zatvorenog pilota |

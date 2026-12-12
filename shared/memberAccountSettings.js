@@ -1,5 +1,7 @@
 /** Shared member account settings — web + mobile. */
 
+import { isStrongPassword } from './passwordPolicy.js';
+
 export const ACCOUNT_SETTINGS_SECTIONS = [
   { id: 'osobni', index: '01', label: 'Osobni podaci' },
   { id: 'izgled', index: '02', label: 'Izgled' },
@@ -129,7 +131,7 @@ export const UI_THEME_OPTIONS = [
 export const MEMBER_SETTINGS_MESSAGES = {
   nameRequired: 'Ime i prezime su obavezni.',
   emailUnchanged: 'Unesite novu e-poštu različitu od trenutne.',
-  passwordTooShort: 'Nova lozinka mora imati barem 8 znakova.',
+  passwordTooShort: 'Nova lozinka: najmanje 10 znakova, veliko i malo slovo, brojka i simbol.',
   passwordMismatch: 'Nova lozinka i ponavljanje se ne podudaraju.',
   prefsSaved: 'Obavijesti su spremljene.',
   accountSaved: 'Osobni podaci su spremljeni.',
@@ -196,7 +198,7 @@ export function validateMemberEmailChange(email, currentEmail) {
 }
 
 export function validateMemberPasswordChange({ newPassword = '', again = '' } = {}) {
-  if (String(newPassword).length < 8) return MEMBER_SETTINGS_MESSAGES.passwordTooShort;
+  if (!isStrongPassword(newPassword)) return MEMBER_SETTINGS_MESSAGES.passwordTooShort;
   if (newPassword !== again) return MEMBER_SETTINGS_MESSAGES.passwordMismatch;
   return '';
 }

@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useResetPasswordMutation } from '../../api/authApi.js';
 import PasswordField from '../../components/PasswordField.jsx';
 import { SeoNoIndex } from '../../components/SeoHead.jsx';
+import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 import './RegisterPage.scss';
 
 export default function ResetPasswordPage() {
@@ -22,8 +23,9 @@ export default function ResetPasswordPage() {
       setError('Link za oporavak nije valjan.');
       return;
     }
-    if (password.length < 8) {
-      setError('Lozinka treba najmanje 8 znakova.');
+    const policyError = passwordPolicyError(password);
+    if (policyError) {
+      setError(policyError);
       return;
     }
     if (password !== again) {
@@ -103,7 +105,7 @@ export default function ResetPasswordPage() {
             setPassword(event.target.value);
             setError('');
           }}
-          placeholder="Najmanje 8 znakova"
+          placeholder="Najmanje 10 znakova + veliko/malo/broj/simbol"
         />
         <label className="register__password">
           Ponovite lozinku

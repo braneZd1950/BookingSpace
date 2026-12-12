@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useRegisterMutation } from '../../api/authApi.js';
 import PasswordField from '../../components/PasswordField.jsx';
 import { isEmail } from '../../lib/isEmail.js';
+import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 import './BusinessSignupForm.scss';
 import './ClientSignupForm.scss';
 
@@ -13,9 +14,8 @@ function localProblems(values) {
   const problems = {};
   if (!values.name.trim()) problems.name = 'Upišite ime.';
   if (!isEmail(values.email.trim())) problems.email = 'Upišite ispravnu e-poštu.';
-  if (values.password.length < 8) {
-    problems.password = 'Lozinka mora imati najmanje 8 znakova.';
-  }
+  const passwordError = passwordPolicyError(values.password);
+  if (passwordError) problems.password = passwordError;
   if (!values.passwordAgain) {
     problems.passwordAgain = 'Potvrdite lozinku.';
   } else if (values.password !== values.passwordAgain) {
@@ -169,7 +169,7 @@ export default function ClientSignupForm({ className = '' }) {
               .join(' ')}
           />
           <p className="biz-form__hint" id={ids.passwordHint}>
-            Najmanje 8 znakova.
+            Najmanje 10 znakova, veliko i malo slovo, brojka i simbol.
           </p>
           {problems.password ? (
             <span className="biz-form__error" id={ids.passwordError} role="alert">

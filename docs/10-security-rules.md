@@ -17,7 +17,7 @@ Ova pravila su **obvezujuća**. Frontend ih ne smije zaobići.
 
 ## Brute-force i CSRF (stanje koda)
 
-**Brute-force — djelomično.** `server/src/modules/auth/routes.js` stavlja `authLimiter` (20 / 15 min) na login, register, Google, reset i promjenu lozinke, te `forgotLimiter` (8 / 15 min) na forgot-password. Ključ je IP (`server/src/middleware/rateLimit.js`). U produkciji `server/src/app.js` ima `trust proxy`. U `NODE_ENV=test` limiter je isključen osim uz `FORCE_RATE_LIMIT=1`.
+**Brute-force.** `server/src/modules/auth/routes.js` stavlja `authLimiter` (20 / 15 min) na login, register, Google, reset i promjenu lozinke, te `forgotLimiter` (8 / 15 min) na forgot-password. Ključ je IP (`server/src/middleware/rateLimit.js`). Dodatno, `authAttemptLimiter` broji neuspjeli login/forgot po hashu emaila (8 / 15 min). `E2E_DISABLE_RATE_LIMIT` se **ne** poštuje u `NODE_ENV=production`. U `NODE_ENV=test` express limiter je isključen osim uz `FORCE_RATE_LIMIT=1`.
 
 Nema zaključavanja računa ni brojača neuspjelih prijava u `server/src/modules/auth/service.js` (`loginUser`). Napad s više IP-ova na isti email limiter ne zaustavlja. Odobreni sljedeći korak je kratki lock po hashu emaila (8 / 15 min, isti odgovor za nepostojeći račun, bez trajne blokade). Specifikacija: [PLATFORM_SECURITY_PROGRAM.md](PLATFORM_SECURITY_PROGRAM.md).
 

@@ -90,7 +90,7 @@ export default function AdminStaffPage() {
         IS_SUPER_ADMIN: 'Super admin se ne mijenja ovdje.',
         EMAIL_IS_OWNER: 'E-pošta pripada vlasniku studija.',
         EMAIL_IS_STUDIO_STAFF: 'E-pošta pripada osoblju studija.',
-        WEAK_PASSWORD: 'Lozinka mora imati barem 8 znakova.',
+        WEAK_PASSWORD: 'Lozinka: najmanje 10 znakova, veliko i malo slovo, brojka i simbol.',
       };
       setMessage({
         type: 'error',

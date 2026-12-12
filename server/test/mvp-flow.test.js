@@ -83,7 +83,7 @@ test('MVP flow: business, membership, booking and cancellation', { timeout: 6000
   const stamp = Date.now();
   const ownerEmail = `owner-${stamp}@example.com`;
   const customerEmail = `customer-${stamp}@example.com`;
-  const password = 'test-pass-123';
+  const password = 'SecurePass1!';
 
   const health = await request('/api/health');
   assert.equal(health.status, 200);

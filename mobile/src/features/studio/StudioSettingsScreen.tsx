@@ -29,6 +29,7 @@ import {
   hoursPayload,
   isValidClock,
 } from './studioTime.js';
+import { passwordPolicyError } from '../../../../shared/passwordPolicy.js';
 
 type StudioSettingsScreenProps = {
   tenantId?: string;
@@ -312,8 +313,9 @@ export default function StudioSettingsScreen({
       setError('Upišite trenutnu i novu lozinku.');
       return;
     }
-    if (newPassword.length < 8) {
-      setError('Nova lozinka mora imati barem 8 znakova.');
+    const policyError = passwordPolicyError(newPassword, { prefix: 'Nova lozinka' });
+    if (policyError) {
+      setError(policyError);
       return;
     }
     if (newPassword !== again) {
@@ -637,7 +639,7 @@ export default function StudioSettingsScreen({
                   style={ui.input}
                   value={newPassword}
                   onChangeText={setNewPassword}
-                  placeholder="Najmanje 8 znakova"
+                  placeholder="10+ znakova, veliko/malo/broj/simbol"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />

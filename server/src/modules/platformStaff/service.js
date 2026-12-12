@@ -3,7 +3,7 @@ import User from '../../models/User.js';
 import { isPlatformSuperAdmin } from '../../utils/analytics.js';
 import { HttpError } from '../../utils/httpError.js';
 import { sendPlatformStaffInviteEmail } from '../../utils/mail.js';
-import { generateMemberPassword } from '../../utils/password.js';
+import { generateMemberPassword, isStrongPassword } from '../../utils/password.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -53,8 +53,8 @@ export async function createPlatformStaff(actor, input) {
   let temporaryPassword = null;
   let password = input.password?.trim() || '';
 
-  if (password && password.length < 8) {
-    throw new HttpError(400, 'Password too short', { code: 'WEAK_PASSWORD' });
+  if (password && !isStrongPassword(password)) {
+    throw new HttpError(400, 'Password too weak', { code: 'WEAK_PASSWORD' });
   }
 
   const existing = await User.findOne({ email: { $eq: String(email) } })
@@ -148,8 +148,8 @@ export async function updatePlatformStaff(actor, staffId, input) {
   if (input.name !== undefined) user.name = input.name.trim();
   if (input.phone !== undefined) user.phone = input.phone.trim();
   if (input.password?.trim()) {
-    if (input.password.trim().length < 8) {
-      throw new HttpError(400, 'Password too short', { code: 'WEAK_PASSWORD' });
+    if (!isStrongPassword(input.password.trim())) {
+      throw new HttpError(400, 'Password too weak', { code: 'WEAK_PASSWORD' });
     }
     user.passwordHash = await bcrypt.hash(input.password.trim(), BCRYPT_ROUNDS);
     user.passwordResetTokenHash = undefined;
