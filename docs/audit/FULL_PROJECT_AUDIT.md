@@ -21,7 +21,7 @@ Blizari je **modularni monolit** (web SPA + Express API + Expo mobile) s **multi
 | HIGH | Nekorišteni `socket.io` vuče ranjivi `ws` (DoS) — kandidat za uklanjanje |
 | HIGH | Platform `ADMIN` ima cross-tenant pristup **bez audit traga** |
 | HIGH | Login rate-limit samo po IP (nema per-email lockout) |
-| HIGH | Backup B + DR drillovi još su **policy**, ne provedeni/testirani |
+| HIGH | Backup B skripte gotove; crypto self-test OK; **Atlas** restore drill još čeka staging |
 | MEDIUM | Web JWT u `localStorage` (XSS → krađa sesije); namjerni tradeoff |
 | MEDIUM | Nema staging okruženja; jedan Render web servis |
 | INFORMATIONAL | Client/server su **JavaScript**, ne TypeScript (TS uglavnom u mobile) |
@@ -464,6 +464,17 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 4. ✅ Bez izmjene cijena/poruka u kodu (samo dokumenti + disciplina flagova)  
 
 
+### FAZA 8 — LAUNCH READINESS / OPS CLOSURE ✅ (2026-12-13)
+
+Detalji: [PHASE8_LAUNCH_READINESS.md](./PHASE8_LAUNCH_READINESS.md)
+
+1. ✅ Launch gate go/no-go — [deployment/LAUNCH_GATE.md](../deployment/LAUNCH_GATE.md)  
+2. ✅ Backup B crypto self-test (`npm run backup:crypto-selftest`) + DR evidencija  
+3. ✅ Staging ops handoff checklist dopunjen — cloud provision i dalje **ops**  
+4. ✅ ADMIN step-up lozinka i dalje **odgođen** (audit log ostaje)  
+5. ⏳ Atlas restore drill na staging — **ops** (blokira “Launch OK”, ne zatvoreni pilot)  
+
+
 ---
 
 ## 7. Odgovori na kontrolna pitanja (stanje nakon FAZE 1)
@@ -474,9 +485,9 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 | Multi-tenant izolacija testirana? | **Da** (API security suite); nastaviti na svakom PR-u |
 | Poznate kritične ranjivosti? | **Da** — mongoose→mongodb advisoryja (D-01); treba FAZA 2 |
 | Svi dependencyji podržani? | **Većinom da**; dead socket.io i major backlog |
-| Backup postupak provjeren? | **Ne** — policy postoji, drill nedostaje |
+| Backup postupak provjeren? | **Djelomično** — crypto self-test OK (Faza 8); Atlas restore drill čeka staging |
 | Može li sustav rasti? | **Da do ~stotine tenanta** uz trenutačni monolit; 1k+ traži staging, indekse, cache |
-| Sljedeći koraci? | Odobriti **FAZU 2** (socket.io remove + mongoose patch/plan) i **paralelno** staging/backup |
+| Sljedeći koraci? | Ops: staging provision + Atlas restore drill → Launch OK u [LAUNCH_GATE](../deployment/LAUNCH_GATE.md) |
 
 ---
 
@@ -501,4 +512,4 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 ---
 
-**Kraj FAZE 1.** Čekam odobrenje za FAZU 2 (dependency modernization) i/ili prioritet CRITICAL/HIGH security+ops stavki.
+**Faze 1–8 (kod/docs) zatvorene.** Preostalo za široki launch: staging cloud + Atlas restore drill (vlasnik) · opcionalno ADMIN step-up.

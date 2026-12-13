@@ -22,7 +22,7 @@ Brand u aplikaciji: **Blizari**. Expo slug: `blizari`. Android package: `hr.bliz
 | Staging Render + Atlas | [deployment/STAGING](deployment/STAGING.md) |
 | Odgovor na incident | [security/INCIDENT_RESPONSE](security/INCIDENT_RESPONSE.md) |
 | Program sigurnosti (koraci) | [security/SECURITY_POLICY](security/SECURITY_POLICY.md) |
-| Audit (Faze 1–7) | [audit/](audit/FULL_PROJECT_AUDIT.md) |
+| Audit (Faze 1–8) | [audit/](audit/FULL_PROJECT_AUDIT.md) · [LAUNCH_GATE](deployment/LAUNCH_GATE.md) |
 | Product / SEO / conversion | [business/](business/PRODUCT_STRATEGY.md) · [marketing/](marketing/SEO_STRATEGY.md) |
 | Mobilna app (RN/Expo) | [../mobile/docs/README.md](../mobile/docs/README.md) |
 

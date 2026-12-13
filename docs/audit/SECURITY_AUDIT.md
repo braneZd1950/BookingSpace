@@ -35,9 +35,18 @@ Datum: 2026-12-13 · Veza: [FULL_PROJECT_AUDIT.md](FULL_PROJECT_AUDIT.md) · [SE
 npm run test:security
 ```
 
+## Faza 8 — launch readiness
+
+| Stavka | Status |
+| --- | --- |
+| [LAUNCH_GATE](../deployment/LAUNCH_GATE.md) | Gotovo |
+| `npm run backup:crypto-selftest` | Gotovo (lokalni AES round-trip) |
+| Crypto red u DR evidenciji | Gotovo |
+| Atlas Mongo restore drill | Čeka staging |
+
 ## Ostaje van koda (vlasnik)
 
-- Podignuti staging Atlas + Render tajne
-- Upisati prvi restore drill u [DISASTER_RECOVERY](../database/DISASTER_RECOVERY.md)
+- Podignuti staging Atlas + Render tajne ([STAGING](../deployment/STAGING.md))
+- Upisati prvi **Mongo** restore drill u [DISASTER_RECOVERY](../database/DISASTER_RECOVERY.md)
 - Atlas scoped users / MFA na vendor računima
 - ADMIN step-up lozinka (kad se odobri)

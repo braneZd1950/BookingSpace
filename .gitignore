@@ -23,7 +23,10 @@ zap-report.html
 zap-report.json
 zap-run.log
 test-results/
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
 mobile/.maestro-debug/
 mobile/.maestro-debug2/
 mobile/*.apk

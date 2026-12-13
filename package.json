@@ -30,6 +30,7 @@
     "smoke": "node scripts/prod-smoke.js",
     "preview:client": "npm --prefix client exec -- vite preview --host 127.0.0.1 --port 4173",
     "backup:mongo": "node scripts/backup/backup-mongo.mjs",
-    "backup:restore": "node scripts/backup/restore-mongo.mjs"
+    "backup:restore": "node scripts/backup/restore-mongo.mjs",
+    "backup:crypto-selftest": "node scripts/backup/crypto-selftest.mjs"
   }
 }

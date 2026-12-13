@@ -2,7 +2,20 @@
 
 Indeks: [README.md](../README.md) · Deploy: [17-render-deploy.md](../17-render-deploy.md) · Env: [22-render-env-checklist.md](../22-render-env-checklist.md) · DR: [../database/DISASTER_RECOVERY.md](../database/DISASTER_RECOVERY.md)
 
-**Status (Faza 6):** blueprint u `render.yaml` (`blizari-staging`). **Ops mora** stvoriti Atlas bazu i Render servis / povezati Blueprint — kod ne može samostalno provisionati cloud.
+**Status (Faza 6–8):** blueprint u `render.yaml` (`blizari-staging`). **Ops mora** stvoriti Atlas bazu i Render servis / povezati Blueprint — kod ne može samostalno provisionati cloud. Go/no-go: [LAUNCH_GATE.md](LAUNCH_GATE.md).
+
+---
+
+## Ops handoff (redoslijed vlasnika)
+
+```text
+1. Atlas: baza blizari_staging + readWrite app user + read backup user
+2. Render: Blueprint / servis blizari-staging + odvojene tajne
+3. Health + ručni smoke (login, studio, 1 rezervacija)
+4. Ručni Backup B na staging URI → .enc
+5. Restore drill na privremeni/staging URI → upišite red u DISASTER_RECOVERY
+6. (Opcionalno) vars.BACKUP_JOB_ENABLED=true nakon uspješnog ručnog prolaza
+```
 
 ---
 

@@ -2,7 +2,7 @@
 
 Indeks: [README.md](../README.md) · Backup: [BACKUP_POLICY.md](BACKUP_POLICY.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](../security/INCIDENT_RESPONSE.md)
 
-**Status:** Faza 4 — runbook + `scripts/backup/restore-mongo.mjs`. RPO/RTO ostaju **ciljevi** dok ops ne upiše prvi uspješan drill u tablicu dolje.  
+**Status:** Faza 4 — runbook + `scripts/backup/restore-mongo.mjs`. Faza 8 — lokalni **crypto** self-test zelen; puni Atlas restore drill i dalje čeka staging. RPO/RTO ostaju **ciljevi** dok ops ne upiše prvi uspješan **Mongo** drill.  
 **Zlatno pravilo:** nikad automatski ne prepisuj produkcijsku bazu bez eksplicitne potvrde vlasnika.
 
 ---
@@ -148,7 +148,8 @@ Skripta odbija restore ako `RESTORE_MONGO_URI` dijeli host/db s `MONGO_URI` (osi
 
 | Datum | Dump korišten | Trajanje | Rezultat | Napomena |
 | --- | --- | --- | --- | --- |
-| _(čeka prvi ops drill — treba staging Atlas / privremeni cluster)_ | | | | Skripte: `npm run backup:mongo` / `backup:restore` |
+| 2026-12-13 | Lokalni synthetic payload (64 KiB) | <1 s | **OK** crypto round-trip | `npm run backup:crypto-selftest` — **nije** Atlas restore |
+| _(čeka prvi ops Mongo drill — treba staging Atlas / privremeni cluster)_ | | | | Skripte: `npm run backup:mongo` / `backup:restore` |
 
 ---
 

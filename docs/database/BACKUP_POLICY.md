@@ -2,7 +2,7 @@
 
 Indeks: [README.md](../README.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · DR: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](../security/INCIDENT_RESPONSE.md)
 
-**Status:** Faza 4 — skripte i workflow spremni. Ops mora postaviti tajne + jednom uspješno pokrenuti restore drill (evidencija u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)).  
+**Status:** Faza 4 — skripte i workflow spremni. Faza 8 — `npm run backup:crypto-selftest` zelen. Ops mora postaviti tajne + jednom uspješno pokrenuti **Mongo** restore drill (evidencija u [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)).  
 **Ne** spremaj nešifrirane dumpove na javne URL-ove, laptop kao jedinu kopiju, ni Render disk kao jedinu kopiju.
 
 ---
