@@ -174,7 +174,7 @@ Legenda: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFORMATIONAL**
 
 - **Lokacija:** `server/src/modules/access.js` (`user.role === 'ADMIN'` short-circuit)
 - **Rizik:** kompromitirani superadmin = svi tenanti, bez traga
-- **Rješenje:** audit log (tko, što, koji tenant) + step-up za destruktivne/export operacije (`docs/PLATFORM_SECURITY_PROGRAM.md` §2)
+- **Rješenje:** audit log (tko, što, koji tenant) + step-up za destruktivne/export operacije (`docs/security/SECURITY_POLICY.md` §2)
 
 #### S-02 — HIGH — Login brute-force samo po IP
 
@@ -230,7 +230,7 @@ Legenda: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFORMATIONAL**
 
 #### DB-01 — HIGH (ops) — Backup B + DR nisu provedeni
 
-- **Lokacija:** `docs/BACKUP_POLICY.md`, `DISASTER_RECOVERY.md` (Phase 2/3)
+- **Lokacija:** `docs/database/BACKUP_POLICY.md`, `docs/database/DISASTER_RECOVERY.md`
 - **Rizik:** Atlas-only = jedinstvena točka; RPO/RTO deklarirani, ne testirani
 - **Rješenje:** vanjski enkriptirani dump + restore drill na staging prije šireg launcha
 
@@ -255,7 +255,7 @@ Legenda: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFORMATIONAL**
 #### DB-05 — MEDIUM — App-layer izolacija (DB user vidi sve)
 
 - **Razlog:** shared cluster user
-- **Rješenje:** least-privilege Atlas users (app/backup/admin) — vidi `DATABASE_SECURITY.md`
+- **Rješenje:** least-privilege Atlas users (app/backup/admin) — vidi `docs/database/DATABASE_SECURITY.md`
 
 #### DB-06 — LOW — Kapacitet = insert + assert (+ post-commit), ne seat CAS
 
@@ -449,10 +449,12 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 ### FAZA 6 — DEVOPS & DOCS
 
-1. Staging Render + Atlas  
-2. Dopuniti `docs/audit/DEPENDENCY_AUDIT.md`, `SECURITY_AUDIT.md`  
-3. `docs/database/DATABASE_MIGRATIONS.md` (novo ili iz postojećeg)  
-4. Organizirati mapu docs/ prema predloženoj strukturi **bez dupliciranja** sadržaja  
+1. ✅ Staging blueprint (`blizari-staging` u `render.yaml` + [deployment/STAGING.md](../deployment/STAGING.md)); **cloud provision = ops**  
+2. ✅ Dopunjeni `DEPENDENCY_AUDIT.md`, `SECURITY_AUDIT.md`  
+3. ✅ `docs/database/DATABASE_MIGRATIONS.md` (Faza 4)  
+4. ✅ Docs mapa (audit/architecture/database/security/testing/deployment/business/marketing) + stubovi  
+5. ✅ CI `dependency-review` na PR  
+
 
 ### FAZA 7 — PRODUCT & MARKETING
 
@@ -491,9 +493,9 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 - Arhitektura: `docs/02-architecture.md`  
 - Status: `docs/16-current-status.md`, `docs/24-closed-pilot.md`  
-- Sigurnost: `docs/10-security-rules.md`, `PLATFORM_SECURITY_PROGRAM.md`, `19-security-maintenance.md`  
-- DB: `docs/03-database.md`, `DATABASE_SECURITY.md`, `BACKUP_POLICY.md`, `DISASTER_RECOVERY.md`  
-- Deploy: `docs/17-render-deploy.md`, `22-render-env-checklist.md`, `render.yaml`  
+- Sigurnost: `docs/10-security-rules.md`, `docs/security/SECURITY_POLICY.md`, `docs/19-security-maintenance.md`  
+- DB: `docs/03-database.md`, `docs/database/*`  
+- Deploy: `docs/17-render-deploy.md`, `docs/deployment/STAGING.md`, `22-render-env-checklist.md`, `render.yaml`  
 - CI: `.github/workflows/ci.yml`  
 
 ---

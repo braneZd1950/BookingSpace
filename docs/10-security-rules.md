@@ -1,6 +1,6 @@
 # Sigurnosna pravila
 
-Indeks: [README.md](README.md) · Program: [PLATFORM_SECURITY_PROGRAM.md](PLATFORM_SECURITY_PROGRAM.md) · Ops: [19-security-maintenance.md](19-security-maintenance.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md) · Backend: [lean/backend-status.md](lean/backend-status.md)
+Indeks: [README.md](README.md) · Program: [SECURITY_POLICY](security/SECURITY_POLICY.md) · Ops: [19-security-maintenance.md](19-security-maintenance.md) · Baza: [DATABASE_SECURITY](database/DATABASE_SECURITY.md) · Incident: [INCIDENT_RESPONSE](security/INCIDENT_RESPONSE.md) · Backend: [lean/backend-status.md](lean/backend-status.md)
 
 Ova pravila su **obvezujuća**. Frontend ih ne smije zaobići.
 
@@ -19,7 +19,7 @@ Ova pravila su **obvezujuća**. Frontend ih ne smije zaobići.
 
 **Brute-force.** `server/src/modules/auth/routes.js` stavlja `authLimiter` (20 / 15 min) na login, register, Google, reset i promjenu lozinke, te `forgotLimiter` (8 / 15 min) na forgot-password. Ključ je IP (`server/src/middleware/rateLimit.js`). Dodatno, `authAttemptLimiter` broji neuspjeli login/forgot po hashu emaila (8 / 15 min). `E2E_DISABLE_RATE_LIMIT` se **ne** poštuje u `NODE_ENV=production`. U `NODE_ENV=test` express limiter je isključen osim uz `FORCE_RATE_LIMIT=1`.
 
-Nema zaključavanja računa ni brojača neuspjelih prijava u `server/src/modules/auth/service.js` (`loginUser`). Napad s više IP-ova na isti email limiter ne zaustavlja. Odobreni sljedeći korak je kratki lock po hashu emaila (8 / 15 min, isti odgovor za nepostojeći račun, bez trajne blokade). Specifikacija: [PLATFORM_SECURITY_PROGRAM.md](PLATFORM_SECURITY_PROGRAM.md).
+Per-email lockout je u `authAttemptLimiter` (hash emaila, 8 / 15 min, bez trajne blokade). IP limiter ostaje paralelno. Detalj: [SECURITY_POLICY](security/SECURITY_POLICY.md).
 
 **CSRF — ne uvoditi cookie token.** Web drži JWT u `localStorage` i šalje `Authorization: Bearer` (`client/src/api/api.js`). Mobilna app drži JWT u SecureStore (`mobile/src/api/installTokenStorage.js`, `mobile/src/api/http.js`). Preglednik ne šalje taj token sam od sebe, pa klasični CSRF ne vrijedi. `credentials: true` u CORS-u (`server/src/app.js`) ne stvara sesijski kolačić. Stvarni rizik weba je krađa JWT-a preko XSS-a, ne CSRF. CSRF token dodati tek ako se auth prebaci na httpOnly cookie.
 

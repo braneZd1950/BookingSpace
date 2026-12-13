@@ -7,7 +7,7 @@ Indeks: [README.md](README.md)
 | Env ključevi | [22-render-env-checklist.md](22-render-env-checklist.md) |
 | Render FE+API | [17-render-deploy.md](17-render-deploy.md) |
 | Ops sigurnost | [19-security-maintenance.md](19-security-maintenance.md) |
-| Baza / backup / DR | [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · [BACKUP_POLICY.md](BACKUP_POLICY.md) · [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
+| Baza / backup / DR | [DATABASE_SECURITY.md](database/DATABASE_SECURITY.md) · [BACKUP_POLICY.md](database/BACKUP_POLICY.md) · [DISASTER_RECOVERY.md](database/DISASTER_RECOVERY.md) |
 | Status | [16-current-status.md](16-current-status.md) |
 
 Lokalni rad ostaje `.env` + `npm run dev`.
@@ -45,9 +45,9 @@ Lokalni rad ostaje `.env` + `npm run dev`.
 
 1. Odvojeni cluster / baza (ne lokalni seed).  
 2. Database user s **minimalnim** ovlastima (ne Project Owner) + Network Access: preferiraj allowlist Render IP / static egress.  
-   `0.0.0.0/0` samo kao **privremeni** kompromis ako nema statičkog egressa — zabilježi rizik (vidi [DATABASE_SECURITY.md](DATABASE_SECURITY.md)).  
+   `0.0.0.0/0` samo kao **privremeni** kompromis ako nema statičkog egressa — zabilježi rizik (vidi [DATABASE_SECURITY.md](database/DATABASE_SECURITY.md)).  
 3. Connection string → `MONGO_URI` (samo Render env, nikad `VITE_*`).  
-4. Uključi Atlas backup što plan nudi; planiraj vanjski Backup B ([BACKUP_POLICY.md](BACKUP_POLICY.md)).  
+4. Uključi Atlas backup što plan nudi; planiraj vanjski Backup B ([BACKUP_POLICY.md](database/BACKUP_POLICY.md)).  
 5. **Nikad** `seed:demo` na ovoj bazi.
 
 ## 2 — Tajne i SMTP

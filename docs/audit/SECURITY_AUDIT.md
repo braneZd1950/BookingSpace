@@ -1,8 +1,8 @@
-# Security audit notes — Phase 3 (code)
+# Security audit notes
 
-Datum: 2026-12-12 · Veza: [FULL_PROJECT_AUDIT.md](FULL_PROJECT_AUDIT.md) · [PLATFORM_SECURITY_PROGRAM.md](../PLATFORM_SECURITY_PROGRAM.md)
+Datum: 2026-12-13 · Veza: [FULL_PROJECT_AUDIT.md](FULL_PROJECT_AUDIT.md) · [SECURITY_POLICY](../security/SECURITY_POLICY.md)
 
-## Implementirano u kodu
+## Faza 3 — kod (gotovo)
 
 | Stavka | Status | Gdje |
 | --- | --- | --- |
@@ -11,17 +11,33 @@ Datum: 2026-12-12 · Veza: [FULL_PROJECT_AUDIT.md](FULL_PROJECT_AUDIT.md) · [PL
 | `E2E_DISABLE_RATE_LIMIT` ignoriran u production | Gotovo | `server/src/middleware/rateLimit.js` |
 | ADMIN cross-tenant access audit (`admin_tenant_access`) | Gotovo (log) | `server/src/modules/access.js` + `UsageEvent` |
 | Cloudinary obavezan u production | Gotovo (error) | `server/src/config/productionGuard.js` |
-| Step-up password za destruktivne ADMIN akcije | Odgođeno | Ostaje u programu (korak 2.2) |
+| Step-up password za destruktivne ADMIN akcije | Odgođeno | [SECURITY_POLICY](../security/SECURITY_POLICY.md) §2 |
+
+## Faza 4–5 — povezano
+
+| Stavka | Status |
+| --- | --- |
+| Backup B skripte + opt-in GHA | Gotovo — restore drill čeka staging |
+| Membership expire + online debit | Gotovo |
+| Regresija `test:security` / Playwright deep | Zeleno — [PHASE5_TESTING.md](PHASE5_TESTING.md) |
+
+## Faza 6 — ops / docs
+
+| Stavka | Status |
+| --- | --- |
+| Staging blueprint (`blizari-staging`) | Gotovo u `render.yaml` + [STAGING.md](../deployment/STAGING.md) |
+| Docs security/database mape | Gotovo (stubovi na starim pathovima) |
+| CI dependency-review na PR | Gotovo |
 
 ## Testovi
 
-- `server/test/security-phase3.test.js` — policy, lockout, ADMIN audit, rate-limit guard
-- `server/test/production-guard.test.js` — Cloudinary missing
-- Pokreni: `npm run test:security` i `npm --prefix server test -- --test-name-pattern=productionGuard`
+```bash
+npm run test:security
+```
 
-## Ostaje izvan koda (vlasnik / ops)
+## Ostaje van koda (vlasnik)
 
-- Produkcijski `MONGO_URI` odvojen od lokalnog testa
-- Atlas scoped users, network allowlist, backup
-- Vanjski šifrirani dump + restore vježba
-- MFA za admine (kasnije)
+- Podignuti staging Atlas + Render tajne
+- Upisati prvi restore drill u [DISASTER_RECOVERY](../database/DISASTER_RECOVERY.md)
+- Atlas scoped users / MFA na vendor računima
+- ADMIN step-up lozinka (kad se odobri)

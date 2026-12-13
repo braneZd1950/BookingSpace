@@ -1,6 +1,6 @@
 # Render — kako spojiti frontend i API
 
-Indeks: [README.md](README.md) · Go-live: [20-production-launch.md](20-production-launch.md) · Env: [22-render-env-checklist.md](22-render-env-checklist.md)
+Indeks: [README.md](README.md) · Go-live: [20-production-launch.md](20-production-launch.md) · Env: [22-render-env-checklist.md](22-render-env-checklist.md) · Staging: [deployment/STAGING.md](deployment/STAGING.md)
 
 ---
 

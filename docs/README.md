@@ -18,9 +18,11 @@ Brand u aplikaciji: **Blizari**. Expo slug: `blizari`. Android package: `hr.bliz
 | Kompletno testiranje | [23 — E2E + security](23-e2e-deep-security.md) |
 | Zatvoreni pilot (1–2 partnera) | [24 — Closed pilot](24-closed-pilot.md) |
 | Sentry analiza (web/API/mobile) | [25 — Sentry pilot](25-sentry-pilot-analysis.md) |
-| Zaštita baze / backup / DR | [DATABASE_SECURITY](DATABASE_SECURITY.md) · [BACKUP_POLICY](BACKUP_POLICY.md) · [DISASTER_RECOVERY](DISASTER_RECOVERY.md) |
-| Odgovor na incident | [SECURITY_INCIDENT_RESPONSE](SECURITY_INCIDENT_RESPONSE.md) |
-| Program sigurnosti (koraci) | [PLATFORM_SECURITY_PROGRAM](PLATFORM_SECURITY_PROGRAM.md) |
+| Zaštita baze / backup / DR | [database/](database/DATABASE_SECURITY.md) |
+| Staging Render + Atlas | [deployment/STAGING](deployment/STAGING.md) |
+| Odgovor na incident | [security/INCIDENT_RESPONSE](security/INCIDENT_RESPONSE.md) |
+| Program sigurnosti (koraci) | [security/SECURITY_POLICY](security/SECURITY_POLICY.md) |
+| Audit (Faze 1–5) | [audit/](audit/FULL_PROJECT_AUDIT.md) |
 | Mobilna app (RN/Expo) | [../mobile/docs/README.md](../mobile/docs/README.md) |
 
 ```bash
@@ -43,8 +45,8 @@ npm test
 ### Deploy
 
 1. [20 — Go-live](20-production-launch.md)  
-2. [22 — Env](22-render-env-checklist.md)  
-3. [17 — Render](17-render-deploy.md)  
+2. [22 — Env](22-render-env-checklist.md) · [deployment/ENVIRONMENT_VARIABLES](deployment/ENVIRONMENT_VARIABLES.md)  
+3. [17 — Render](17-render-deploy.md) · [deployment/STAGING](deployment/STAGING.md)  
 4. [19 — Ops sigurnost](19-security-maintenance.md)  
 5. [21 — Limits](21-limits-testing.md)  
 
@@ -60,9 +62,9 @@ npm test
 
 1. [23 — Dubinski E2E + security](23-e2e-deep-security.md)  
 2. [21 — Limits](21-limits-testing.md)  
-3. [PLATFORM_SECURITY_PROGRAM](PLATFORM_SECURITY_PROGRAM.md) — redoslijed pojačanja  
-4. [DATABASE_SECURITY](DATABASE_SECURITY.md) · [BACKUP_POLICY](BACKUP_POLICY.md) · [DISASTER_RECOVERY](DISASTER_RECOVERY.md) · [SECURITY_INCIDENT_RESPONSE](SECURITY_INCIDENT_RESPONSE.md)  
-5. [../mobile/docs/e2e-maestro.md](../mobile/docs/e2e-maestro.md)  
+3. [security/SECURITY_POLICY](security/SECURITY_POLICY.md) — redoslijed pojačanja  
+4. [database/](database/DATABASE_SECURITY.md) · [security/INCIDENT_RESPONSE](security/INCIDENT_RESPONSE.md)  
+5. [testing/](testing/TESTING_STRATEGY.md) · [../mobile/docs/e2e-maestro.md](../mobile/docs/e2e-maestro.md)  
 
 ---
 
@@ -102,11 +104,20 @@ npm test
 | [15](15-niches-playroom-wellness.md) | Niše (kasnije) |
 | [19](19-security-maintenance.md) | Ops sigurnost |
 | [21](21-limits-testing.md) | Limits test |
-| [DATABASE_SECURITY](DATABASE_SECURITY.md) | Atlas / DB zaštita |
-| [BACKUP_POLICY](BACKUP_POLICY.md) | Dual backup politika |
-| [DISASTER_RECOVERY](DISASTER_RECOVERY.md) | Oporavak |
-| [SECURITY_INCIDENT_RESPONSE](SECURITY_INCIDENT_RESPONSE.md) | Incident runbook |
-| [PLATFORM_SECURITY_PROGRAM](PLATFORM_SECURITY_PROGRAM.md) | Program sigurnosti korisnika i platforme |
+### Mapa (Faza 6 — bez dupliciranja sadržaja)
+
+| Mapa | Sadržaj |
+| --- | --- |
+| [audit/](audit/FULL_PROJECT_AUDIT.md) | Full audit, dependency, security, faze 4–5 |
+| [architecture/](architecture/SYSTEM_ARCHITECTURE.md) | Indeksi → 02 / 07 |
+| [database/](database/DATABASE_SECURITY.md) | Atlas, backup, DR, migracije |
+| [security/](security/SECURITY_POLICY.md) | Program, incident, access |
+| [testing/](testing/TESTING_STRATEGY.md) | Indeksi → 23 / Phase 5 |
+| [deployment/](deployment/STAGING.md) | Staging + indeksi → 17 / 22 |
+| [business/](business/README.md) | Faza 7 product |
+| [marketing/](marketing/README.md) | Faza 7 SEO / conversion |
+
+Stari root pathovi (`DATABASE_SECURITY.md`, `PLATFORM_SECURITY_PROGRAM.md`, …) ostaju kao **kratki stubovi** na nove lokacije.
 
 ### Lean
 

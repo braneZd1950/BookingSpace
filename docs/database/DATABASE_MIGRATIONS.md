@@ -1,6 +1,6 @@
 # Blizari — migracije i indeksi
 
-Indeks: [README.md](../README.md) · Sigurnost baze: [DATABASE_SECURITY.md](../DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](../BACKUP_POLICY.md)
+Indeks: [README.md](../README.md) · Sigurnost baze: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](BACKUP_POLICY.md)
 
 **Status:** Faza 4 — politika. Nema odvojenog migration runnera (npr. migrate-mongo); sheme su u Mongoose modelima.
 
@@ -16,7 +16,7 @@ Indeks: [README.md](../README.md) · Sigurnost baze: [DATABASE_SECURITY.md](../D
    - dry-run zastavicom gdje ima smisla
    - logom broja matched/modified
    - zabranom `seed:demo` na produ
-4. **Nikad** ne prepisuj produkcijsku bazu iz backupa bez DR postupka ([DISASTER_RECOVERY.md](../DISASTER_RECOVERY.md)).
+4. **Nikad** ne prepisuj produkcijsku bazu iz backupa bez DR postupka ([DISASTER_RECOVERY.md](DISASTER_RECOVERY.md)).
 5. Prije destruktivne migracije: Backup B dump + restore smoke na staging.
 
 ---

@@ -110,5 +110,10 @@ npm ci --prefix mobile
 - Helmet 9, dotenv 18, web-push 4  
 - TypeScript na client/server  
 - Expo SDK 58.1.x / RN 0.89 (mobile)  
-- FAZA 3 security (lockout, password policy, ADMIN audit log) — vidi `SECURITY_AUDIT.md`  
-- FAZA 3 step-up password za destruktivne ADMIN akcije — još nije
+
+## Kasnije faze (referenca)
+
+- FAZA 3 security — gotovo (osim ADMIN step-up) → [SECURITY_AUDIT.md](SECURITY_AUDIT.md)  
+- FAZA 4–5 — vidi `PHASE4_DATABASE.md` / `PHASE5_TESTING.md`  
+- FAZA 6 — docs mapa + staging blueprint → [PHASE6_DEVOPS_DOCS.md](PHASE6_DEVOPS_DOCS.md)  
+- CI: `dependency-review` na PR (O-02)

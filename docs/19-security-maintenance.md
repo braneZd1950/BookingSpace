@@ -1,6 +1,6 @@
 # Održavanje sigurnosti (ops)
 
-Indeks: [README.md](README.md) · Program: [PLATFORM_SECURITY_PROGRAM.md](PLATFORM_SECURITY_PROGRAM.md) · Pravila: [10-security-rules.md](10-security-rules.md) · Env: [22-render-env-checklist.md](22-render-env-checklist.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](BACKUP_POLICY.md) · DR: [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)
+Indeks: [README.md](README.md) · Program: [PLATFORM_SECURITY_PROGRAM.md](security/SECURITY_POLICY.md) · Pravila: [10-security-rules.md](10-security-rules.md) · Env: [22-render-env-checklist.md](22-render-env-checklist.md) · Baza: [DATABASE_SECURITY.md](database/DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](database/BACKUP_POLICY.md) · DR: [DISASTER_RECOVERY.md](database/DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](security/INCIDENT_RESPONSE.md)
 
 Kratki ops checklist — bez teške birokracije. Server je izvor istine; UI role checkovi su samo pogodnost.
 
@@ -47,8 +47,8 @@ Kratki ops checklist — bez teške birokracije. Server je izvor istine; UI role
 - `npm run test:limits` prije većeg prometa  
 - Render logovi: `[mail]`, `[security]`, Sentry  
 - Rotacija tajni ako procurе  
-- Nakon incidente: bump tokenVersion / logout · runbook [SECURITY_INCIDENT_RESPONSE.md](SECURITY_INCIDENT_RESPONSE.md)  
-- Atlas Network Access / backup status (vidi [DATABASE_SECURITY.md](DATABASE_SECURITY.md))  
-- Vanjski backup uspjeh / mjesečni restore drill ([BACKUP_POLICY.md](BACKUP_POLICY.md))  
+- Nakon incidente: bump tokenVersion / logout · runbook [SECURITY_INCIDENT_RESPONSE.md](security/INCIDENT_RESPONSE.md)  
+- Atlas Network Access / backup status (vidi [DATABASE_SECURITY.md](database/DATABASE_SECURITY.md))  
+- Vanjski backup uspjeh / mjesečni restore drill ([BACKUP_POLICY.md](database/BACKUP_POLICY.md))  
 
 Detaljnija stres-suite: [21-limits-testing.md](21-limits-testing.md).

@@ -1,6 +1,6 @@
 # Render Environment — checklist
 
-Indeks: [README.md](README.md) · Go-live: [20-production-launch.md](20-production-launch.md) · Baza: [DATABASE_SECURITY.md](DATABASE_SECURITY.md) · Backup job: [BACKUP_POLICY.md](BACKUP_POLICY.md)
+Indeks: [README.md](README.md) · Go-live: [20-production-launch.md](20-production-launch.md) · Staging: [deployment/STAGING.md](deployment/STAGING.md) · Baza: [DATABASE_SECURITY](database/DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY](database/BACKUP_POLICY.md)
 
 **Gdje:** Render → Web Service (Opcija A) → **Environment**  
 Sve na **isti** servis. Ne commitaj `.env` / `.env.production`.
@@ -81,7 +81,7 @@ Nakon izmjene `VITE_*`: **Clear build cache & deploy**.
 
 ## Backup job (Faza 3 — odvojeno od web tajni)
 
-Vanjski backup **ne** treba dijeliti iste credentials kao app write user. Predložene varijable i retencija: [BACKUP_POLICY.md](BACKUP_POLICY.md).  
+Vanjski backup **ne** treba dijeliti iste credentials kao app write user. Predložene varijable i retencija: [BACKUP_POLICY.md](database/BACKUP_POLICY.md).  
 Idealno: zaseban Cron Job / GitHub Action secrets (`BACKUP_MONGO_URI`, `BACKUP_ENCRYPTION_KEY`, S3/B2 ključevi) — ne `VITE_*`.
 
 ## Ne stavljati na Render
