@@ -10,7 +10,12 @@ import { archiveAuthor } from '../../lib/archivePdf.js';
 import { formatDate, formatCount } from '../../lib/formatters.js';
 import './AdminStaffPage.scss';
 
-const empty = { name: '', email: '', phone: '', password: '' };
+const empty = { name: '', email: '', phone: '', password: '', confirmPassword: '' };
+
+function askStepUpPassword(promptText) {
+  const value = window.prompt(promptText);
+  return typeof value === 'string' ? value : '';
+}
 
 function roleLabel(role) {
   if (role === 'ADMIN') return 'Super admin';
@@ -60,12 +65,17 @@ export default function AdminStaffPage() {
       setMessage({ type: 'error', text: 'Upišite ime i e-poštu.' });
       return;
     }
+    if (!form.confirmPassword.trim()) {
+      setMessage({ type: 'error', text: 'Potvrdite svoju lozinku za ovu radnju.' });
+      return;
+    }
     try {
       const result = await createStaff({
         name: form.name.trim(),
         email: form.email.trim().toLowerCase(),
         phone: form.phone.trim() || undefined,
         password: form.password.trim() || undefined,
+        confirmPassword: form.confirmPassword,
       }).unwrap();
       setForm(empty);
       setCreatedSecret('');
@@ -91,6 +101,9 @@ export default function AdminStaffPage() {
         EMAIL_IS_OWNER: 'E-pošta pripada vlasniku studija.',
         EMAIL_IS_STUDIO_STAFF: 'E-pošta pripada osoblju studija.',
         WEAK_PASSWORD: 'Lozinka: najmanje 10 znakova, veliko i malo slovo, brojka i simbol.',
+        STEP_UP_REQUIRED: 'Potvrdite svoju lozinku za ovu radnju.',
+        STEP_UP_FAILED: 'Potvrda lozinke nije točna.',
+        STEP_UP_UNAVAILABLE: 'Račun nema lozinku za potvrdu (npr. samo Google).',
       };
       setMessage({
         type: 'error',
@@ -101,18 +114,29 @@ export default function AdminStaffPage() {
 
   async function onRemove(item) {
     if (!window.confirm(`Ukloniti pristup za ${item.name}?`)) return;
+    const confirmPassword = askStepUpPassword(
+      'Unesite svoju lozinku za potvrdu uklanjanja djelatnika:',
+    );
+    if (!confirmPassword) {
+      setMessage({ type: 'error', text: 'Potvrdite svoju lozinku za ovu radnju.' });
+      return;
+    }
     setMessage({ type: '', text: '' });
     try {
-      await removeStaff(item.id).unwrap();
+      await removeStaff({ staffId: item.id, confirmPassword }).unwrap();
       setMessage({ type: 'ok', text: `${item.name} više nije djelatnik platforme.` });
       void refetch();
     } catch (error) {
       const code = error?.data?.code;
+      const map = {
+        IS_SUPER_ADMIN: 'Super admin se ne uklanja ovdje.',
+        STEP_UP_REQUIRED: 'Potvrdite svoju lozinku za ovu radnju.',
+        STEP_UP_FAILED: 'Potvrda lozinke nije točna.',
+        STEP_UP_UNAVAILABLE: 'Račun nema lozinku za potvrdu (npr. samo Google).',
+      };
       setMessage({
         type: 'error',
-        text: code === 'IS_SUPER_ADMIN'
-          ? 'Super admin se ne uklanja ovdje.'
-          : (error?.data?.message || 'Uklanjanje nije uspjelo.'),
+        text: map[code] || error?.data?.message || 'Uklanjanje nije uspjelo.',
       });
     }
   }
@@ -271,6 +295,17 @@ export default function AdminStaffPage() {
                   onChange={(event) => change('password', event.target.value)}
                   autoComplete="new-password"
                   placeholder="Ako prazno — generiramo privremenu"
+                />
+              </label>
+              <label>
+                Vaša lozinka (potvrda)
+                <input
+                  type="password"
+                  value={form.confirmPassword}
+                  onChange={(event) => change('confirmPassword', event.target.value)}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Ponovno unesite svoju lozinku"
                 />
               </label>
             </div>

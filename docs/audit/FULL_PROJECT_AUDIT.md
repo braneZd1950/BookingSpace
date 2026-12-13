@@ -377,7 +377,7 @@ Legenda: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFORMATIONAL**
 | Ukloniti dead `socket.io` | HIGH |
 | Zakrpati mongoose/mongodb | CRITICAL |
 | Staging + backup drill | HIGH |
-| ADMIN audit + step-up | HIGH |
+| ADMIN audit + step-up | HIGH → audit F3, step-up F9 ✅ |
 | Per-email login lockout | HIGH |
 | Password policy | MEDIUM |
 | Membership expire job | MEDIUM |
@@ -424,7 +424,7 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 ### FAZA 3 — SECURITY FIXES
 
 1. ✅ Per-email login lockout  
-2. ✅ ADMIN audit log (`admin_tenant_access`); step-up password **odgođen**  
+2. ✅ ADMIN audit log (`admin_tenant_access`); step-up → **Faza 9**  
 3. ✅ Production ignore `E2E_DISABLE_RATE_LIMIT`  
 4. ✅ Password policy (shared + web/mobile)  
 5. ✅ Cloudinary required-in-prod hard fail  
@@ -471,8 +471,18 @@ Detalji: [PHASE8_LAUNCH_READINESS.md](./PHASE8_LAUNCH_READINESS.md)
 1. ✅ Launch gate go/no-go — [deployment/LAUNCH_GATE.md](../deployment/LAUNCH_GATE.md)  
 2. ✅ Backup B crypto self-test (`npm run backup:crypto-selftest`) + DR evidencija  
 3. ✅ Staging ops handoff checklist dopunjen — cloud provision i dalje **ops**  
-4. ✅ ADMIN step-up lozinka i dalje **odgođen** (audit log ostaje)  
+4. ✅ ADMIN step-up lozinka — **zatvoreno u Fazi 9**  
 5. ⏳ Atlas restore drill na staging — **ops** (blokira “Launch OK”, ne zatvoreni pilot)  
+
+
+### FAZA 9 — ADMIN STEP-UP ✅ (2026-12-13)
+
+Detalji: [PHASE9_ADMIN_STEP_UP.md](./PHASE9_ADMIN_STEP_UP.md)
+
+1. ✅ `confirmPassword` step-up za platform staff create/update/remove  
+2. ✅ Step-up za platform export seal (puni arhivski izvoz)  
+3. ✅ UsageEvent `admin_step_up` + UI potvrda  
+4. ✅ `security-phase9.test.js` u `npm run test:security`  
 
 
 ---
@@ -512,4 +522,4 @@ Detalji: [PHASE8_LAUNCH_READINESS.md](./PHASE8_LAUNCH_READINESS.md)
 
 ---
 
-**Faze 1–8 (kod/docs) zatvorene.** Preostalo za široki launch: staging cloud + Atlas restore drill (vlasnik) · opcionalno ADMIN step-up.
+**Faze 1–9 (kod/docs) zatvorene.** Preostalo za široki launch: staging cloud + Atlas restore drill (vlasnik).

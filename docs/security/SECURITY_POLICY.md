@@ -2,7 +2,7 @@
 
 Indeks: [README.md](../README.md) · Pravila: [10-security-rules.md](../10-security-rules.md) · Ops: [19-security-maintenance.md](../19-security-maintenance.md) · Baza: [DATABASE_SECURITY.md](../database/DATABASE_SECURITY.md) · Backup: [BACKUP_POLICY.md](../database/BACKUP_POLICY.md) · DR: [DISASTER_RECOVERY.md](../database/DISASTER_RECOVERY.md) · Incident: [SECURITY_INCIDENT_RESPONSE.md](INCIDENT_RESPONSE.md)
 
-**Status:** koraci **2–3** i audit dio koraka **4** u kodu; Backup B skripte (Faza 4); staging **blueprint** (Faza 6); launch gate + crypto self-test (Faza 8). Step-up lozinka za destruktivne ADMIN akcije još nije. Atlas/Render provision i prvi Mongo restore drill = vlasnik. Detalj: [audit/SECURITY_AUDIT.md](../audit/SECURITY_AUDIT.md) · [deployment/LAUNCH_GATE.md](../deployment/LAUNCH_GATE.md) · [deployment/STAGING.md](../deployment/STAGING.md).
+**Status:** koraci **2–4** u kodu (uključujući step-up lozinku, Faza 9); Backup B skripte (Faza 4); staging **blueprint** (Faza 6); launch gate + crypto self-test (Faza 8). Atlas/Render provision i prvi Mongo restore drill = vlasnik. Detalj: [audit/SECURITY_AUDIT.md](../audit/SECURITY_AUDIT.md) · [audit/PHASE9_ADMIN_STEP_UP.md](../audit/PHASE9_ADMIN_STEP_UP.md) · [deployment/LAUNCH_GATE.md](../deployment/LAUNCH_GATE.md).
 
 Cilj nije kupiti sigurnosni paket. Cilj je da ukraden korisnički račun, jedan API ključ ili jedan kompromitirani server ne otvori sve studije i ne obriše jedinu kopiju podataka.
 
@@ -74,7 +74,7 @@ Drugi faktor samo za `ADMIN`, `PLATFORM_STAFF` i vlasnika studija. Ne za svakog 
 `requireMember` u `server/src/modules/access.js` pušta `ADMIN` u svaki studio bez `TenantUser` zapisa. To ostaje za podršku platforme, uz dva ograničenja:
 
 1. Svaki takav ulazak piše događaj: tko, koji tenant, koja ruta, vrijeme. Bez tijela zahtjeva, lozinke i tokena.
-2. Brisanje tenanta, promjena tuđe uloge i puni export traže ponovno unesenu lozinku.
+2. Brisanje tenanta, promjena tuđe uloge i puni export traže ponovno unesenu lozinku (`confirmPassword` / step-up). Implementirano za platform staff create/update/remove i export seal; tenant-delete API još ne postoji.
 
 Član i vlasnik ne dobivaju novi API put.
 

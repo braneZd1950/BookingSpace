@@ -34,6 +34,7 @@ export const platformActivitySchema = z.object({
       'booking_no_show',
       'password_reset_requested',
       'admin_tenant_access',
+      'admin_step_up',
     ]).default('actions'),
     limit: z.coerce.number().int().min(1).max(200).default(100),
   }),
@@ -71,6 +72,7 @@ export const exportSealSchema = z.object({
     contentHash: z.string().trim().regex(/^[a-f0-9]{64}$/i),
     title: z.string().trim().max(200).optional(),
     fileStem: z.string().trim().max(80).optional(),
+    confirmPassword: z.string().min(1).max(100),
   }),
 });
 

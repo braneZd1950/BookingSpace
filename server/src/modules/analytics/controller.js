@@ -20,6 +20,7 @@ import {
   updatePlatformBilling,
 } from '../../utils/billing.js';
 import { createExportSeal, verifyExportSeal } from '../../utils/exportSeal.js';
+import { assertStepUpPassword } from '../../utils/stepUpPassword.js';
 import { MANAGE_ROLES, requireMember } from '../access.js';
 
 async function optionalUser(req) {
@@ -169,6 +170,9 @@ export async function platformExportSealHandler(req, res) {
   if (!isPlatformAdmin(req.user)) {
     throw new HttpError(403, 'Forbidden', { code: 'FORBIDDEN' });
   }
+  await assertStepUpPassword(req.user, req.input.body.confirmPassword, {
+    action: 'POST /analytics/platform/exports/seal',
+  });
   const seal = createExportSeal({
     documentId: req.input.body.documentId,
     title: req.input.body.title,

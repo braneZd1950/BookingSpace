@@ -36,7 +36,7 @@ Trenutačno: **Pilot OK** (kod + CI). **Launch OK** čeka ops (staging cloud + A
 
 | Stavka | Napomena |
 | --- | --- |
-| ADMIN step-up lozinka za destruktivne akcije | Odgođeno (Faza 3/8) — audit log pokriva trag |
+| ADMIN step-up lozinka za destruktivne akcije | Gotovo (Faza 9) |
 | Atlas least-privilege users + MFA na vendorima | [DATABASE_SECURITY](../database/DATABASE_SECURITY.md) |
 | `BACKUP_JOB_ENABLED=true` + S3 tajne | Nakon uspješnog ručnog Backup B |
 | Vite 8 / Helmet 9 / dotenv 18 / gradual TS | Major backlog — ne blokira pilot |

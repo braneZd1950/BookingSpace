@@ -23,9 +23,10 @@ export const platformStaffApi = api.injectEndpoints({
       invalidatesTags: ['PlatformStaff'],
     }),
     removePlatformStaff: build.mutation({
-      query: (staffId) => ({
+      query: ({ staffId, confirmPassword }) => ({
         url: `/platform/staff/${staffId}`,
         method: 'DELETE',
+        body: { confirmPassword },
       }),
       invalidatesTags: ['PlatformStaff'],
     }),

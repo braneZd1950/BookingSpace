@@ -27,7 +27,7 @@ export default function ArchiveExportButton({
   const [error, setError] = useState('');
   const [sealExport] = useSealPlatformExportMutation();
 
-  async function withSeal(payload) {
+  async function withSeal(payload, confirmPassword) {
     const documentId = createArchiveDocumentId();
     const contentHash = await hashArchivePayload(payload);
     let seal = null;
@@ -37,9 +37,14 @@ export default function ArchiveExportButton({
         contentHash,
         title: payload.title,
         fileStem: payload.fileStem,
+        confirmPassword,
       }).unwrap();
       seal = result.seal || null;
-    } catch {
+    } catch (error) {
+      const code = error?.data?.code;
+      if (code === 'STEP_UP_REQUIRED' || code === 'STEP_UP_FAILED' || code === 'STEP_UP_UNAVAILABLE') {
+        throw error;
+      }
       seal = null;
     }
     return { ...payload, documentId, seal, contentHash };
@@ -47,6 +52,13 @@ export default function ArchiveExportButton({
 
   async function onExport(format) {
     if (busy || disabled || typeof build !== 'function') return;
+    const confirmPassword = window.prompt(
+      'Unesite svoju lozinku za potpisani izvoz arhive:',
+    );
+    if (!confirmPassword) {
+      setError('Izvoz zahtijeva potvrdu lozinke.');
+      return;
+    }
     setBusy(format);
     setError('');
     try {
@@ -55,13 +67,18 @@ export default function ArchiveExportButton({
         setError('Nema podataka za izvoz.');
         return;
       }
-      const payload = await withSeal(raw);
+      const payload = await withSeal(raw, confirmPassword);
       if (format === 'pdf') await downloadArchivePdf(payload);
       else if (format === 'xlsx') await downloadArchiveExcel(payload);
       else downloadArchiveCsv(payload);
     } catch (err) {
       console.error(err);
-      setError('Izvoz nije uspio. Pokušajte ponovno.');
+      const code = err?.data?.code;
+      if (code === 'STEP_UP_FAILED') setError('Potvrda lozinke nije točna.');
+      else if (code === 'STEP_UP_REQUIRED') setError('Izvoz zahtijeva potvrdu lozinke.');
+      else if (code === 'STEP_UP_UNAVAILABLE') {
+        setError('Račun nema lozinku za potvrdu (npr. samo Google).');
+      } else setError('Izvoz nije uspio. Pokušajte ponovno.');
     } finally {
       setBusy('');
     }

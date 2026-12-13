@@ -4,6 +4,7 @@ import { isPlatformSuperAdmin } from '../../utils/analytics.js';
 import { HttpError } from '../../utils/httpError.js';
 import { sendPlatformStaffInviteEmail } from '../../utils/mail.js';
 import { generateMemberPassword, isStrongPassword } from '../../utils/password.js';
+import { assertStepUpPassword } from '../../utils/stepUpPassword.js';
 
 const BCRYPT_ROUNDS = 12;
 
@@ -46,6 +47,9 @@ export async function listPlatformStaff(actor) {
 
 export async function createPlatformStaff(actor, input) {
   requireSuper(actor);
+  await assertStepUpPassword(actor, input.confirmPassword, {
+    action: 'POST /platform/staff',
+  });
 
   const email = input.email.trim().toLowerCase();
   const name = input.name.trim();
@@ -135,6 +139,9 @@ export async function createPlatformStaff(actor, input) {
 
 export async function updatePlatformStaff(actor, staffId, input) {
   requireSuper(actor);
+  await assertStepUpPassword(actor, input.confirmPassword, {
+    action: 'PATCH /platform/staff/:id',
+  });
 
   const user = await User.findById(staffId);
   if (!user) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
@@ -160,8 +167,11 @@ export async function updatePlatformStaff(actor, staffId, input) {
   return { staff: toStaff(user) };
 }
 
-export async function removePlatformStaff(actor, staffId) {
+export async function removePlatformStaff(actor, staffId, input = {}) {
   requireSuper(actor);
+  await assertStepUpPassword(actor, input.confirmPassword, {
+    action: 'DELETE /platform/staff/:id',
+  });
 
   if (String(actor._id) === String(staffId)) {
     throw new HttpError(400, 'Cannot remove yourself', { code: 'SELF_REMOVE' });

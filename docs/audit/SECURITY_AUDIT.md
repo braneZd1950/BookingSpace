@@ -11,7 +11,7 @@ Datum: 2026-12-13 · Veza: [FULL_PROJECT_AUDIT.md](FULL_PROJECT_AUDIT.md) · [SE
 | `E2E_DISABLE_RATE_LIMIT` ignoriran u production | Gotovo | `server/src/middleware/rateLimit.js` |
 | ADMIN cross-tenant access audit (`admin_tenant_access`) | Gotovo (log) | `server/src/modules/access.js` + `UsageEvent` |
 | Cloudinary obavezan u production | Gotovo (error) | `server/src/config/productionGuard.js` |
-| Step-up password za destruktivne ADMIN akcije | Odgođeno | [SECURITY_POLICY](../security/SECURITY_POLICY.md) §2 |
+| Step-up password za destruktivne ADMIN akcije | Gotovo (Faza 9) | [PHASE9_ADMIN_STEP_UP](PHASE9_ADMIN_STEP_UP.md) |
 
 ## Faza 4–5 — povezano
 
@@ -49,4 +49,3 @@ npm run test:security
 - Podignuti staging Atlas + Render tajne ([STAGING](../deployment/STAGING.md))
 - Upisati prvi **Mongo** restore drill u [DISASTER_RECOVERY](../database/DISASTER_RECOVERY.md)
 - Atlas scoped users / MFA na vendor računima
-- ADMIN step-up lozinka (kad se odobri)

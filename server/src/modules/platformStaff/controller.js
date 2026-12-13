@@ -21,6 +21,10 @@ export async function updateHandler(req, res) {
 }
 
 export async function removeHandler(req, res) {
-  const data = await removePlatformStaff(req.user, req.input.params.staffId);
+  const data = await removePlatformStaff(
+    req.user,
+    req.input.params.staffId,
+    req.input.body || {},
+  );
   res.json(data);
 }

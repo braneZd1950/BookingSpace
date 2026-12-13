@@ -14,6 +14,7 @@ export const USAGE_EVENT_TYPES = [
   'booking_no_show',
   'password_reset_requested',
   'admin_tenant_access',
+  'admin_step_up',
 ];
 
 const usageEventSchema = new Schema(

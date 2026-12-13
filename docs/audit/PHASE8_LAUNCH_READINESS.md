@@ -9,7 +9,7 @@ Datum: 2026-12-13 · Audit: [FULL_PROJECT_AUDIT.md](FULL_PROJECT_AUDIT.md)
 | DR evidencija (lokalni crypto drill) | Gotovo | Red u [DISASTER_RECOVERY](../database/DISASTER_RECOVERY.md) |
 | Staging cloud provision | Ops | [STAGING.md](../deployment/STAGING.md) — vlasnik |
 | Atlas restore drill | Ops | Čeka staging URI |
-| ADMIN step-up lozinka | Odgođeno | Audit log ostaje; vidi SECURITY_POLICY §2 |
+| ADMIN step-up lozinka | → Faza 9 | [PHASE9_ADMIN_STEP_UP](PHASE9_ADMIN_STEP_UP.md) |
 | Workflow IDE false-positive utišavanje | Gotovo | `.vscode/settings.json` + `@v4` tagovi |
 
 ## Što Faza 8 **nije**
