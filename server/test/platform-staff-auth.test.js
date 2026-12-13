@@ -51,20 +51,34 @@ after(async () => {
 
 test('promoting customer to platform staff bumps tokenVersion', async () => {
   const stamp = Date.now();
-  const superAdmin = await User.create({
-    name: 'Super',
-    email: `super-${stamp}@example.com`,
-    passwordHash: 'x',
-    role: 'ADMIN',
-    tokenVersion: 0,
+  const adminPassword = 'SecurePass1!';
+  const adminEmail = `super-${stamp}@example.com`;
+  const adminReg = await request('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Super',
+      email: adminEmail,
+      password: adminPassword,
+      role: 'CUSTOMER',
+    },
   });
-  const customer = await User.create({
-    name: 'Soon Staff',
-    email: `soon-staff-${stamp}@example.com`,
-    passwordHash: 'x',
-    role: 'CUSTOMER',
-    tokenVersion: 0,
+  assert.equal(adminReg.status, 201);
+  await User.updateOne({ email: adminEmail }, { $set: { role: 'ADMIN' } });
+  const superAdmin = await User.findOne({ email: adminEmail });
+
+  const customerReg = await request('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Soon Staff',
+      email: `soon-staff-${stamp}@example.com`,
+      password: 'SecurePass1!',
+      role: 'CUSTOMER',
+    },
   });
+  assert.equal(customerReg.status, 201);
+  const customer = await User.findById(
+    (await User.findOne({ email: `soon-staff-${stamp}@example.com` }))._id,
+  );
   const oldToken = signAccessToken(customer);
 
   const meBefore = await request('/api/auth/me', { token: oldToken });
@@ -74,6 +88,7 @@ test('promoting customer to platform staff bumps tokenVersion', async () => {
     name: 'Soon Staff',
     email: customer.email,
     password: 'SecurePass1!',
+    confirmPassword: adminPassword,
   });
 
   const refreshed = await User.findById(customer._id);
