@@ -458,10 +458,11 @@ Detalji: [DEPENDENCY_AUDIT.md](./DEPENDENCY_AUDIT.md)
 
 ### FAZA 7 — PRODUCT & MARKETING
 
-1. `docs/business/PRODUCT_STRATEGY.md`  
-2. `docs/marketing/SEO_STRATEGY.md`  
-3. `docs/marketing/CONVERSION_OPTIMIZATION.md`  
-4. Bez izmjene cijena/poruka bez odobrenja  
+1. ✅ `docs/business/PRODUCT_STRATEGY.md`  
+2. ✅ `docs/marketing/SEO_STRATEGY.md`  
+3. ✅ `docs/marketing/CONVERSION_OPTIMIZATION.md`  
+4. ✅ Bez izmjene cijena/poruka u kodu (samo dokumenti + disciplina flagova)  
+
 
 ---
 

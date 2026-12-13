@@ -1,5 +1,6 @@
 # Marketing docs
 
-SEO i conversion dokumenti dolaze u **Fazi 7**.
+- [SEO_STRATEGY.md](SEO_STRATEGY.md)  
+- [CONVERSION_OPTIMIZATION.md](CONVERSION_OPTIMIZATION.md)  
 
-Postojeće: `client/src/lib/seo.js` + `seoCopy.js` · feature flagovi (`ONLINE_ENABLED`, `PAYMENTS_UI_ENABLED`).
+Copy u kodu: `client/src/lib/seoCopy.js` — **ne mijenjati bez odobrenja** (Faza 7 pravilo).
