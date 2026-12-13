@@ -10,21 +10,31 @@ on:
     # 03:15 UTC daily — adjust after first successful manual run
     - cron: '15 3 * * *'
 
+permissions:
+  contents: read
+
 jobs:
   backup:
     runs-on: ubuntu-latest
     # Skip until secrets exist so forks / fresh clones do not fail CI noise.
     if: ${{ vars.BACKUP_JOB_ENABLED == 'true' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        # actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Setup Node
+        # actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
+
       - name: Install MongoDB Database Tools
         run: |
           wget -q https://fastdl.mongodb.org/tools/db/mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
           tar -xzf mongodb-database-tools-ubuntu2204-x86_64-100.10.0.tgz
           echo "$PWD/mongodb-database-tools-ubuntu2204-x86_64-100.10.0/bin" >> "$GITHUB_PATH"
+
       - name: Run Backup B
         env:
           BACKUP_MONGO_URI: ${{ secrets.BACKUP_MONGO_URI }}
@@ -36,8 +46,10 @@ jobs:
           BACKUP_S3_SECRET_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
           BACKUP_OUT_DIR: ${{ runner.temp }}/backups
         run: node scripts/backup/backup-mongo.mjs
+
       - name: Upload encrypted artifact
-        uses: actions/upload-artifact@v4
+        # actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: blizari-backup-enc
           path: ${{ runner.temp }}/backups/*.enc

@@ -10,6 +10,9 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   dependency-review:
     name: Dependency review
@@ -20,9 +23,11 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout
+        # actions/checkout@v4
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Dependency Review
-        uses: actions/dependency-review-action@v4
+        # actions/dependency-review-action@v4.9.0
+        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48
         with:
           fail-on-severity: high
 
