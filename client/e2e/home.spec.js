@@ -5,7 +5,7 @@ test.describe('Public home', () => {
     await page.goto('/');
 
     await expect(page.locator('#home-brand').getByRole('img', { name: /Blizari/i })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1, name: /Vi vodite posao/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Upravljajte svojim poslovanjem/i })).toBeVisible();
 
     await expect(page.getByRole('navigation', { name: 'Navigacija' }).getByRole('link', { name: 'Prijava' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Navigacija' }).getByRole('link', { name: /Započnite|Registracija/i })).toBeVisible();
