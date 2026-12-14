@@ -6,11 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#0F172A"
-    },
+    "owner": "branezd1950",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "hr.blizari.app"
@@ -26,22 +22,36 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "bundler": "metro"
+      "bundler": "metro",
+      "splash": {
+        "image": "./assets/splash-icon.png",
+        "resizeMode": "contain",
+        "backgroundColor": "#0F172A"
+      }
     },
     "plugins": [
       "expo-font",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#0F172A",
+          "imageWidth": 200
+        }
+      ]
     ],
     "runtimeVersion": {
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/cc5d8cb4-f6c1-4d4a-97b2-cb6feefd7776"
+      "url": "https://u.expo.dev/98997174-0bcc-4c24-9a2b-455ce63ea020"
     },
     "extra": {
       "eas": {
-        "projectId": "cc5d8cb4-f6c1-4d4a-97b2-cb6feefd7776"
+        "projectId": "98997174-0bcc-4c24-9a2b-455ce63ea020"
       }
     }
   }

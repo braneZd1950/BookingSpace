@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { getApiBaseUrl } from '../src/api/config.js';
+import { getApiBaseUrl, getAppEnv } from '../src/api/config.js';
+
+describe('mobile getAppEnv', () => {
+  it('reads EXPO_PUBLIC_APP_ENV when set', () => {
+    const prev = process.env.EXPO_PUBLIC_APP_ENV;
+    process.env.EXPO_PUBLIC_APP_ENV = 'staging';
+    try {
+      assert.equal(getAppEnv(), 'staging');
+    } finally {
+      if (prev === undefined) delete process.env.EXPO_PUBLIC_APP_ENV;
+      else process.env.EXPO_PUBLIC_APP_ENV = prev;
+    }
+  });
+});
 
 describe('mobile getApiBaseUrl', () => {
   it('falls back to localhost in development when env is empty', () => {

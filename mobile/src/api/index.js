@@ -8,7 +8,7 @@
  *   const me = await getMe();
  */
 
-export { getApiBaseUrl } from './config.js';
+export { getApiBaseUrl, getAppEnv } from './config.js';
 export {
   TOKEN_KEY,
   getToken,
