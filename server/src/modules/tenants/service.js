@@ -1,12 +1,12 @@
 import {
   categoryForNiche,
+  categoryLabel,
   countsFromPlaces,
   resolveDiscoverCategoryFilter,
 } from '../../../../shared/discoverCategories.js';
-import Service from '../../models/Service.js';
+import Service, { serviceCapacity } from '../../models/Service.js';
 import Tenant, {
   DISCOVER_EXCLUDED_SLUGS,
-  DISCOVER_LISTED,
   isDiscoverExcludedTenant,
 } from '../../models/Tenant.js';
 import TenantUser from '../../models/TenantUser.js';
@@ -59,14 +59,14 @@ async function uniqueSlug(base) {
   return slug;
 }
 
-function publicService(service) {
+function publicService(tenant, service) {
   return {
     id: service._id,
     name: service.name,
     description: service.description || '',
     durationMinutes: service.durationMinutes,
     slotIntervalMinutes: service.slotIntervalMinutes,
-    capacity: service.capacity,
+    capacity: serviceCapacity(tenant, service),
     cancellationWindowMinutes: service.cancellationWindowMinutes,
     price: service.price,
     membershipRequired: service.membershipRequired,
@@ -103,15 +103,14 @@ function toDiscoverPlace(tenant) {
     live: true,
     source: 'live',
     discoverVisibility,
-    onlineBooking: discoverVisibility === 'public',
+    onlineBooking: discoverVisibility !== 'public_contact',
   };
 }
 
-/** Javni popis — samo aktivna poslovanja koja su odabrala Otkrij. */
+/** Javni popis aktivnih poslovanja. Pregled ne zahtijeva članstvo. */
 export async function discoverTenants({ q = '', category = 'all', limit = 60 } = {}) {
   const filter = {
     active: true,
-    discoverVisibility: { $in: DISCOVER_LISTED },
     slug: { $nin: DISCOVER_EXCLUDED_SLUGS },
   };
   const needle = String(q || '').trim();
@@ -126,6 +125,14 @@ export async function discoverTenants({ q = '', category = 'all', limit = 60 } =
       { nicheCustom: rx },
       { niche: rx },
     ];
+    if (category === 'all' || category === 'courts') {
+      if (rx.test(categoryLabel('courts')) || rx.test('najam terena')) {
+        filter.$or.push({ niche: 'courts' });
+      } else {
+        const courtOwners = await Service.distinct('tenantId', { active: true, name: rx });
+        filter.$or.push({ niche: 'courts', _id: { $in: courtOwners } });
+      }
+    }
   }
 
   const rows = await Tenant.find(filter)
@@ -271,7 +278,7 @@ export async function createTenant(user, input) {
       timezone: input.timezone || 'Europe/Zagreb',
       discoverVisibility: input.discoverVisibility || 'private',
       siteSettings: {
-        template: input.template || 'generic',
+        template: input.template || (input.niche === 'courts' ? 'courts' : 'generic'),
         ...(input.layout ? { layout: input.layout } : {}),
         ...(input.paletteId ? { paletteId: input.paletteId } : {}),
         ...(input.visibleSections ? { visibleSections: input.visibleSections } : {}),
@@ -311,13 +318,13 @@ export async function getPublicTenant(slug) {
   tenant = await ensureTenantLegal(tenant);
 
   const services = await Service.find({ tenantId: tenant._id, active: true }).sort({ name: 1 });
-  const trainers = await listPublicTrainers(tenant._id);
+  const trainers = tenant.niche === 'courts' ? [] : await listPublicTrainers(tenant._id);
   const publicProfile = toTenant(tenant);
   delete publicProfile.oib;
   return {
     ...publicProfile,
     bookingSettings: { workingHours: tenant.bookingSettings?.workingHours || [] },
-    services: services.map(publicService),
+    services: services.map((service) => publicService(tenant, service)),
     trainers,
   };
 }

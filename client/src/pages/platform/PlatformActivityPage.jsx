@@ -12,7 +12,7 @@ const TYPE_LABELS = {
   page_view: 'Posjet',
   login_success: 'Prijava',
   register_success: 'Registracija',
-  tenant_created: 'Novi studio',
+  tenant_created: 'Novi pružatelj usluga',
   member_created: 'Novi član',
   booking_created: 'Rezervacija',
   booking_cancelled: 'Otkaz',
@@ -29,7 +29,7 @@ const FILTERS = [
   ['booking_completed', 'Završeno'],
   ['booking_cancelled', 'Otkazi'],
   ['member_created', 'Članovi'],
-  ['tenant_created', 'Studiji'],
+  ['tenant_created', 'Pružatelji usluga'],
   ['register_success', 'Registracije'],
   ['page_view', 'Posjeti'],
 ];

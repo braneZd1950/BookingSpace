@@ -370,7 +370,7 @@ describe('full lifecycle API', () => {
     const discoverPrivate = await request('/api/tenants/discover?limit=20');
     assert.equal(discoverPrivate.status, 200);
     assert.ok(Array.isArray(discoverPrivate.body.places));
-    assert.ok(!discoverPrivate.body.places.some((place) => place.slug === tenant.slug));
+    assert.ok(discoverPrivate.body.places.some((place) => place.slug === tenant.slug));
 
     const discoverOn = await request(`/api/tenants/${tenant.id}`, {
       method: 'PATCH',

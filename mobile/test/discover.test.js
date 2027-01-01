@@ -11,10 +11,11 @@ import {
 } from '../src/lib/discoverVisibility.js';
 
 describe('discoverVisibility', () => {
-  it('lists only public and public_contact', () => {
-    assert.equal(isListedOnDiscover('private'), false);
+  it('lists active businesses for browse before membership', () => {
+    assert.equal(isListedOnDiscover('private'), true);
     assert.equal(isListedOnDiscover('public'), true);
     assert.equal(isListedOnDiscover('public_contact'), true);
+    assert.equal(allowsOnlineBookingFromDiscover('private'), true);
     assert.equal(allowsOnlineBookingFromDiscover('public'), true);
     assert.equal(allowsOnlineBookingFromDiscover('public_contact'), false);
   });

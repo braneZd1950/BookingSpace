@@ -60,8 +60,10 @@ import {
 import {
   ContactPage,
   CookiesPage,
+  DpaPage,
   FeedbackPage,
   PrivacyPage,
+  SubprocessorsPage,
   TermsPage,
 } from '../pages/public/sitePages.jsx';
 
@@ -145,6 +147,9 @@ export default function App() {
           <Route path="/privatnost" element={<PrivacyPage />} />
           <Route path="/uvjeti" element={<TermsPage />} />
           <Route path="/kolacici" element={<CookiesPage />} />
+          <Route path="/dpa" element={<DpaPage />} />
+          <Route path="/podizvrsitelji" element={<SubprocessorsPage />} />
+          <Route path="/uvjeti-koristenja" element={<TermsPage />} />
           <Route path="/kontakt" element={<ContactPage />} />
           <Route path="/povratna-informacija" element={<FeedbackPage />} />
           <Route path="/odrzavanje" element={<MaintenancePage />} />

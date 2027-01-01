@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRegisterMutation } from '../../api/authApi.js';
 import PasswordField from '../../components/PasswordField.jsx';
+import { CUSTOMER_BROWSE_PATH } from '../../lib/customerBrowsePath.js';
 import { isEmail } from '../../lib/isEmail.js';
 import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 import './BusinessSignupForm.scss';
@@ -89,7 +90,7 @@ export default function ClientSignupForm({ className = '' }) {
           detail: 'Račun korisnika je otvoren.',
         }),
       );
-      navigate('/login', { replace: true });
+      navigate(CUSTOMER_BROWSE_PATH, { replace: true });
     } catch (error) {
       if (error?.status === 'FETCH_ERROR') {
         setFormError('Poslužitelj nije dostupan. Pokušajte ponovno za trenutak.');

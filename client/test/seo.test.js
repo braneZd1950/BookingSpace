@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  AUDIENCE_HUB,
   AUDIENCE_PAGES,
   HOME_SEO,
   PRICING_SEO,
@@ -38,6 +39,22 @@ test('audience catalog keeps stable public paths', () => {
   assert.ok(AUDIENCE_PAGES.fitness.bullets.length >= 4);
 });
 
+test('sports court rentals have a linked landing page and registration CTA in prerender', () => {
+  const path = '/za-koga-je-blizari/sportski-tereni';
+  const courts = AUDIENCE_PAGES['sportski-tereni'];
+  assert.equal(courts.path, path);
+  assert.ok(courts.cta);
+
+  const catalog = getPrerenderCatalog();
+  const hub = catalog.find((page) => page.path === AUDIENCE_HUB.path);
+  const landing = catalog.find((page) => page.path === path);
+  assert.ok(hub.links.some((link) => link.href === path && link.label === courts.h1));
+  assert.match(landing.title, /sportskih terena/i);
+  assert.ok(landing.description);
+  assert.ok(landing.links.some((link) => link.href === '/register' && link.label === courts.cta));
+  assert.equal(landing.jsonLd.itemListElement.at(-1).item, absoluteUrl(path));
+});
+
 test('json-ld helpers expose brand and breadcrumbs', () => {
   const org = organizationJsonLd();
   assert.equal(org['@type'], 'Organization');
@@ -61,6 +78,8 @@ test('prerender catalog includes home, pricing and landing routes', () => {
   assert.ok(!paths.includes('/funkcionalnosti'));
   assert.ok(!paths.includes('/mogucnosti'));
   assert.ok(paths.includes('/privatnost'));
+  assert.ok(paths.includes('/dpa'));
+  assert.ok(paths.includes('/podizvrsitelji'));
   for (const page of catalog) {
     assert.ok(page.title);
     assert.ok(page.h1);

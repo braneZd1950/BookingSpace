@@ -77,7 +77,7 @@ const LEGAL_DOCS = [
 
 function studioLegalSource(studio, form = {}) {
   return {
-    name: form.name || studio.name || 'Studio',
+    name: form.name || studio.name || 'Pružatelj usluga',
     email: form.email || studio.email || '',
     phone: form.phone || studio.phone || '',
     address: form.address || studio.address || '',
@@ -115,6 +115,41 @@ const defaultPrefs = {
   memberPush: true,
   reminderPush: false,
 };
+
+const PUSH_TYPE_KEYS = ['bookingPush', 'cancelPush', 'memberPush'];
+
+function devicePushEnabled(status) {
+  return Boolean(
+    status?.supported
+    && status?.permission === 'granted'
+    && status?.subscribed,
+  );
+}
+
+function devicePushCopy(status) {
+  if (!status.supported) {
+    return {
+      title: 'Obavijesti nisu dostupne',
+      text: 'Ovaj preglednik ne podržava push obavijesti. Na iPhoneu prvo dodajte Blizari na početni zaslon.',
+    };
+  }
+  if (status.permission === 'denied') {
+    return {
+      title: 'Obavijesti su blokirane',
+      text: 'Preglednik je blokirao obavijesti. Dopustite ih u postavkama preglednika, zatim ih uključite na ovom uređaju.',
+    };
+  }
+  if (devicePushEnabled(status)) {
+    return {
+      title: 'Obavijesti su uključene',
+      text: 'Ovaj uređaj može primati obavijesti. Dozvola vrijedi samo ovdje i ne uključuje druge uređaje.',
+    };
+  }
+  return {
+    title: 'Obavijesti nisu uključene',
+    text: 'Uključite obavijesti na ovom uređaju kako biste na vrijeme saznali za nove rezervacije i važne promjene.',
+  };
+}
 
 function filled(body) {
   return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== ''));
@@ -215,6 +250,7 @@ export default function SettingsPage() {
     skip: !ready,
   });
   const [cancelWindow, setCancelWindow] = useState(60);
+  const isCourt = studio.niche === 'courts';
   const host = studioHost(studio.slug);
   const user = meData?.user;
   const activeSection = sections.find((item) => item.id === tab) || sections[0];
@@ -243,7 +279,7 @@ export default function SettingsPage() {
   function requestSaveLegal(event) {
     event.preventDefault();
     if (!ready) {
-      note('err', 'Studio još nije spreman na poslužitelju.');
+      note('err', 'Poslovanje još nije spremno na poslužitelju.');
       return;
     }
     const nextLegal = trimmedLegalDocs(legal);
@@ -272,7 +308,7 @@ export default function SettingsPage() {
         },
       });
       setLegalConfirmOpen(false);
-      note('ok', 'Pravila studija su spremljena u bazu i na stranicu.');
+      note('ok', 'Pravila pružatelja usluga su spremljena u bazu i na stranicu.');
     } catch {
       setLegalConfirmOpen(false);
       note('err', 'Pravila nisu spremljena. Pokušajte ponovno.');
@@ -359,7 +395,7 @@ export default function SettingsPage() {
       return;
     }
     if (!ready) {
-      note('error', 'Studio još nije u bazi. Otvorite ga registracijom.');
+      note('error', 'Poslovanje još nije u bazi. Otvorite ga registracijom.');
       return;
     }
     setMediaBusy(busyKey);
@@ -475,7 +511,7 @@ export default function SettingsPage() {
       return;
     }
     if (!ready) {
-      note('error', 'Studio još nije u bazi. Otvorite ga registracijom.');
+      note('error', 'Poslovanje još nije u bazi. Otvorite ga registracijom.');
       return;
     }
 
@@ -499,12 +535,12 @@ export default function SettingsPage() {
       }).unwrap();
 
       const windowMinutes = Number(cancelWindow) || 60;
-      if (primaryService?.id) {
+      if (!isCourt && primaryService?.id) {
         await updateService({
           serviceId: primaryService.id,
           body: { cancellationWindowMinutes: windowMinutes },
         }).unwrap();
-      } else {
+      } else if (!isCourt) {
         await createService({
           tenantId: studio.id,
           body: {
@@ -632,20 +668,20 @@ export default function SettingsPage() {
 
   async function savePrefs(event) {
     event.preventDefault();
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ ...prefs, reminderPush: false }));
     if (!ready) {
       note('ok', 'Postavke su spremljene na ovom uređaju.');
       return;
     }
     try {
-      await updateMe({ notificationPrefs: prefs }).unwrap();
-      note('ok', pushState.subscribed
-        ? 'Obavijesti su spremljene. E-pošta i push na ovom uređaju su aktivni.'
-        : 'Obavijesti su spremljene. Za push na ovom uređaju uključite dozvolu ispod.');
+      await updateMe({
+        notificationPrefs: { ...prefs, reminderPush: false },
+      }).unwrap();
+      note('ok', 'Postavke obavijesti su spremljene.');
     } catch (failure) {
       note('error', failure?.status === 'FETCH_ERROR'
         ? 'Poslužitelj nije dostupan.'
-        : 'Obavijesti nisu spremljene.');
+        : 'Postavke obavijesti nisu spremljene.');
     }
   }
 
@@ -658,10 +694,10 @@ export default function SettingsPage() {
     try {
       await updateMe({ uiTheme: theme }).unwrap();
       note('ok', theme === 'dark'
-        ? 'Tamna tema je spremljena za studio/član područje.'
+        ? 'Tamna tema je spremljena za područje poslovanja i člana.'
         : theme === 'light'
-          ? 'Svijetla tema je spremljena za studio/član područje.'
-          : 'Tema prati uređaj u studio/član području. Javne stranice ostaju svijetle.');
+          ? 'Svijetla tema je spremljena za područje poslovanja i člana.'
+          : 'Tema prati uređaj u području poslovanja i člana. Javne stranice ostaju svijetle.');
     } catch (failure) {
       note('error', failure?.status === 'FETCH_ERROR'
         ? 'Poslužitelj nije dostupan — tema je spremljena samo na ovom uređaju.'
@@ -671,23 +707,47 @@ export default function SettingsPage() {
     }
   }
 
+  async function refreshPushState() {
+    const status = await getPushStatus();
+    setPushState(status);
+    return status;
+  }
+
   async function toggleDevicePush() {
     setPushBusy(true);
     try {
-      if (pushState.subscribed) {
+      if (devicePushEnabled(pushState) || pushState.subscribed) {
         await disableWebPush();
-        setPushState(await getPushStatus());
-        note('ok', 'Push na ovom uređaju je isključen.');
+        const status = await refreshPushState();
+        if (!status.subscribed) {
+          note('ok', 'Obavijesti su isključene na ovom uređaju.');
+        } else {
+          note('error', 'Isključivanje obavijesti na ovom uređaju nije uspjelo.');
+        }
       } else {
         const result = await enableWebPush({ client: pushClient });
-        setPushState(await getPushStatus());
-        if (result.ok) note('ok', 'Push je uključen na ovom uređaju.');
-        else if (result.reason === 'denied') note('error', 'Dozvola za obavijesti je odbijena u pregledniku.');
-        else if (result.reason === 'not_configured') note('error', 'Push nije konfiguriran na poslužitelju (VAPID).');
-        else note('error', 'Ovaj preglednik ne podržava Web Push.');
+        const status = await refreshPushState();
+        if (result.ok && devicePushEnabled(status)) {
+          note('ok', 'Obavijesti su uključene na ovom uređaju.');
+        } else if (result.reason === 'denied' || status.permission === 'denied') {
+          note('error', 'Preglednik nije dopustio obavijesti. Dopustite ih u postavkama preglednika, zatim pokušajte ponovno.');
+        } else if (result.reason === 'not_configured') {
+          note('error', 'Obavijesti trenutačno nisu dostupne. Pokušajte ponovno kasnije.');
+        } else if (result.reason === 'unsupported' || !status.supported) {
+          note('error', 'Ovaj preglednik ne podržava push obavijesti.');
+        } else {
+          note('error', 'Uključivanje obavijesti nije uspjelo.');
+        }
       }
-    } catch (error) {
-      note('error', error?.message || 'Push nije moguće promijeniti.');
+    } catch {
+      try {
+        await refreshPushState();
+      } catch {
+        /* keep the last known device state */
+      }
+      note('error', pushState.subscribed || devicePushEnabled(pushState)
+        ? 'Isključivanje obavijesti na ovom uređaju nije uspjelo.'
+        : 'Uključivanje obavijesti nije uspjelo.');
     } finally {
       setPushBusy(false);
     }
@@ -700,8 +760,9 @@ export default function SettingsPage() {
 
   const emailPrefsOn = ['bookingEmail', 'cancelEmail', 'memberEmail', 'weeklyDigest', 'marketing']
     .filter((key) => prefs[key]).length;
-  const pushPrefsOn = ['bookingPush', 'cancelPush', 'memberPush', 'reminderPush']
-    .filter((key) => prefs[key]).length;
+  const pushPrefsOn = PUSH_TYPE_KEYS.filter((key) => prefs[key]).length;
+  const deviceOn = devicePushEnabled(pushState);
+  const deviceCopy = devicePushCopy(pushState);
 
   return (
     <section className={`settings${tab === 'notifications' ? ' settings--notify' : ''}`}>
@@ -736,11 +797,11 @@ export default function SettingsPage() {
             <p>
               {tab === 'business' && 'Naziv, kontakt, radno vrijeme — usluge i cijenik uređujete u Usluge.'}
               {tab === 'media' && 'Uredite vizualni izgled stranice — naslovnu fotografiju, logo i galeriju.'}
-              {tab === 'account' && 'Podaci za prijavu, adresa studija i OIB za buduću naplatu.'}
+              {tab === 'account' && 'Podaci za prijavu, adresa poslovanja i OIB za buduću naplatu.'}
               {tab === 'security' && 'Lozinka i sesija na ovom uređaju.'}
-              {tab === 'privacy' && 'Kako se koriste podaci studija i gdje su pravila.'}
-              {tab === 'billing' && 'Plan usluge i naplata — trenutačno u pilotu.'}
-              {tab === 'notifications' && 'E-pošta i push na mobitel o rezervacijama i članovima.'}
+              {tab === 'privacy' && 'Kako se koriste podaci pružatelja usluga i gdje su pravila.'}
+              {tab === 'billing' && 'Ovo je testna verzija aplikacije. Online plaćanje trenutačno nije dostupno.'}
+              {tab === 'notifications' && 'Odaberite koje obavijesti želite primati. Dozvola za uređaj uključuje se zasebno.'}
             </p>
           </div>
           {host ? (
@@ -876,6 +937,11 @@ export default function SettingsPage() {
             </ScrollReveal>
 
             <ScrollReveal as="div" className="settings__sheet">
+            {isCourt ? (
+              <p className="settings__hint">
+                Rok otkazivanja određujete za svaki teren zasebno u odjeljku <Link to="/stranica/usluge">Tereni</Link>.
+              </p>
+            ) : (
             <div className="settings__hours-block settings__hours-block--cancel">
               <h2>Otkazivanje termina</h2>
               <p className="settings__hint">
@@ -897,13 +963,14 @@ export default function SettingsPage() {
                 {' '}
                 <strong>{formatCancellationWindow(cancelWindow)}</strong>
                 {' '}
-                · sprema se tipkom „Spremite poslovanje”
+                · sprema se tipkom „Spremite postavke”
               </p>
             </div>
+            )}
 
             <div className="settings__actions">
               <button className="settings__primary" type="submit" disabled={savingBusiness}>
-                {savingBusiness ? 'Spremamo…' : 'Spremite poslovanje'}
+                {savingBusiness ? 'Spremamo…' : 'Spremite postavke'}
               </button>
             </div>
             </ScrollReveal>
@@ -1186,15 +1253,15 @@ export default function SettingsPage() {
               <PrivacyConsentPanel />
             </ScrollReveal>
             <ScrollReveal as="article" className="settings__sheet">
-              <h2>Podaci studija</h2>
+              <h2>Podaci pružatelja usluga</h2>
               <p className="settings__lead">
-                Podaci članova i rezervacija vezani su uz vaš studio i koriste se
+                Podaci članova i rezervacija vezani su uz vaše poslovanje i koriste se
                 isključivo za rad aplikacije — prijave, termine i komunikaciju s članovima.
                 Bez privole članovi mogu samo pregledavati sadržaj, ne i rezervirati.
               </p>
               <ul className="settings__rules">
                 <li>Članovi koje upišete vide samo svoju stranicu i termine.</li>
-                <li>Kontakt i radno vrijeme prikazuju se na javnoj stranici studija.</li>
+                <li>Kontakt i radno vrijeme prikazuju se na javnoj stranici pružatelja usluga.</li>
                 <li>Lozinke se ne spremaju u čitljivom obliku.</li>
                 <li>Povlačenjem privole banner se ponovno prikazuje dok se privola ne da.</li>
               </ul>
@@ -1216,7 +1283,7 @@ export default function SettingsPage() {
                 </p>
               ) : null}
 
-              <div className="settings__legal-tabs" role="tablist" aria-label="Dokumenti studija">
+              <div className="settings__legal-tabs" role="tablist" aria-label="Dokumenti pružatelja usluga">
                 {LEGAL_DOCS.map((item) => (
                   <button
                     key={item.id}
@@ -1262,7 +1329,7 @@ export default function SettingsPage() {
 
               <div className="settings__actions">
                 <button className="settings__primary" type="submit" disabled={savingLegal}>
-                  {savingLegal ? 'Spremamo…' : 'Spremi pravila studija'}
+                  {savingLegal ? 'Spremamo…' : 'Spremi pravila pružatelja usluga'}
                 </button>
               </div>
             </ScrollReveal>
@@ -1286,7 +1353,7 @@ export default function SettingsPage() {
                   <h2 id="settings-legal-confirm-title">Spremiti izmjene pravila?</h2>
                   <p>
                     Jeste li sigurni da želite spremiti izmjene privatnosti, uvjeta i kolačića
-                    u bazu? Tekst će odmah biti vidljiv na stranici studija.
+                    u bazu? Tekst će odmah biti vidljiv na stranici pružatelja usluga.
                   </p>
                   <div className="settings__modal-actions">
                     <button
@@ -1331,23 +1398,24 @@ export default function SettingsPage() {
               <div className="settings__plan">
                 <div>
                   <em>Trenutni plan</em>
-                  <strong>Starter</strong>
-                  <p>Pilotot: članovi, termini i kalendar bez online naplate.</p>
+                  <strong>Testna verzija</strong>
+                  <p>Članovi, termini i kalendar rade bez online naplate.</p>
                 </div>
-                <span className="settings__pill">Aktivno</span>
+                <span className="settings__pill">Test</span>
               </div>
               <ul className="settings__rules">
                 <li>Članovi i članarine</li>
                 <li>Kalendar rezervacija</li>
                 <li>Radno vrijeme i kontakt</li>
-                <li className="is-muted">Online plaćanje — kasnije</li>
+                <li className="is-muted">Online plaćanje — nije dostupno</li>
               </ul>
             </ScrollReveal>
             <ScrollReveal as="article" className="settings__sheet">
               <h2>Naplata</h2>
               <p className="settings__lead">
-                Kartice, računi i salonska blagajna nisu dio trenutačnog pilota.
-                Online naplata dolazi kasnije.
+                Ovo je samo testna verzija aplikacije. Online plaćanje za poslovne
+                partnere i za aplikaciju trenutačno nije dostupno. Kartice, računi
+                i naplata u aplikaciji nisu uključeni.
               </p>
             </ScrollReveal>
           </div>
@@ -1381,68 +1449,55 @@ export default function SettingsPage() {
             <ScrollReveal as="article" className="settings__notify-channel settings__notify-channel--push">
               <NotifyChannelHeader
                 index="02"
-                title="Push na uređaj"
-                lead="Web Push u pregledniku — i na mobitelu kad instalirate Blizari kao app."
+                title="Push obavijesti na uređaju"
+                lead="Primajte obavijesti u pregledniku ili na mobitelu ako imate instaliran Blizari kao aplikaciju."
                 count={pushPrefsOn}
               />
 
               <div
-                className={`settings__notify-device${pushState.subscribed ? ' is-live' : ''}${!pushState.supported ? ' is-blocked' : ''}`}
+                className={`settings__notify-device${deviceOn ? ' is-live' : ''}${!pushState.supported || pushState.permission === 'denied' ? ' is-blocked' : ''}`}
               >
                 <div className="settings__notify-device-copy">
                   <p className="settings__notify-kicker">Ovaj uređaj</p>
-                  <strong>
-                    {pushState.subscribed
-                      ? 'Obavijesti su uključene'
-                      : pushState.supported
-                        ? 'Obavijesti nisu uključene'
-                        : 'Obavijesti nisu dostupne'}
-                  </strong>
-                  <p className="settings__fine">
-                    {!pushState.supported
-                      ? 'Ovaj preglednik ne podržava push. Na iPhoneu prvo dodajte Blizari na početni zaslon.'
-                      : pushState.subscribed
-                        ? 'Ovaj uređaj vas obavještava o novim rezervacijama, otkazima i članovima.'
-                        : pushState.permission === 'denied'
-                          ? 'Preglednik je blokirao obavijesti. Uključite ih u postavkama stranice, pa pokušajte ponovno.'
-                          : 'Kliknite na gumb kako biste uključili obavijesti na ovom uređaju i bili u toku s novim rezervacijama.'}
-                  </p>
+                  <strong>{deviceCopy.title}</strong>
+                  <p className="settings__fine">{deviceCopy.text}</p>
                 </div>
                 <button
-                  className={pushState.subscribed ? 'settings__ghost' : 'settings__primary'}
+                  className={deviceOn || pushState.subscribed ? 'settings__ghost' : 'settings__primary'}
                   type="button"
                   disabled={pushBusy || !pushState.supported}
                   onClick={toggleDevicePush}
                 >
                   {pushBusy
-                    ? 'Pripremamo…'
-                    : pushState.subscribed
-                      ? 'Isključite na ovom uređaju'
-                      : 'Uključite na ovom uređaju'}
+                    ? (deviceOn || pushState.subscribed ? 'Isključujemo…' : 'Uključujemo…')
+                    : deviceOn || pushState.subscribed
+                      ? 'Isključite obavijesti na ovom uređaju'
+                      : 'Uključite obavijesti na ovom uređaju'}
                 </button>
               </div>
 
               <PrefToggleList
-                prefs={prefs}
+                prefs={{ ...prefs, reminderPush: false }}
+                disabledKeys={['reminderPush']}
                 onToggle={(key, checked) => setPrefs((current) => ({
                   ...current,
                   [key]: checked,
                 }))}
                 options={[
-                  ['bookingPush', 'Nova rezervacija', 'Push kad član rezervira termin'],
-                  ['cancelPush', 'Otkaz termina', 'Push kad netko otkaže rezervaciju'],
-                  ['memberPush', 'Promjena članarine', 'Push kad dodate ili obnovite člana'],
-                  ['reminderPush', 'Podsjetnik prije termina', 'Push prije početka treninga (uskoro)'],
+                  ['bookingPush', 'Nova rezervacija', 'Obavijest kada klijent rezervira termin.'],
+                  ['cancelPush', 'Otkazana rezervacija', 'Obavijest kada klijent otkaže termin.'],
+                  ['memberPush', 'Promjena članarine', 'Obavijest kada dodate novog člana ili obnovite članarinu.'],
+                  ['reminderPush', 'Podsjetnik prije termina', 'Obavijest prije početka termina ili treninga (uskoro dostupno).'],
                 ]}
               />
             </ScrollReveal>
 
             <ScrollReveal as="footer" className="settings__notify-foot">
               <p className="settings__fine">
-                Odabir se sprema na vaš račun i lokalno na uređaju.
+                Vaše postavke spremaju se na račun, a uključivanje obavijesti vrijedi za ovaj uređaj.
               </p>
-              <button className="settings__primary" type="submit">
-                Spremite obavijesti
+              <button className="settings__primary" type="submit" disabled={savingAccount}>
+                {savingAccount ? 'Spremamo…' : 'Spremi postavke obavijesti'}
               </button>
             </ScrollReveal>
           </form>

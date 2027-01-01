@@ -465,23 +465,30 @@ export default function SiteFrame({
     ? `linear-gradient(180deg, rgb(12 18 24 / 28%), rgb(12 18 24 / 62%)), url("${heroSrc}")`
     : `linear-gradient(145deg, ${theme.primaryColor}, ${theme.secondaryColor})`;
   const schedule = canBook ? (
-    <section>
+    <section className="site__block site__block--slots">
       <h3>Termini</h3>
       <p>Sat je slobodan ili pun. To se vidi ovdje.</p>
     </section>
   ) : null;
   const hoursBlock = sections.openingHours ? (
-    <section>
+    <section className="site__block site__block--hours">
       <h3>Kad radimo</h3>
-      <ul>
-        {hourRows.map(([key, label]) => (
-          <li key={key}>{hoursLine(label, hours?.[key])}</li>
-        ))}
+      <ul className="site__hours">
+        {hourRows.map(([key, label]) => {
+          const row = hours?.[key];
+          const open = Boolean(row?.works);
+          return (
+            <li key={key} className={open ? 'is-open' : 'is-closed'}>
+              <span>{label}</span>
+              <strong>{open ? `${row.from}–${row.to}` : 'zatvoreno'}</strong>
+            </li>
+          );
+        })}
       </ul>
     </section>
   ) : null;
   const contact = sections.contact || sections.location ? (
-    <section>
+    <section className="site__block site__block--contact">
       <h3>Kontakt</h3>
       {sections.contact ? <p>{[phone, email].filter(Boolean).join(' · ') || 'Kontakt još nije upisan.'}</p> : null}
       {sections.location ? <p>{address || 'Lokacija još nije upisana.'}</p> : null}
@@ -494,7 +501,7 @@ export default function SiteFrame({
   ) : null;
   const gallery = sections.gallery ? <GalleryBlock shots={shots} emptyCopy={!shots.length} /> : null;
   const about = sections.about && description ? (
-    <section>
+    <section className="site__block site__block--about">
       <h3>O poslovanju</h3>
       <p>{description}</p>
     </section>

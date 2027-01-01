@@ -47,7 +47,7 @@ function collectShots(tenant: any): Shot[] {
       return {
         id: item?.publicId || item?.url || `gallery-${index}`,
         uri,
-        alt: item?.alt || tenant?.name || 'Fotografija studija',
+        alt: item?.alt || tenant?.name || 'Fotografija pružatelja usluga',
       };
     })
     .filter(Boolean) as Shot[];
@@ -57,11 +57,11 @@ function collectShots(tenant: any): Shot[] {
   const fallbacks: Shot[] = [];
   const hero = mediaUrl(tenant?.heroImageUrl);
   if (hero) {
-    fallbacks.push({ id: 'hero', uri: hero, alt: `${tenant?.name || 'Studio'} — naslovnica` });
+    fallbacks.push({ id: 'hero', uri: hero, alt: `${tenant?.name || 'Pružatelj usluga'} — naslovnica` });
   }
   const logo = mediaUrl(tenant?.logoUrl);
   if (logo) {
-    fallbacks.push({ id: 'logo', uri: logo, alt: `${tenant?.name || 'Studio'} — logo` });
+    fallbacks.push({ id: 'logo', uri: logo, alt: `${tenant?.name || 'Pružatelj usluga'} — logo` });
   }
   return fallbacks;
 }
@@ -137,7 +137,7 @@ export default function MemberGalleryScreen({ tenant, onBack }: MemberGalleryScr
         </Pressable>
 
         <Text style={[chrome.studio, { color: 'rgba(94, 234, 212, 0.85)' }]}>
-          {tenant?.name || 'Studio'}
+          {tenant?.name || 'Pružatelj usluga'}
         </Text>
         <Text style={[chrome.title, { color: '#E8F2EF' }]}>Galerija</Text>
         <Text style={styles.lead}>
@@ -150,7 +150,7 @@ export default function MemberGalleryScreen({ tenant, onBack }: MemberGalleryScr
           <Ionicons name="images-outline" size={28} color="#14B8A6" />
           <Text style={styles.emptyTitle}>Još nema fotografija</Text>
           <Text style={styles.emptyLead}>
-            Studio još nije objavio galeriju. Provjerite kasnije.
+            Pružatelj usluga još nije objavio galeriju. Provjerite kasnije.
           </Text>
         </View>
       ) : (

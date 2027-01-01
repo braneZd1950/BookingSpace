@@ -10,7 +10,7 @@ const ROWS = [
   ['page_view', 'Posjeti stranica'],
   ['login_success', 'Prijave'],
   ['register_success', 'Registracije'],
-  ['tenant_created', 'Novi studiji'],
+  ['tenant_created', 'Novi pružatelji usluga'],
   ['member_created', 'Dodani članovi'],
   ['booking_created', 'Rezervacije'],
   ['booking_cancelled', 'Otkazi'],
@@ -100,7 +100,7 @@ export default function PlatformReportsPage() {
                 summary: [
                   { label: 'Rezervacije', value: formatCount(highlights.bookings) },
                   { label: 'Prijave', value: formatCount(highlights.logins) },
-                  { label: 'Novi studiji', value: formatCount(highlights.newStudios) },
+                  { label: 'Novi pružatelji usluga', value: formatCount(highlights.newStudios) },
                   { label: 'Novi korisnici', value: formatCount(highlights.newUsers) },
                   { label: 'Stopa otkaza', value: `${formatCount(highlights.cancelRate)}%` },
                 ],
@@ -119,8 +119,8 @@ export default function PlatformReportsPage() {
                     }),
                   },
                   {
-                    title: 'Najaktivniji studiji (rezervacije)',
-                    columns: ['Studio', 'Slug', 'Rezervacije'],
+                    title: 'Najaktivniji pružatelji usluga (rezervacije)',
+                    columns: ['Pružatelj usluga', 'Slug', 'Rezervacije'],
                     rows: topStudios.map((item) => [
                       item.name || '—',
                       item.slug ? `/s/${item.slug}` : '—',
@@ -146,7 +146,7 @@ export default function PlatformReportsPage() {
             <strong>{formatCount(highlights.logins)}</strong>
           </article>
           <article>
-            <span>Novi studiji</span>
+            <span>Novi pružatelji usluga</span>
             <strong>{formatCount(highlights.newStudios)}</strong>
           </article>
           <article>
@@ -208,7 +208,7 @@ export default function PlatformReportsPage() {
             <span className="platform-reports__index" aria-hidden="true">02</span>
             <div>
               <p className="platform-shell__kicker">Rang</p>
-              <h2 id="top-studios-title">Najaktivniji studiji</h2>
+              <h2 id="top-studios-title">Najaktivniji pružatelji usluga</h2>
               <p>Po broju rezervacija u trenutnom razdoblju.</p>
             </div>
           </header>

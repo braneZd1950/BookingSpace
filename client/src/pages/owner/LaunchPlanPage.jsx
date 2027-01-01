@@ -8,7 +8,7 @@ export default function LaunchPlanPage() {
     <section className="studio-panel launch-plan">
       <h1>Plan do lansiranja</h1>
       <p>
-        Lean Startup: najprije petlja koja donosi vrijednost, mjerenje na jednom studiju,
+        Lean Startup: najprije petlja koja donosi vrijednost, mjerenje na jednom poslovanju,
         pa učenje. Stranica za klijente, SEO i subdomen dolaze tek kad rezervacija radi.
       </p>
 

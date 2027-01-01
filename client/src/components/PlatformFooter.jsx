@@ -10,6 +10,8 @@ const footerLinks = [
   ['/privatnost', 'Privatnost'],
   ['/uvjeti', 'Uvjeti korištenja'],
   ['/kolacici', 'Kolačići'],
+  ['/dpa', 'DPA'],
+  ['/podizvrsitelji', 'Podizvršitelji'],
   ['/kontakt', 'Kontakt'],
 ];
 

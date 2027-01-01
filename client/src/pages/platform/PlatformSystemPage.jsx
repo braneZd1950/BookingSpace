@@ -148,7 +148,7 @@ export default function PlatformSystemPage() {
                     title: 'Inventar',
                     columns: ['Stavka', 'Vrijednost'],
                     rows: [
-                      ['Studiji', formatCount(inventory.tenants)],
+                      ['Pružatelji usluga', formatCount(inventory.tenants)],
                       ['Korisnici', formatCount(inventory.users)],
                       ['Aktivne članarine', formatCount(inventory.activeMemberships)],
                       ['Potvrđene rezervacije', formatCount(inventory.confirmedBookings)],
@@ -238,7 +238,7 @@ export default function PlatformSystemPage() {
 
           <section className="platform-system__inventory" aria-label="Inventar">
             <article>
-              <span>Studiji</span>
+              <span>Pružatelji usluga</span>
               <strong>{formatCount(inventory.tenants)}</strong>
             </article>
             <article>

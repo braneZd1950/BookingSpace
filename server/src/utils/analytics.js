@@ -610,7 +610,7 @@ export async function buildPlatformReports({ days = 30 } = {}) {
     },
     topStudios: topStudios.map((row) => ({
       id: String(row._id),
-      name: row.tenant?.name || 'Nepoznat studio',
+      name: row.tenant?.name || 'Nepoznat pružatelj usluga',
       slug: row.tenant?.slug || '',
       bookings: row.bookings,
     })),

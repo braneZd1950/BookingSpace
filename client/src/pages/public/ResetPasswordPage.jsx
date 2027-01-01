@@ -72,7 +72,7 @@ export default function ResetPasswordPage() {
         <SeoNoIndex title="Nova lozinka — Blizari" />
         <h1>Lozinka je spremljena.</h1>
         <p className="register__lead">
-          Možete se prijaviti novom lozinkom — isto za člana i za studio.
+          Možete se prijaviti novom lozinkom — isto za korisnika usluga i za pružatelja usluga.
         </p>
         <button
           className="register__submit"

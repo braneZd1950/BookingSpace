@@ -188,6 +188,7 @@ export default function StudioLayout() {
     const same = current
       && current.id === next.id
       && current.name === next.name
+      && current.niche === next.niche
       && current.description === next.description
       && current.palette === next.palette
       && current.layout === next.layout
@@ -262,7 +263,7 @@ export default function StudioLayout() {
   if (!studio?.name) {
     return (
       <main className="studio-missing">
-        <h1>Studio još nije otvoren.</h1>
+        <h1>Poslovanje još nije otvoreno.</h1>
         <p>Registrirajte se ili se prijavite.</p>
         <Link to="/login">Prijava</Link>
         {' · '}
@@ -273,6 +274,9 @@ export default function StudioLayout() {
 
   const palette = findPalette(studio.palette);
   const surfaceVars = paletteSurfaceVars(palette.theme, { dark: darkMode });
+  const navLinks = studio.niche === 'courts'
+    ? links.map((item) => (item.key === 'services' ? { ...item, label: 'Tereni' } : item))
+    : links;
 
   return (
     <div
@@ -285,7 +289,7 @@ export default function StudioLayout() {
           <strong>{studio.name}</strong>
         </Link>
         <nav className="studio-nav__tabs" aria-label="Studio">
-          {links.map(({ to, label, end, Icon }) => (
+          {navLinks.map(({ to, label, end, Icon }) => (
             <NavLink
               key={to}
               to={to}

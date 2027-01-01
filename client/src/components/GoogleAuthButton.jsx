@@ -155,9 +155,11 @@ export default function GoogleAuthButton({
 
   return (
     <div className="google-auth">
-      {label ? <p className="google-auth__or">{label}</p> : (
+      {label === undefined ? (
         <p className="google-auth__or">ili</p>
-      )}
+      ) : label ? (
+        <p className="google-auth__or">{label}</p>
+      ) : null}
       {shown.map((item, index) => (
         <div key={item} className="google-auth__row">
           {index > 0 ? <p className="google-auth__or">ili</p> : null}

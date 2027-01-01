@@ -80,6 +80,7 @@ export const discoverTenantsSchema = z.object({
       'wellness',
       'beauty',
       'sport',
+      'courts',
       'health',
       'workshop',
       'generic',

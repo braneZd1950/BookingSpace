@@ -1,7 +1,7 @@
 import Booking from '../../models/Booking.js';
 import Membership from '../../models/Membership.js';
 import MembershipPlan from '../../models/MembershipPlan.js';
-import Service from '../../models/Service.js';
+import Service, { serviceCapacity } from '../../models/Service.js';
 import Tenant from '../../models/Tenant.js';
 import TenantUser from '../../models/TenantUser.js';
 import User from '../../models/User.js';
@@ -19,7 +19,7 @@ import { createDoc, sessionOptions, withTransaction } from '../../utils/transact
 import { MANAGE_ROLES, assertTenantLinkedUser, requireMember } from '../access.js';
 import { assertPrivacyConsent } from '../consent/service.js';
 import { assertBookableStaff, listPublicTrainers } from '../staff/service.js';
-import { buildDaySlots } from '../sessions/slots.js';
+import { buildDaySlots, capacityModelFor } from '../sessions/slots.js';
 
 function notFound(error) {
   if (error?.status === 403) {
@@ -190,11 +190,12 @@ export async function createBooking(actor, input) {
     customerId = customer._id;
   }
 
-  const trainers = await listPublicTrainers(tenant._id);
+  const capacity = serviceCapacity(tenant, service);
+  const capacityModel = capacityModelFor(tenant);
   let staffId = null;
   if (input.staffId) {
     staffId = await assertBookableStaff(tenant._id, input.staffId);
-  } else if (trainers.length > 0) {
+  } else if (tenant.niche !== 'courts' && (await listPublicTrainers(tenant._id)).length > 0) {
     throw new HttpError(400, 'Trainer is required', { code: 'STAFF_REQUIRED' });
   }
 
@@ -211,8 +212,8 @@ export async function createBooking(actor, input) {
       blockedPeriods: tenant.bookingSettings?.blockedPeriods || [],
       durationMinutes: service.durationMinutes,
       intervalMinutes: service.slotIntervalMinutes,
-      capacity: service.capacity,
-      capacityModel: tenant.bookingSettings?.capacityModel || 'PER_SLOT',
+      capacity,
+      capacityModel,
       date: input.date,
       now: zonedNow(tenant.timezone || 'Europe/Zagreb'),
       bookings: confirmed,
@@ -239,7 +240,6 @@ export async function createBooking(actor, input) {
 
     let membershipId;
     let sessionsDebited = false;
-    const capacityModel = tenant.bookingSettings?.capacityModel || 'PER_SLOT';
     if (service.membershipRequired) {
       const memberships = await bind(Membership.find({
         tenantId: tenant._id,
@@ -318,7 +318,7 @@ export async function createBooking(actor, input) {
         date: input.date,
         startTime: slot.startTime,
         endTime: slot.endTime,
-        capacity: service.capacity,
+        capacity,
         capacityModel,
         durationMinutes: service.durationMinutes,
         intervalMinutes: service.slotIntervalMinutes,
@@ -353,8 +353,8 @@ export async function createBooking(actor, input) {
       date: booking.date,
       startTime: booking.startTime,
       endTime: booking.endTime,
-      capacity: service.capacity,
-      capacityModel: tenant.bookingSettings?.capacityModel || 'PER_SLOT',
+      capacity,
+      capacityModel,
       durationMinutes: service.durationMinutes,
       intervalMinutes: service.slotIntervalMinutes,
       bookingId: booking._id,

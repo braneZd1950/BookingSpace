@@ -382,7 +382,7 @@ export default function MemberBookScreen({
           <Text style={[chrome.backLabel, { color: '#14B8A6' }]}>Početna</Text>
         </Pressable>
 
-        <Text style={styles.studio}>{tenant?.name || 'Studio'}</Text>
+        <Text style={styles.studio}>{tenant?.name || 'Pružatelj usluga'}</Text>
         <Text style={[chrome.title, { color: '#E8F2EF' }]}>Rezervacija</Text>
         <Text style={styles.lead}>
           Koraci se prilagođavaju usluzi i poslovanju.
@@ -428,7 +428,7 @@ export default function MemberBookScreen({
             <Text style={styles.kicker}>Usluga</Text>
             <Text style={styles.gateTitle}>Nema usluge</Text>
             <Text style={styles.gateLead}>
-              Studio još nije postavio uslugu za termine.
+              Pružatelj usluga još nije postavio uslugu za termine.
             </Text>
           </View>
         ) : null}
@@ -533,7 +533,7 @@ export default function MemberBookScreen({
                   <View style={styles.gate}>
                     <Text style={styles.gateTitle}>Članarina je potrebna</Text>
                     <Text style={styles.gateLead}>
-                      Obratite se studiju da vam aktivira članarinu.
+                      Obratite se pružatelju usluga da vam aktivira članarinu.
                     </Text>
                   </View>
                 ) : (

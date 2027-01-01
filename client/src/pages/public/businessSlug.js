@@ -1,3 +1,5 @@
+import { signupNiches } from '../../../../shared/siteTemplates.js';
+
 function trimDashes(value) {
   let text = String(value || '');
   while (text.startsWith('-')) text = text.slice(1);
@@ -15,9 +17,4 @@ export function previewSlug(name) {
   return trimDashes(raw);
 }
 
-export const niches = [
-  ['fitness', 'Treninzi i grupne aktivnosti'],
-  ['services', 'Pojedinačne usluge'],
-  ['playroom', 'Igraonice i događanja'],
-  ['generic', 'Druga djelatnost'],
-];
+export const niches = signupNiches.map(({ id, name }) => [id, name]);

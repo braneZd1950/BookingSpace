@@ -108,7 +108,7 @@ export default function StudioPhoneField({
       return;
     }
     if (!studioId) {
-      setError('Studio još nije učitan. Pokušajte ponovno.');
+      setError('Poslovanje još nije učitano. Pokušajte ponovno.');
       return;
     }
     setSaving(true);

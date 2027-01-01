@@ -150,7 +150,11 @@ function resolveLinks(kind) {
     ];
   }
   if (kind === 'pricing-links') {
-    return [{ href: '/register', label: 'Registrirajte studio' }, contact];
+    return [
+      { href: '/register', label: 'Registrirajte svoje poslovanje' },
+      { href: '/#mogucnosti', label: 'Pogledajte što Blizari nudi' },
+      contact,
+    ];
   }
   if (kind === 'about-links') return [register, contact];
   if (kind === 'contact-links') {
@@ -159,7 +163,7 @@ function resolveLinks(kind) {
   if (kind === 'discover-links') {
     return [
       { href: AUDIENCE_HUB.path, label: 'Za vlasnike poslovanja' },
-      { href: '/register', label: 'Otvorite studio' },
+      { href: '/register', label: 'Otvorite poslovanje' },
     ];
   }
   return undefined;
@@ -182,7 +186,7 @@ function expandStaticRow(row) {
   const fromPricing = path === PRICING_SEO.path ? PRICING_SEO : null;
   const seo = fromHome || fromPricing;
   const resolvedLead = path === '/kontakt'
-    ? `Za platformu pišite na ${contactEmail}. Za termine javite se svom studiju.`
+    ? `Za platformu pišite na ${contactEmail}. Za termine javite se svom pružatelju usluga.`
     : lead;
   const jsonLd = jsonLdForPath(path);
   return {

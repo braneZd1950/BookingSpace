@@ -3,20 +3,34 @@ import { Link } from 'react-router-dom';
 import { useDiscoverTenantsQuery } from '../../api/tenantApi.js';
 import SeoHead from '../../components/SeoHead.jsx';
 import {
-  DiscoverAtmosphere,
-  DiscoverCategoryTabs,
-  DiscoverEmptyState,
-  DiscoverPlaceSections,
-  DiscoverSearchForm,
-} from '../../components/discover/DiscoverListingParts.jsx';
-import {
   countsFromPlaces,
   discoverCategories,
   placesForCategory,
 } from '../../lib/discoverCategories.js';
 import { normalizeDiscoverPlace } from '../../lib/discoverNormalize.js';
 import { DISCOVER_VISIBILITY } from '../../lib/discoverVisibility.js';
-import '../member/MemberDiscoverPage.scss';
+import { mediaUrl } from '../../lib/studio.js';
+import './DiscoverPage.scss';
+
+function PlaceMark({ name, logoUrl }) {
+  const [failedSrc, setFailedSrc] = useState('');
+  const src = mediaUrl(logoUrl);
+  const letter = String(name || '').trim().charAt(0);
+
+  return (
+    <span className="discover__mark" aria-hidden="true">
+      {src && src !== failedSrc ? (
+        <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src)} />
+      ) : (
+        letter.toLocaleUpperCase('hr') || 'B'
+      )}
+    </span>
+  );
+}
+
+function placeMeta(place, categoryLabel) {
+  return [categoryLabel, place.city, place.area].filter(Boolean).join(' · ');
+}
 
 export default function DiscoverPage() {
   const [query, setQuery] = useState('');
@@ -67,106 +81,128 @@ export default function DiscoverPage() {
     [filteredPlaces, nicheFilter],
   );
 
+  const visibleCategories = useMemo(
+    () => discoverCategories.filter((category) => (
+      category.id === nicheFilter || (nicheCounts[category.id] || 0) > 0
+    )),
+    [nicheCounts, nicheFilter],
+  );
+
+  const categoryLabels = useMemo(() => {
+    const labels = new Map();
+    for (const category of discoverCategories) labels.set(category.id, category.label);
+    return labels;
+  }, []);
+
   const searching = isLoading || (isFetching && !discoverData);
 
   return (
-    <main className="member-discover">
+    <main className="discover">
       <SeoHead
-        title="Otkrij usluge i studije — Blizari"
-        description="Pregledajte javno otkrivene studije i usluge. Rezervirajte izravno na stranici poslovanja koje odaberete."
+        title="Otkrij usluge i pružatelje usluga — Blizari"
+        description="Pregledajte poslovanja i bez članstva. Rezervacija ovisi o pravilima usluge, uključujući obaveznu članarinu."
         path="/otkrij"
       />
-      <DiscoverAtmosphere />
 
-      <div className="member-discover__stage">
-        <header className="member-discover__head">
-          <div>
-            <p className="member-discover__eyebrow">Otkrij</p>
-            <h1>Pronađite uslugu ili mjesto koje tražite.</h1>
-            <p className="member-discover__lede">
-              Istražite igraonice, wellness, beauty, aktivnosti i druge usluge.
-              Pronađite poslovanje koje vam odgovara, pregledajte njegovu ponudu
-              i rezervirajte izravno putem njegove stranice.
-            </p>
-          </div>
+      <div className="discover__shell">
+        <header className="discover__hero">
+          <p className="discover__eyebrow">Otkrij</p>
+          <h1>Pronađite poslovanje</h1>
+          <p className="discover__lead">
+            Pregledajte ponudu i otvorite stranicu poslovanja. Pregled ne traži članstvo.
+            Ako usluga traži članarinu, rezervacija čeka aktivaciju.
+          </p>
         </header>
 
-        <DiscoverSearchForm
-          query={query}
-          onQueryChange={setQuery}
-          label="Pretraživanje"
-          placeholder="Pronađite poslovanje, uslugu, aktivnost ili grad."
-          status={(
-            <>
-              {searching ? (
-                <p className="member-discover__search-note">Tražimo dostupna mjesta…</p>
-              ) : null}
-              {!searching && isError ? (
-                <p className="member-discover__search-note">
-                  Trenutačno ne možemo učitati popis. Pokušajte ponovno uskoro.
-                </p>
-              ) : null}
-            </>
-          )}
-        />
+        <div className="discover__toolbar">
+          <form
+            className="discover__search"
+            role="search"
+            onSubmit={(event) => event.preventDefault()}
+          >
+            <label>
+              <span className="discover__sr">Pretraživanje</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Ime, usluga ili grad"
+                autoComplete="off"
+              />
+            </label>
+          </form>
 
-        <DiscoverCategoryTabs
-          nicheFilter={nicheFilter}
-          onFilterChange={setNicheFilter}
-          nicheCounts={nicheCounts}
-        />
-
-        {shownSections.length === 0 ? (
-          <DiscoverEmptyState
-            deferredQuery={deferredQuery}
-            fallback="Još nema javno vidljivih poslovanja. Vlasnici koji žele nove klijente mogu uključiti prikaz u Otkrij."
-          />
-        ) : (
-          <DiscoverPlaceSections sections={shownSections} />
-        )}
-
-        <section className="member-discover__block">
-          <header className="member-discover__panel-head">
-            <span className="member-discover__index" aria-hidden="true">01</span>
-            <div>
-              <h2>Istražite ponudu</h2>
-              <p>
-                Pregledajte dostupna poslovanja, njihove usluge i informacije.
-                Kada pronađete ono što tražite, posjetite njihovu stranicu i
-                provjerite mogućnosti rezervacije.
-              </p>
-            </div>
-          </header>
-        </section>
-
-        <section className="member-discover__block member-discover__block--note">
-          <header className="member-discover__panel-head">
-            <span className="member-discover__index" aria-hidden="true">02</span>
-            <div>
-              <h2>Rezervirajte izravno kod odabranog poslovanja.</h2>
-              <p>
-                Svako poslovanje ima svoju stranicu i samostalno upravlja svojom
-                ponudom i rezervacijama. Blizari vam omogućuje da jednostavnije
-                pronađete ono što tražite i povežete se izravno s pružateljem
-                usluge.
-              </p>
-              <p className="member-discover__place-note">
-                Vaše mjesto za otkrivanje novih mogućnosti.
-              </p>
-              <p className="member-discover__place-note">
-                Želite predstaviti svoje poslovanje?
-              </p>
-            </div>
-          </header>
-          <div className="member-discover__actions">
-            <Link className="member-discover__ghost" to="/#mogucnosti">
-              Što možete danas
-            </Link>
-            <Link className="member-discover__primary" to="/register">
-              Napravite svoju Blizari stranicu
-            </Link>
+          <div className="discover__filters" role="tablist" aria-label="Kategorije">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={nicheFilter === 'all'}
+              className={nicheFilter === 'all' ? 'is-on' : undefined}
+              onClick={() => setNicheFilter('all')}
+            >
+              Sve
+              <span>{nicheCounts.all || 0}</span>
+            </button>
+            {visibleCategories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                role="tab"
+                aria-selected={nicheFilter === category.id}
+                className={nicheFilter === category.id ? 'is-on' : undefined}
+                onClick={() => setNicheFilter(category.id)}
+              >
+                {category.label}
+                <span>{nicheCounts[category.id] || 0}</span>
+              </button>
+            ))}
           </div>
-        </section>
+        </div>
+
+        {searching ? (
+          <p className="discover__status">Tražimo dostupna mjesta…</p>
+        ) : null}
+        {!searching && isError ? (
+          <p className="discover__status">Trenutačno ne možemo učitati popis. Pokušajte ponovno uskoro.</p>
+        ) : null}
+
+        {!searching && !isError && shownSections.length === 0 ? (
+          <p className="discover__empty">
+            {deferredQuery
+              ? `Nema rezultata za „${deferredQuery}”. Pokušajte drugi pojam.`
+              : 'Još nema poslovanja za pregled.'}
+          </p>
+        ) : null}
+
+        {shownSections.map((category) => (
+          <section key={category.id} className="discover__group" aria-labelledby={`discover-${category.id}`}>
+            <header className="discover__group-head">
+              <h2 id={`discover-${category.id}`}>{category.name}</h2>
+              <span>{category.places.length}</span>
+            </header>
+            <ul className="discover__grid">
+              {category.places.map((place) => (
+                <li key={place.id || place.slug}>
+                  <Link className="discover__card" to={`/s/${place.slug}`}>
+                    <PlaceMark name={place.name} logoUrl={place.logoUrl} />
+                    <span className="discover__card-copy">
+                      <strong>{place.name}</strong>
+                      <span>{placeMeta(place, categoryLabels.get(place.categoryId))}</span>
+                      {place.note ? <em>{place.note}</em> : null}
+                    </span>
+                    <span className="discover__open">{place.onlineBooking ? 'Otvori' : 'Pogledaj'}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+
+        <p className="discover__owner">
+          Vodite poslovanje?
+          {' '}
+          <Link to="/register">Napravite svoju stranicu</Link>
+        </p>
       </div>
     </main>
   );

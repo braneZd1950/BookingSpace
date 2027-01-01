@@ -106,7 +106,7 @@ export function NotFoundPage() {
           <p className="status__code">Stranica nije pronađena</p>
           <h1>Ovaj sat nije u rasporedu.</h1>
           <p className="status__lead">
-            Ova adresa nije dio Blizarija — nema studija ni termina ovdje.
+            Ova adresa nije dio Blizarija — nema pružatelja usluga ni termina ovdje.
             Vratite se na početnu ili se prijavite.
           </p>
           <div className="status__actions">
@@ -186,7 +186,7 @@ export function ErrorPage({ onRetry } = {}) {
 export function StudioMissingPage() {
   return (
     <StatusPage
-      code="Studio nije dostupan"
+      code="Pružatelj usluga nije dostupan"
       title="Na ovoj adresi nema aktivnog objekta."
       lead="Provjerite poveznicu od svog poslovanja. Ako ste član, prijavite se — nakon prijave otvara se stranica objekta kod kojeg imate članarinu."
       primaryTo="/"

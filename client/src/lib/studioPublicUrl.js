@@ -1,10 +1,10 @@
-/** Javna putanja studija (stvarni share link, ne marketplace katalog). */
+/** Javna putanja pružatelja usluga (stvarni share link, ne marketplace katalog). */
 export function studioPublicPath(slug) {
   const clean = String(slug || '')
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9-]/g, '');
-  return clean ? `/s/${clean}` : '/s/vas-studio';
+  return clean ? `/s/${clean}` : '/s/vas-posao';
 }
 
 export function studioPublicUrl(slug, origin = typeof window !== 'undefined' ? window.location.origin : '') {

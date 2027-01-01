@@ -11,7 +11,7 @@ import './PlatformUsersPage.scss';
 const roleLabel = {
   BUSINESS_OWNER: 'Vlasnik',
   CUSTOMER: 'Član',
-  STAFF: 'Osoblje studija',
+  STAFF: 'Osoblje pružatelja usluga',
   ADMIN: 'Super admin',
   PLATFORM_STAFF: 'Djelatnik platforme',
 };
@@ -131,7 +131,7 @@ export default function PlatformUsersPage() {
                 sections: [{
                   title: 'Računi',
                   lead: `Ispisano ${users.length} zapisa.`,
-                  columns: ['Ime', 'E-pošta', 'Telefon', 'Uloga', 'Studiji', 'Vlasnik', 'Član', 'Prijave', 'Registriran'],
+                  columns: ['Ime', 'E-pošta', 'Telefon', 'Uloga', 'Pružatelji usluga', 'Vlasnik', 'Član', 'Prijave', 'Registriran'],
                   rows: users.map((item) => [
                     item.name || '—',
                     item.email || '—',
@@ -261,7 +261,7 @@ export default function PlatformUsersPage() {
 
                     <dl className="platform-users__meta">
                       <div>
-                        <dt>Studiji</dt>
+                        <dt>Pružatelji usluga</dt>
                         <dd>{formatCount(item.linkedStudios)}</dd>
                       </div>
                       <div>

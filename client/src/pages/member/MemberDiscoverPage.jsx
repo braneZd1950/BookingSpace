@@ -23,7 +23,7 @@ import { signupNiches } from '../owner/siteTemplates.js';
 import './MemberDiscoverPage.scss';
 
 function studioLabel(item) {
-  return item.tenant?.name || item.tenantName || 'Studio';
+  return item.tenant?.name || item.tenantName || 'Pružatelj usluga';
 }
 
 function studioSlug(item) {
@@ -97,13 +97,7 @@ export default function MemberDiscoverPage() {
 
   const nicheCounts = useMemo(
     () => discoverData?.counts && livePlaces.length > 0 && !DISCOVER_MOCK_ENABLED
-      ? {
-        all: discoverData.counts.all || 0,
-        fitness: discoverData.counts.fitness || 0,
-        services: discoverData.counts.services || 0,
-        playroom: discoverData.counts.playroom || 0,
-        generic: discoverData.counts.generic || 0,
-      }
+      ? discoverData.counts
       : countsFromPlaces(allPlaces),
     [discoverData, livePlaces.length, allPlaces],
   );
@@ -147,8 +141,8 @@ export default function MemberDiscoverPage() {
             <h1>Što još nudi Blizari</h1>
             <p className="member-discover__lede">
               {tenant?.name
-                ? `${tenant.name} je jedan studio. Traži druge po imenu, gradu ili vrsti poslovanja.`
-                : 'Traži studije po imenu, gradu ili vrsti poslovanja.'}
+                ? `${tenant.name} je jedan pružatelj usluga. Traži druge po imenu, gradu ili vrsti poslovanja.`
+                : 'Traži pružatelje usluga po imenu, gradu ili vrsti poslovanja.'}
             </p>
           </div>
           {nicheMeta ? (
@@ -162,12 +156,12 @@ export default function MemberDiscoverPage() {
         <DiscoverSearchForm
           query={query}
           onQueryChange={setQuery}
-          label="Traži studio, grad ili vrstu"
+          label="Traži pružatelja usluga, grad ili vrstu"
           placeholder="Traži ime, grad, wellness, igraonica…"
           status={(
             <p className="member-discover__search-note">
               {isLoading || isFetching
-                ? 'Tražimo studije…'
+                ? 'Tražimo pružatelje usluga…'
                 : isError
                   ? 'Backend trenutno nije dostupan — prikazujemo lokalni razvojni popis.'
                   : (
@@ -195,7 +189,7 @@ export default function MemberDiscoverPage() {
         {shownSections.length === 0 ? (
           <DiscoverEmptyState
             deferredQuery={deferredQuery}
-            fallback="Još nema studija za prikaz u ovoj kategoriji."
+            fallback="Još nema pružatelja usluga za prikaz u ovoj kategoriji."
           />
         ) : (
           <DiscoverPlaceSections
@@ -220,9 +214,9 @@ export default function MemberDiscoverPage() {
                 {String(membershipBlock).padStart(2, '0')}
               </span>
               <div>
-                <p className="member-discover__kicker">Vaši studiji</p>
+                <p className="member-discover__kicker">Vaši pružatelji usluga</p>
                 <h2>Druge članarine</h2>
-                <p>Studiji u kojima već imate aktivnu članarinu.</p>
+                <p>Pružatelji usluga kod kojih već imate aktivnu članarinu.</p>
               </div>
             </header>
             <ul className="member-discover__studios">
@@ -248,15 +242,15 @@ export default function MemberDiscoverPage() {
               <p className="member-discover__kicker">Napomena</p>
               <h2>Nije marketplace</h2>
               <p>
-                Pretraga čita aktivne studije s poslužitelja. Primjeri su samo za development.
-                Svaki studio dijeli svoj link — Blizari ne šalje članove konkurenciji u katalogu.
+                Pretraga čita aktivne pružatelje usluga s poslužitelja. Primjeri su samo za development.
+                Svaki pružatelj usluga dijeli svoj link — Blizari ne šalje članove konkurenciji u katalogu.
               </p>
             </div>
           </header>
           <div className="member-discover__actions">
             {slug ? (
               <Link className="member-discover__ghost" to={`/s/${slug}`}>
-                Natrag na {tenant?.name || 'studio'}
+                Natrag na {tenant?.name || 'pružatelja usluga'}
               </Link>
             ) : null}
             <Link className="member-discover__primary" to="/">

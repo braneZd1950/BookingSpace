@@ -61,7 +61,7 @@ export default function ForgotPasswordPage() {
       <SeoNoIndex title="Zaboravljena lozinka — Blizari" />
       <h1>Zaboravljena lozinka.</h1>
       <p className="register__lead">
-        Ista prijava za člana i za studio. Upišite e-poštu računa — pošaljemo link za novu lozinku.
+        Ista prijava za korisnika usluga i za pružatelja usluga. Upišite e-poštu računa — pošaljemo link za novu lozinku.
       </p>
       <form className="register__form" onSubmit={onSubmit} noValidate>
         <label>

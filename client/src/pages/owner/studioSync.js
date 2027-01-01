@@ -50,8 +50,21 @@ export function paletteFromTenant(tenant) {
   };
 }
 
-export function sectionsFromTenant(tenant) {
+export function alwaysVisibleSections(sections = {}) {
   return {
+    ...sections,
+    hero: true,
+    about: true,
+    services: true,
+    schedule: true,
+    contact: true,
+    location: true,
+    openingHours: true,
+  };
+}
+
+export function sectionsFromTenant(tenant) {
+  return alwaysVisibleSections({
     hero: true,
     about: true,
     services: true,
@@ -61,7 +74,7 @@ export function sectionsFromTenant(tenant) {
     location: true,
     openingHours: true,
     ...(tenant?.siteSettings?.visibleSections || {}),
-  };
+  });
 }
 
 /** Merge API tenant into local studio cache used by the owner shell. */
@@ -81,7 +94,7 @@ export function studioFromTenant(tenant, current = {}) {
     name: tenant.name,
     slug: tenant.slug,
     niche: tenant.niche || current.niche,
-    nicheCustom: tenant.nicheCustom || current.nicheCustom || '',
+    nicheCustom: tenant.nicheCustom ?? current.nicheCustom ?? '',
     description: tenant.description || '',
     phone: tenant.phone || '',
     email: tenant.email || '',

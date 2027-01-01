@@ -74,7 +74,7 @@ export default function StudioHomeScreen({
         if (!cancelled() && tenant) {
           setStudio({
             id: tenant.id || tenant._id,
-            name: tenant.name || fallbackName || 'Studio',
+            name: tenant.name || fallbackName || 'Pružatelj usluga',
             slug: tenant.slug,
             niche: tenant.niche,
             nicheCustom: tenant.nicheCustom,
@@ -94,7 +94,7 @@ export default function StudioHomeScreen({
 
   if (loading) return <StudioBoot />;
 
-  const studioName = studio?.name || fallbackName || 'Studio';
+  const studioName = studio?.name || fallbackName || 'Pružatelj usluga';
   const host = studio?.slug ? `${studio.slug}.booking.hr` : null;
   const nicheLabel =
     studio?.niche === 'generic' && studio?.nicheCustom
@@ -161,7 +161,7 @@ export default function StudioHomeScreen({
   return (
     <StudioScreenShell
       title={studioName}
-      lead="Sve za vaš studio na jednom mjestu — termini, kalendar, članovi, usluge i analitika."
+      lead="Sve za vaše poslovanje na jednom mjestu — termini, kalendar, članovi, usluge i analitika."
       topBar={<AppBrandBar onLogout={handleLogout} loggingOut={loggingOut} />}
       keyboardShouldPersistTaps="handled"
     >

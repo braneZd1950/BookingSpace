@@ -592,7 +592,7 @@ export default function CalendarPage() {
         </div>
 
         {!ready ? (
-          <p className="cal__hint">Studio još nije u bazi. Dovršite registraciju da vidite stvarne termine.</p>
+          <p className="cal__hint">Poslovanje još nije u bazi. Dovršite registraciju da vidite stvarne termine.</p>
         ) : null}
 
         {ready && !showDemo && loadingBookings ? (
@@ -855,7 +855,7 @@ export default function CalendarPage() {
               <p className="cal-modal__empty">
                 {dayHours(selected, hours).works
                   ? 'Dan je otvoren, ali još nema upisa u bazi.'
-                  : 'Studio je zatvoren ovog dana.'}
+                  : 'Poslovanje je zatvoreno ovog dana.'}
               </p>
             ) : (
               <SlotList

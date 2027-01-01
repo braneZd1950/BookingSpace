@@ -12,13 +12,13 @@ const links = [
     to: '/analitika',
     index: '01',
     title: 'Pregled platforme',
-    text: 'Studiji, korisnici, aktivnost, naplata i sustav.',
+    text: 'Pružatelji usluga, korisnici, aktivnost, naplata i sustav.',
   },
   {
     to: '/analitika/studiji',
     index: '02',
-    title: 'Studiji',
-    text: 'Popis aktivnih studija i njihov status.',
+    title: 'Pružatelji usluga',
+    text: 'Popis aktivnih pružatelja usluga i njihov status.',
   },
   {
     to: '/analitika/korisnici',
@@ -89,10 +89,10 @@ export default function AdminHomePage() {
           <article className="admin-home__metric admin-home__metric--biz">
             <span className="admin-home__metric-kicker">Poslovni</span>
             <strong>{loading ? '…' : formatCount(owners)}</strong>
-            <p>Pravni korisnici (vlasnici studija)</p>
+            <p>Vlasnici poslovanja pružatelja usluga</p>
           </article>
           <article className="admin-home__metric">
-            <span className="admin-home__metric-kicker">Studiji</span>
+            <span className="admin-home__metric-kicker">Pružatelji usluga</span>
             <strong>{loading ? '…' : formatCount(studios)}</strong>
             <p>Aktivna i registrirana mjesta</p>
           </article>
@@ -104,7 +104,7 @@ export default function AdminHomePage() {
             <div>
               <p className="admin-home__kicker">Navigacija</p>
               <h2 id="admin-nav-title">Gdje dalje</h2>
-              <p>Otvorite analitiku, studije ili upravljanje djelatnicima.</p>
+              <p>Otvorite analitiku, pružatelje usluga ili upravljanje djelatnicima.</p>
             </div>
           </header>
 

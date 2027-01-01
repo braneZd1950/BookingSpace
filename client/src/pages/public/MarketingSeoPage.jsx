@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import BrandWordmark from '../../components/BrandWordmark.jsx';
 import ScrollReveal from '../../components/ScrollReveal.jsx';
 import SeoHead from '../../components/SeoHead.jsx';
+import { customerBrowsePath } from '../../lib/customerBrowsePath.js';
 import './FeaturesPage.scss';
 import './MarketingSeoPage.scss';
 
@@ -10,6 +11,7 @@ export default function MarketingSeoPage({
   kicker,
   h1,
   lead,
+  leads,
   bullets = [],
   ctaLabel = 'Isprobajte Blizari',
   ctaTo = '/register',
@@ -19,6 +21,10 @@ export default function MarketingSeoPage({
   jsonLd,
   breadcrumbs,
 }) {
+  const browsePath = customerBrowsePath();
+  const resolvedCtaTo = browsePath || ctaTo;
+  const resolvedCtaLabel = browsePath ? 'Pregledajte usluge' : ctaLabel;
+
   return (
     <main className="features seo-mkt">
       <SeoHead
@@ -58,9 +64,11 @@ export default function MarketingSeoPage({
           </p>
           {kicker ? <p className="features__kicker">{kicker}</p> : null}
           <h1>{h1}</h1>
-          {lead ? <p className="features__lede">{lead}</p> : null}
+          {(leads?.length ? leads : lead ? [lead] : []).map((paragraph) => (
+            <p key={paragraph} className="features__lede">{paragraph}</p>
+          ))}
           <div className="seo-mkt__actions">
-            <Link className="seo-mkt__cta" to={ctaTo}>{ctaLabel}</Link>
+            <Link className="seo-mkt__cta" to={resolvedCtaTo}>{resolvedCtaLabel}</Link>
             <Link className="seo-mkt__cta seo-mkt__cta--ghost" to={secondaryTo}>
               {secondaryLabel}
             </Link>

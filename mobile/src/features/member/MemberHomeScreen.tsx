@@ -156,7 +156,7 @@ export default function MemberHomeScreen({
         );
       } catch (err) {
         if (!cancelled()) {
-          setError(err instanceof Error ? err.message : 'Studio nije učitan.');
+          setError(err instanceof Error ? err.message : 'Pružatelj usluga nije učitan.');
         }
       } finally {
         if (!cancelled()) setLoading(false);
@@ -190,7 +190,7 @@ export default function MemberHomeScreen({
     );
   }
 
-  const studioName = tenant?.name || initialTenantName || 'Studio';
+  const studioName = tenant?.name || initialTenantName || 'Pružatelj usluga';
   const isMember = membership?.status === 'ACTIVE';
   const placeLine = [tenant?.address, tenant?.city].filter(Boolean).join(', ');
   const hours = hoursFromWorking(tenant?.bookingSettings?.workingHours);
@@ -264,7 +264,6 @@ export default function MemberHomeScreen({
   if (panel === 'settings') {
     return (
       <MemberSettingsScreen
-        tenantName={studioName}
         onBack={() => setPanel('home')}
         onLogout={onLogout}
         uiTheme={uiTheme}
@@ -314,7 +313,7 @@ export default function MemberHomeScreen({
             marginBottom={18}
           />
 
-          <Text style={[copy.kicker, { color: colors.accent }]}>Vaš studio</Text>
+          <Text style={[copy.kicker, { color: colors.accent }]}>Vaš pružatelj usluga</Text>
           <Text style={[copy.title, { color: colors.title }, compact && { fontSize: 34, lineHeight: 38 }]}>
             {studioName}
           </Text>
@@ -376,8 +375,9 @@ export default function MemberHomeScreen({
           ) : (
             <View style={[styles.notice, { borderColor: colors.border }]}>
               <Text style={[styles.noticeText, { color: colors.muted }]}>
-                Prijavljeni ste, ali nemate aktivnu članarinu u ovom studiju.
-                Obratite se studiju da je aktiviraju.
+                Prijavljeni ste i možete pregledati ponudu. Usluge bez obavezne članarine
+                možete rezervirati. Za usluge s obaveznom članarinom obratite se pružatelju
+                usluga da je aktivira.
               </Text>
             </View>
           )}

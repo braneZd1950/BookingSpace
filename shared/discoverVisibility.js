@@ -1,11 +1,12 @@
 /**
- * Tri razine vidljivosti za Otkrij (vlasnik odlučuje).
+ * Vidljivost poslovanja u Otkrij.
  *
- * - private: nije u Otkrij; pristup preko poveznice / članstva
- * - public: u Otkrij + online rezervacije na stranici poslovanja
- * - public_contact: u Otkrij radi pregleda; rezervaciju dogovara vlasnik
+ * Aktivna poslovanja mogu se pregledati i bez članstva.
+ * Rezervacija i dalje ovisi o pravilima usluge, uključujući obaveznu članarinu.
  *
- * Budući filtri grade se na ovom opt-in modelu — Otkrij nije obavezan SaaS sloj.
+ * - private: prikaz u Otkrij; rezervacija na stranici poslovanja
+ * - public: prikaz u Otkrij + online rezervacije na stranici poslovanja
+ * - public_contact: prikaz u Otkrij radi pregleda; rezervaciju dogovara vlasnik
  */
 
 export const DISCOVER_VISIBILITY = Object.freeze({
@@ -27,14 +28,12 @@ export const DISCOVER_LISTED = Object.freeze([
 ]);
 
 export function isListedOnDiscover(visibility) {
-  return (
-    visibility === DISCOVER_VISIBILITY.PUBLIC
-    || visibility === DISCOVER_VISIBILITY.PUBLIC_CONTACT
-  );
+  const value = visibility || DISCOVER_VISIBILITY.PRIVATE;
+  return DISCOVER_VISIBILITY_VALUES.includes(value);
 }
 
 export function allowsOnlineBookingFromDiscover(visibility) {
-  return visibility === DISCOVER_VISIBILITY.PUBLIC;
+  return visibility !== DISCOVER_VISIBILITY.PUBLIC_CONTACT;
 }
 
 /** Seed / lokalni test slugovi — nikad u javnom Otkrij. */

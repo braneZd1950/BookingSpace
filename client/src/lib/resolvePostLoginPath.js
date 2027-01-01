@@ -1,6 +1,6 @@
 /**
- * Pure post-login destination helper — mirrors mobile resolveHomeHref
- * and LoginPage openGuide / openMemberStudio outcomes.
+ * Pure post-login destination helper — mirrors LoginPage openGuide /
+ * openMemberStudio outcomes. Customers without a studio land on Otkrij.
  */
 export function isOwnerRole(user) {
   if (!user) return false;
@@ -43,6 +43,8 @@ export function resolvePostLoginPath(user, ctx = {}) {
 
   const customer = tenants.find((row) => row.role === 'CUSTOMER') || tenants[0];
   if (customer?.tenant?.slug) return `/s/${customer.tenant.slug}`;
+
+  if (user.role === 'CUSTOMER') return '/otkrij';
 
   return '/login';
 }

@@ -50,6 +50,13 @@ test('resolvePostLoginPath falls back to tenants/mine CUSTOMER row', () => {
   );
 });
 
+test('resolvePostLoginPath sends customers without a studio to discover', () => {
+  assert.equal(
+    resolvePostLoginPath({ role: 'CUSTOMER' }, { memberships: [], tenants: [] }),
+    '/otkrij',
+  );
+});
+
 test('resolvePostLoginPath sends platform staff to /admin', () => {
   assert.equal(resolvePostLoginPath({ role: 'ADMIN' }), '/admin');
   assert.equal(resolvePostLoginPath({ role: 'PLATFORM_STAFF' }), '/admin');

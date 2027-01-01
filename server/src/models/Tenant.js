@@ -14,6 +14,7 @@ export const NICHES = [
   'fitness',
   'pilates',
   'yoga',
+  'courts',
   'playroom',
   'services',
   'generic',
@@ -22,6 +23,7 @@ export const TEMPLATES = [
   'fitness',
   'pilates',
   'powerplate',
+  'courts',
   'playroom',
   'services',
   'generic',
@@ -213,7 +215,7 @@ const tenantSchema = new Schema(
       default: true,
     },
     /**
-     * private — samo poveznica / članovi
+     * private — prikaz u Otkrij; rezervacija na stranici poslovanja
      * public — Otkrij + online rezervacije
      * public_contact — Otkrij bez naglaska na online rezervacije
      */

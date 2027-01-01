@@ -1,5 +1,11 @@
 import { fromMinutes, overlaps, toMinutes, weekdayIndex } from '../../utils/time.js';
 
+export function capacityModelFor(tenant) {
+  // A change of rental duration must not create openings inside an existing booking.
+  if (tenant.niche === 'courts') return 'CONCURRENT';
+  return tenant.bookingSettings?.capacityModel || 'PER_SLOT';
+}
+
 export function isBlocked(date, periods = []) {
   return periods.some((period) => date >= period.startDate && date <= period.endDate);
 }

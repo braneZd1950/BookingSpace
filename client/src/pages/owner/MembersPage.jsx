@@ -214,7 +214,7 @@ export default function MembersPage() {
     event.preventDefault();
     setFormError('');
     if (!ready) {
-      setFormError('Studio još nije u bazi.');
+      setFormError('Poslovanje još nije u bazi.');
       return;
     }
     if (!form.name.trim()) {
@@ -273,7 +273,7 @@ export default function MembersPage() {
     event.preventDefault();
     setStaffFormError('');
     if (!ready) {
-      setStaffFormError('Studio još nije u bazi.');
+      setStaffFormError('Poslovanje još nije u bazi.');
       return;
     }
     if (!staffForm.name.trim()) {
@@ -397,7 +397,7 @@ export default function MembersPage() {
         <div className="members__stage">
           <p className="members__eyebrow">Članovi</p>
           <h1>Još nije spremno</h1>
-          <p className="members__lede">Studio još nije u bazi. Otvorite ga registracijom, pa dodajte članove.</p>
+          <p className="members__lede">Poslovanje još nije u bazi. Otvorite ga registracijom, pa dodajte članove.</p>
         </div>
       </section>
     );

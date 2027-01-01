@@ -35,7 +35,7 @@ const HOME_FAQ_ROWS = [
   ],
   [
     'Koliko košta korištenje Blizaria?',
-    'Korištenje Blizaria tijekom pilot-faze je besplatno. O eventualnim budućim cijenama korisnici će biti pravovremeno obaviješteni.',
+    'Dok traje zatvoreni pilot, Blizari možete koristiti potpuno besplatno. Nema pretplate ni skrivenih troškova. Ako se cijene promijene nakon pilota, o tome ćemo vas obavijestiti unaprijed.',
   ],
   [
     'Moram li instalirati Blizari na računalo ili mobitel?',

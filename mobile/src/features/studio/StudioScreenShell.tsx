@@ -67,14 +67,14 @@ export default function StudioScreenShell({
         <View style={chrome.topBar}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Natrag na ${studioName || 'studio'}`}
+            accessibilityLabel={`Natrag na ${studioName || 'poslovanje'}`}
             onPress={onBack}
             hitSlop={10}
             style={({ pressed }) => [chrome.backBtn, pressed && ui.pressed]}
           >
             <Ionicons name="chevron-back" size={22} color="#14B8A6" />
             <Text style={chrome.backLabel} numberOfLines={1}>
-              {studioName || 'Moj studio'}
+              {studioName || 'Moje poslovanje'}
             </Text>
           </Pressable>
         </View>

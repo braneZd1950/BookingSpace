@@ -49,6 +49,7 @@ export const studioPalettes = [
 /** Pet preporuka po niši — prve u traci, ostale i dalje dostupne. */
 export const nichePaletteIds = {
   fitness: ['navy', 'stone', 'ink', 'ember', 'mandarin'],
+  courts: ['emerald', 'navy', 'sky', 'pine', 'mandarin'],
   powerplate: ['ember', 'navy', 'stone', 'ink', 'mandarin'],
   pilates: ['teal', 'pine', 'emerald', 'lavender', 'sand'],
   yoga: ['teal', 'pine', 'emerald', 'lavender', 'sand'],

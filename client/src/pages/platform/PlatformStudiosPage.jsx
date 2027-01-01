@@ -10,6 +10,7 @@ import './PlatformStudiosPage.scss';
 
 const nicheLabel = {
   fitness: 'Treninzi i grupne aktivnosti',
+  courts: 'Sportski tereni',
   powerplate: 'Treninzi i grupne aktivnosti',
   pilates: 'Treninzi i grupne aktivnosti',
   yoga: 'Treninzi i grupne aktivnosti',
@@ -53,7 +54,7 @@ export default function PlatformStudiosPage() {
     return (
       <main className="platform-shell platform-studios">
         <div className="platform-shell__stage">
-          <p className="platform-shell__lede">Učitavamo partnere…</p>
+          <p className="platform-shell__lede">Učitavamo pružatelje usluga…</p>
         </div>
       </main>
     );
@@ -66,7 +67,7 @@ export default function PlatformStudiosPage() {
           <header className="platform-shell__head">
             <div>
               <p className="platform-shell__eyebrow">Platforma</p>
-              <h1>Studiji</h1>
+              <h1>Pružatelji usluga</h1>
               <p className="platform-shell__lede">Podaci trenutno nisu dostupni.</p>
             </div>
           </header>
@@ -86,9 +87,9 @@ export default function PlatformStudiosPage() {
         <header className="platform-shell__head">
           <div>
             <p className="platform-shell__eyebrow">Platforma</p>
-            <h1>Studiji</h1>
+            <h1>Pružatelji usluga</h1>
             <p className="platform-shell__lede">
-              Svi partneri na platformi · aktivnost zadnjih
+              Svi pružatelji usluga na platformi · aktivnost zadnjih
               {' '}
               {data.days}
               {' '}
@@ -101,8 +102,8 @@ export default function PlatformStudiosPage() {
             </p>
             <ArchiveExportButton
               build={() => ({
-                title: 'Popis studija / partnera',
-                subtitle: `Svi partneri na platformi · aktivnost zadnjih ${data.days} dana.`,
+                title: 'Popis pružatelja usluga',
+                subtitle: `Svi pružatelji usluga na platformi · aktivnost zadnjih ${data.days} dana.`,
                 fileStem: 'studiji',
                 generatedBy: archiveAuthor(me),
                 summary: [
@@ -112,7 +113,7 @@ export default function PlatformStudiosPage() {
                   { label: 'Sa članovima', value: formatCount(summary.withMembers) },
                 ],
                 sections: [{
-                  title: 'Studiji',
+                  title: 'Pružatelji usluga',
                   lead: `Ispisano ${studios.length} zapisa.`,
                   columns: ['Naziv', 'Slug', 'Kontakt', 'Telefon', 'Niša', 'Status', 'Članovi', 'Posjeti', 'Rezervacije', 'Otkazi', 'Upisan'],
                   rows: studios.map((item) => {
@@ -135,14 +136,14 @@ export default function PlatformStudiosPage() {
                   }),
                 }],
                 notes: [
-                  'Poslovni podaci partnera — čuvajte kao ugovornu / operativnu arhivu.',
+                  'Poslovni podaci pružatelja usluga — čuvajte kao ugovornu / operativnu arhivu.',
                 ],
               })}
             />
           </div>
         </header>
 
-        <section className="platform-studios__metrics" aria-label="Sažetak studija">
+        <section className="platform-studios__metrics" aria-label="Sažetak pružatelja usluga">
           <article>
             <span>Ukupno</span>
             <strong>{formatCount(summary.total)}</strong>
@@ -165,8 +166,8 @@ export default function PlatformStudiosPage() {
           <header className="platform-studios__block-head">
             <span className="platform-studios__index" aria-hidden="true">01</span>
             <div>
-              <p className="platform-shell__kicker">Partneri</p>
-              <h2 id="studios-list-title">Popis studija</h2>
+              <p className="platform-shell__kicker">Pružatelji usluga</p>
+              <h2 id="studios-list-title">Popis pružatelja usluga</h2>
               <p>
                 Prikazano
                 {' '}
@@ -182,7 +183,7 @@ export default function PlatformStudiosPage() {
 
           <div className="platform-studios__toolbar">
             <label className="platform-studios__search">
-              <span className="visually-hidden">Pretraži studije</span>
+              <span className="visually-hidden">Pretraži pružatelje usluga</span>
               <input
                 type="search"
                 value={query}
@@ -192,7 +193,7 @@ export default function PlatformStudiosPage() {
             </label>
             <FilterTabBar
               className="platform-studios__filters"
-              aria-label="Filter studija"
+              aria-label="Filter pružatelja usluga"
               value={filter}
               onChange={setFilter}
               options={[
@@ -205,7 +206,7 @@ export default function PlatformStudiosPage() {
           </div>
 
           {visible.length === 0 ? (
-            <p className="platform-studios__empty">Nema studija za ovaj filter.</p>
+            <p className="platform-studios__empty">Nema pružatelja usluga za ovaj filter.</p>
           ) : (
             <ul className="platform-studios__list">
               {visible.map((item, index) => {

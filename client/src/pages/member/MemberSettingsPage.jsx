@@ -14,6 +14,7 @@ import PasswordField from '../../components/PasswordField.jsx';
 import PrivacyConsentPanel from '../../components/PrivacyConsentPanel.jsx';
 import UiThemePicker from '../../components/UiThemePicker.jsx';
 import { clearSession } from '../../lib/clearSession.js';
+import { CUSTOMER_BROWSE_PATH } from '../../lib/customerBrowsePath.js';
 import { normalizeUiTheme, syncUiTheme } from '../../lib/uiTheme.js';
 import {
   ACCOUNT_SETTINGS_SECTIONS,
@@ -228,7 +229,7 @@ export default function MemberSettingsPage() {
 
         <div className="member-settings__stage" ref={stageRef}>
           <header className="member-settings__hero">
-            <p className="member-settings__studio">{tenant.name}</p>
+            <p className="member-settings__studio">{user?.name || account.name || 'Vaš račun'}</p>
             <p className="member-settings__kicker">Blizari račun</p>
             <h1>Postavke</h1>
             <p className="member-settings__lead">
@@ -492,7 +493,7 @@ export default function MemberSettingsPage() {
               <h3 className="member-settings__subhead">Brisanje računa</h3>
               <p className="member-settings__hint">
                 Račun se deaktivira i osobni podaci se anonimiziraju. Rezervacije
-                studija mogu ostati bez vaših osobnih podataka.
+                kod pružatelja usluga mogu ostati bez vaših osobnih podataka.
               </p>
               {user?.hasPassword === false ? (
                 <label className="member-settings__field">
@@ -552,6 +553,8 @@ export default function MemberSettingsPage() {
           </section>
 
           <p className="member-settings__back">
+            <Link to={CUSTOMER_BROWSE_PATH}>Natrag na pregled poslovanja</Link>
+            {' · '}
             <Link to={base}>
               Natrag na
               {' '}

@@ -79,7 +79,7 @@ export function validateInviteContact({
   nameMissing = 'Upišite ime.',
 }) {
   if (!tenantId) {
-    setFormError('Studio još nije učitan.');
+    setFormError('Poslovanje još nije učitano.');
     return null;
   }
   const displayName = String(name || '').trim();

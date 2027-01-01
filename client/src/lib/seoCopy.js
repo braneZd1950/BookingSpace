@@ -20,10 +20,14 @@ export const FEATURE_BASE = '/funkcionalnosti';
 export const AUDIENCE_HUB_COPY = {
   title: 'Za koga je Blizari — djelatnosti i uslužna poslovanja',
   description:
-    'Blizari je namijenjen fitnessu, pilatesu, salonima, igraonicama, wellnessu i drugim poslovanjima koja rade s terminima, članovima i rezervacijama.',
-  h1: 'Za koga je Blizari',
+    'Blizari pomaže fitness i pilates studijima, salonima, igraonicama, wellness centrima i iznajmljivačima sportskih terena organizirati termine i rezervacije.',
+  h1: 'Za koga je Blizari?',
   lead:
-    'Ako radite s rasporedom, klijentima i rezervacijama, Blizari vam daje vlastitu stranicu i alate za organizaciju — bez preusmjeravanja klijenata konkurenciji.',
+    'Vodite studio, salon, igraonicu ili iznajmljujete sportske terene? Ako vaš posao uključuje klijente, termine i rezervacije, Blizari vam pomaže da sve držite pod kontrolom.',
+  leads: [
+    'Vodite studio, salon, igraonicu ili iznajmljujete sportske terene? Ako vaš posao uključuje klijente, termine i rezervacije, Blizari vam pomaže da sve držite pod kontrolom.',
+    'Dobivate vlastitu poslovnu stranicu, pregledan raspored i jednostavniji način upravljanja rezervacijama i klijentima. Sve na jednom mjestu, uz potpunu kontrolu nad vlastitim poslovanjem.',
+  ],
 };
 
 export const FEATURES_HUB_COPY = {
@@ -39,8 +43,8 @@ export const PRICING_SEO = {
   path: '/cijene',
   title: 'Cijene Blizaria — pilot besplatno',
   description:
-    'Tijekom zatvorenog pilota korištenje Blizaria je besplatno. O budućim cijenama korisnici će biti pravovremeno obaviješteni.',
-  h1: 'Cijene',
+    'Dok traje zatvoreni pilot, Blizari možete koristiti potpuno besplatno. Nema pretplate ni skrivenih troškova. Ako se cijene promijene nakon pilota, o tome ćemo vas obavijestiti unaprijed.',
+  h1: 'Jednostavno i bez iznenađenja.',
 };
 
 /** @type {Array<[string, string, string, string, string, string[], string?]>} */
@@ -117,9 +121,23 @@ export const AUDIENCE_ROWS = [
       'Online rezervacija i otkaz',
       'Članovi / paketi kad radite s pretplatama',
       'Vlastita stranica centra',
-      'Analitika osnovnih aktivnosti studija',
+      'Analitika osnovnih aktivnosti poslovanja',
     ],
     'Isprobajte Blizari za wellness',
+  ],
+  [
+    'sportski-tereni',
+    'Online rezervacije sportskih terena | Blizari',
+    'Organizirajte najam jednog ili više sportskih terena. Za svaki teren odredite cijenu, trajanje i dostupnost, a igrači rezerviraju online na vašoj stranici.',
+    'Online rezervacije sportskih terena',
+    'Iznajmljujete jedan ili više terena za nogomet, košarku ili tenis? Igrači na vašoj stranici biraju teren i slobodan termin, a vi pratite sve rezervacije u kalendaru.',
+    [
+      'Svaki teren dodajte kao zasebnu uslugu s vlastitom cijenom i rasporedom',
+      'Za svaki teren odredite trajanje najma, primjerice 60 ili 90 minuta',
+      'U istom terminu svaki teren prima samo jednu rezervaciju, a ostali tereni ostaju dostupni',
+      'Naplatu dogovarate s igračima, bez automatske online naplate',
+    ],
+    'Organizirajte najam terena uz Blizari',
   ],
 ];
 
@@ -130,9 +148,9 @@ export const FEATURE_ROWS = [
     'Online rezervacije termina | Blizari',
     'Omogućite klijentima online rezervacije i otkaz na vašoj stranici. Vi upravljate kapacitetom i pravilima otkaza.',
     'Online rezervacije bez beskrajnih poruka',
-    'Klijenti vide dostupnost i rezerviraju sami. Vi u studijskom prostoru pratite i po potrebi otkazujete termine.',
+    'Klijenti vide dostupnost i rezerviraju sami. Vi u svom poslovnom prostoru pratite i po potrebi otkazujete termine.',
     [
-      'Self-book uz aktivnu članarinu (pravila studija)',
+      'Self-book uz aktivnu članarinu (pravila pružatelja usluga)',
       'Kapacitet termina i status dostupnosti',
       'Otkaz unutar prozora koji postavite',
       'Obavijesti e-poštom (kad je SMTP podešen)',
@@ -141,14 +159,14 @@ export const FEATURE_ROWS = [
   [
     'upravljanje-clanovima',
     'Upravljanje članovima i klijentima | Blizari',
-    'Dodajte članove, pratite status i obnovu paketa. Evidencija klijenata ostaje unutar vašeg studija.',
+    'Dodajte članove, pratite status i obnovu paketa. Evidencija klijenata ostaje unutar vašeg poslovanja.',
     'Članovi i klijenti na jednom mjestu',
     'Vlasnik dodaje i obnavlja članarine, suspendira kad treba — bez izlaganja podataka drugim tenantima.',
     [
-      'Lista članova u studiju',
+      'Lista članova u poslovanju',
       'Dodaj / obnovi / suspend',
       'Pozivnice i privremene lozinke e-poštom',
-      'Odvojeni prostori po studiju (tenant izolacija)',
+      'Odvojeni prostori po pružatelju usluga (tenant izolacija)',
     ],
   ],
   [
@@ -158,7 +176,7 @@ export const FEATURE_ROWS = [
     'Usluge, sati i kapaciteti',
     'Postavite što nudite i kada ste dostupni. Sustav drži kapacitet termina pod kontrolom.',
     [
-      'Usluge studija',
+      'Usluge pružatelja usluga',
       'Radno vrijeme i dostupni slotovi',
       'Kalendar i termini vlasnika',
       'Opcionalni trener / staff na rezervaciji',
@@ -171,7 +189,7 @@ export const FEATURE_ROWS = [
     'Članarine i paketi koje vi kontrolirate',
     'U pilotu članarine vodite kroz dodaj / obnovi u aplikaciji. Fizička naplata ostaje na vašoj blagajni dok ne uvedemo blagajnu UI.',
     [
-      'Planovi i članarine u studiju',
+      'Planovi i članarine u poslovanju',
       'Preostali termini utječu na rezervacije',
       'Bez Stripe / online kartica u ovom demu',
       'Jasna komunikacija statusa članu',
@@ -202,11 +220,14 @@ export const STATIC_PRERENDER_ROWS = [
     null,
     null,
     null,
-    'Tijekom zatvorenog pilota korištenje Blizaria je besplatno. Ne naplaćujemo pretplatu dok ne objavimo drugačije.',
+    'Dok traje zatvoreni pilot, Blizari možete koristiti potpuno besplatno. Nema pretplate ni skrivenih troškova. Ako se cijene promijene nakon pilota, o tome ćemo vas obavijestiti unaprijed.',
     [
-      'Pilot: 0 EUR — rezervacije, članovi, termini, vlastita stranica',
-      'Bez skrivenih naknada u ovoj fazi',
-      'Online kartična naplata i blagajna UI nisu dio pilota',
+      'Vlastitu poslovnu stranicu za predstavljanje usluga.',
+      'Online rezervacije i upravljanje terminima.',
+      'Kalendar i pregled rezervacija.',
+      'Evidenciju klijenata i članova.',
+      'Upravljanje članarinama.',
+      'Alate za jednostavniju organizaciju poslovanja.',
     ],
     'pricing-links',
     'monthly',
@@ -226,7 +247,7 @@ export const STATIC_PRERENDER_ROWS = [
   [
     '/kontakt',
     'Kontakt — Blizari',
-    'Kontaktirajte Blizari podršku ili se javite svom studiju zbog termina.',
+    'Kontaktirajte Blizari podršku ili se javite svom pružatelju usluga zbog termina.',
     'Kontakt',
     null,
     null,
@@ -236,10 +257,10 @@ export const STATIC_PRERENDER_ROWS = [
   ],
   [
     '/otkrij',
-    'Otkrij usluge i studije — Blizari',
-    'Pregledajte javno otkrivene studije i usluge. Rezervirajte izravno na stranici poslovanja koje odaberete.',
+    'Otkrij usluge i pružatelje usluga — Blizari',
+    'Pregledajte poslovanja i bez članstva. Rezervacija ovisi o pravilima usluge, uključujući obaveznu članarinu.',
     'Pronađite uslugu ili mjesto koje tražite.',
-    'Samo poslovanja koja su eksplicitno uključila javno otkrivanje. Rezervacija ide na njihovu stranicu — ne na zajednički katalog klijenata.',
+    'Aktivna poslovanja mogu se pregledati i bez članstva. Rezervacija ide na stranicu odabranog poslovanja.',
     null,
     'discover-links',
     'weekly',
@@ -258,13 +279,25 @@ export const LEGAL_ROWS = [
   [
     'uvjeti',
     'Uvjeti korištenja',
-    'Uvjeti korištenja Blizari platforme za studije i članove — prava, obveze i ograničenja usluge.',
-    'Pravila korištenja aplikacije za vlasnike studija i članove.',
+    'Uvjeti korištenja Blizari platforme za pružatelje usluga i korisnike usluga — prava, obveze i ograničenja usluge.',
+    'Pravila korištenja aplikacije za pružatelje usluga i korisnike usluga.',
   ],
   [
     'kolacici',
     'Politika kolačića',
     'Koje kolačiće Blizari koristi, zašto i kako upravljati pristankom.',
     'Što preglednik pamti kod nas — uglavnom da ostanete prijavljeni.',
+  ],
+  [
+    'dpa',
+    'Ugovor o obradi podataka',
+    'Nacrt ugovora o obradi podataka između pružatelja usluga i platforme Blizari prema članku 28. GDPR-a.',
+    'Pružatelj usluga vodi podatke svojih korisnika usluga. Mi ih obrađujemo u njegovo ime.',
+  ],
+  [
+    'podizvrsitelji',
+    'Podizvršitelji',
+    'Popis tehničkih pružatelja koje platforma Blizari koristi ili može koristiti za rad usluge.',
+    'Koji tehnički pružatelji mogu obrađivati podatke za rad platforme.',
   ],
 ];

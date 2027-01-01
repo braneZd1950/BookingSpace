@@ -10,12 +10,12 @@ const META = {
   privacy: {
     kicker: 'Dokument 01',
     title: 'Politika privatnosti',
-    lead: 'Kako ovaj studio obrađuje podatke klijenata i članova.',
+    lead: 'Kako ovaj pružatelj usluga obrađuje podatke korisnika usluga i članova.',
   },
   terms: {
     kicker: 'Dokument 02',
     title: 'Uvjeti korištenja',
-    lead: 'Pravila rezervacija, članarina i korištenja stranice studija.',
+    lead: 'Pravila rezervacija, članarina i korištenja stranice pružatelja usluga.',
   },
   cookies: {
     kicker: 'Dokument 03',
@@ -183,7 +183,7 @@ export default function StudioPolicyPage({ kind = 'privacy' }) {
       <div className="studio-policy__layout">
         <aside className="studio-policy__rail">
           <p className="studio-policy__rail-label">Pravila</p>
-          <nav className="studio-policy__index" aria-label="Dokumenti studija">
+          <nav className="studio-policy__index" aria-label="Dokumenti pružatelja usluga">
             {DOCS.map((doc) => (
               <Link
                 key={doc.kind}
@@ -214,7 +214,7 @@ export default function StudioPolicyPage({ kind = 'privacy' }) {
                 </button>
               ) : (
                 <p className="studio-policy__owner-note">
-                  Uređujete tekst studija. Nakon spremanja bit će u bazi i javno vidljiv.
+                  Uređujete tekst pružatelja usluga. Nakon spremanja bit će u bazi i javno vidljiv.
                 </p>
               )}
               <Link className="studio-policy__owner-link" to="/stranica/postavke">
@@ -254,7 +254,7 @@ export default function StudioPolicyPage({ kind = 'privacy' }) {
             <article className="studio-policy__doc">
               <p className="studio-policy__source">
                 {custom
-                  ? 'Tekst studija (spremljen u bazi — vlasnik može urediti)'
+                  ? 'Tekst pružatelja usluga (spremljen u bazi — vlasnik može urediti)'
                   : 'Ugrađeni predložak GDPR / RH — vlasnik ga može urediti i spremiti'}
               </p>
               <div className="studio-policy__body">
@@ -299,7 +299,7 @@ export default function StudioPolicyPage({ kind = 'privacy' }) {
             <p>
               Jeste li sigurni da želite spremiti izmjene dokumenta „
               {meta.title}
-              ” u bazu? Tekst će odmah biti javno vidljiv na stranici studija.
+              ” u bazu? Tekst će odmah biti javno vidljiv na stranici pružatelja usluga.
             </p>
             <div className="studio-policy__modal-actions">
               <button

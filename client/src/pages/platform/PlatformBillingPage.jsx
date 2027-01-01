@@ -125,10 +125,10 @@ export default function PlatformBillingPage() {
             <p className="platform-shell__eyebrow">Platforma</p>
             <h1>Plaćanja</h1>
             <p className="platform-shell__lede">
-              Pretplate partnera · stanje na
+              Pretplate pružatelja usluga · stanje na
               {' '}
               {formatDate(data.today)}
-              . Upozorenja i pripremni e-računi idu na e-poštu studija.
+              . Upozorenja i pripremni e-računi idu na e-poštu pružatelja usluga.
             </p>
           </div>
           <div className="platform-shell__head-actions">
@@ -137,8 +137,8 @@ export default function PlatformBillingPage() {
             </p>
             <ArchiveExportButton
               build={() => ({
-                title: 'Pretplate i plaćanja partnera',
-                subtitle: `Stanje na ${formatDate(data.today)}. Financijski pregled pretplata studija.`,
+                title: 'Pretplate i plaćanja pružatelja usluga',
+                subtitle: `Stanje na ${formatDate(data.today)}. Financijski pregled pretplata pružatelja usluga.`,
                 fileStem: 'placanja',
                 generatedBy: archiveAuthor(me),
                 summary: [
@@ -151,8 +151,8 @@ export default function PlatformBillingPage() {
                 ],
                 sections: [{
                   title: 'Pretplate',
-                  lead: `Ispisano ${studios.length} studija.`,
-                  columns: ['Studio', 'Slug', 'Kontakt', 'Stanje', 'Plan', 'Vrijedi do', 'Preostalo', 'Iznos', 'Upozorenje', 'E-račun'],
+                  lead: `Ispisano ${studios.length} pružatelja usluga.`,
+                  columns: ['Pružatelj usluga', 'Slug', 'Kontakt', 'Stanje', 'Plan', 'Vrijedi do', 'Preostalo', 'Iznos', 'Upozorenje', 'E-račun'],
                   rows: studios.map((item) => [
                     item.name || '—',
                     item.slug ? `/s/${item.slug}` : '—',
@@ -168,7 +168,7 @@ export default function PlatformBillingPage() {
                 }],
                 notes: [
                   'Dokument je namijenjen knjigovodstvenoj / ugovornoj arhivi izvan baze.',
-                  'E-računi i upozorenja šalju se na e-poštu studija; ovdje je samo trag stanja.',
+                  'E-računi i upozorenja šalju se na e-poštu pružatelja usluga; ovdje je samo trag stanja.',
                 ],
               })}
             />
@@ -207,7 +207,7 @@ export default function PlatformBillingPage() {
             <span className="platform-billing__index" aria-hidden="true">01</span>
             <div>
               <p className="platform-shell__kicker">Pretplate</p>
-              <h2 id="billing-list-title">Popis partnera</h2>
+              <h2 id="billing-list-title">Popis pružatelja usluga</h2>
               <p>
                 Prikazano
                 {' '}
@@ -228,7 +228,7 @@ export default function PlatformBillingPage() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Traži studio ili kontakt…"
+                placeholder="Traži pružatelja usluga ili kontakt…"
               />
             </label>
             <FilterTabBar
@@ -252,7 +252,7 @@ export default function PlatformBillingPage() {
           ) : null}
 
           {visible.length === 0 ? (
-            <p className="platform-billing__empty">Nema studija za ovaj filter.</p>
+            <p className="platform-billing__empty">Nema pružatelja usluga za ovaj filter.</p>
           ) : (
             <ul className="platform-billing__list">
               {visible.map((item, index) => {

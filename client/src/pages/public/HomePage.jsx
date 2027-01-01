@@ -6,6 +6,7 @@ import SeoHead from '../../components/SeoHead.jsx';
 import { HOME_FAQS } from '../../content/homeFaqs.js';
 import { BRAND } from '../../lib/brand.js';
 import { contactEmail } from '../../lib/contact.js';
+import { customerBrowsePath } from '../../lib/customerBrowsePath.js';
 import { getHomePartners, SHOW_HOME_PARTNERS } from '../../lib/homePartners.js';
 import {
   HOME_SEO,
@@ -98,7 +99,7 @@ const FEATURE_ICON_IDS = {
 const industries = [
   {
     title: 'Fitness i sportske aktivnosti',
-    text: 'Grupni treninzi, teretane, fitness studiji i individualni treninzi.',
+    text: 'Grupni i individualni treninzi, teretane, fitness studiji i najam sportskih terena.',
   },
   {
     title: 'Dječje igraonice i proslave',
@@ -220,12 +221,12 @@ export default function HomePage() {
             iz jedne aplikacije.
           </p>
           <p className="home__lead home__lead--tight">
-            Svaki studio zadržava svoje klijente i vlastitu stranicu — Blizari je
+            Svaki pružatelj usluga zadržava svoje klijente i vlastitu stranicu — Blizari je
             alat za organizaciju, ne katalog koji šalje klijente konkurenciji.
           </p>
           <div className="home__actions">
-            <Link className="home__cta" to="/register">
-              Isprobajte Blizari
+            <Link className="home__cta" to={customerBrowsePath() || '/register'}>
+              {customerBrowsePath() ? 'Pregledajte usluge' : 'Isprobajte Blizari'}
             </Link>
             <a className="home__cta home__cta--ghost" href="#kako">
               Pogledajte kako funkcionira
@@ -452,6 +453,7 @@ export default function HomePage() {
           <li><Link to="/za-koga-je-blizari/kozmeticki-saloni">Kozmetički saloni</Link></li>
           <li><Link to="/za-koga-je-blizari/igraonice">Igraonice</Link></li>
           <li><Link to="/za-koga-je-blizari/wellness">Wellness</Link></li>
+          <li><Link to="/za-koga-je-blizari/sportski-tereni">Sportski tereni</Link></li>
           <li><Link to="/funkcionalnosti">Funkcionalnosti</Link></li>
           <li><Link to="/cijene">Cijene (pilot)</Link></li>
         </ul>

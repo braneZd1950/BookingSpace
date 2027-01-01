@@ -8,6 +8,8 @@ const docs = [
   { id: 'privatnost', label: 'Privatnost', to: '/privatnost' },
   { id: 'uvjeti', label: 'Uvjeti', to: '/uvjeti' },
   { id: 'kolacici', label: 'Kolačići', to: '/kolacici' },
+  { id: 'dpa', label: 'DPA', to: '/dpa' },
+  { id: 'podizvrsitelji', label: 'Podizvršitelji', to: '/podizvrsitelji' },
 ];
 
 const SEO_BY_DOC = {
@@ -20,7 +22,7 @@ const SEO_BY_DOC = {
   uvjeti: {
     title: 'Uvjeti korištenja — Blizari',
     description:
-      'Uvjeti korištenja Blizari platforme za studije i članove — prava, obveze i ograničenja usluge.',
+      'Uvjeti korištenja Blizari platforme za pružatelje usluga i korisnike usluga — prava, obveze i ograničenja usluge.',
     path: '/uvjeti',
   },
   kolacici: {
@@ -28,6 +30,18 @@ const SEO_BY_DOC = {
     description:
       'Koje kolačiće Blizari koristi, zašto i kako upravljati pristankom — bez marketinških tragova u pilotu.',
     path: '/kolacici',
+  },
+  dpa: {
+    title: 'Ugovor o obradi podataka — Blizari',
+    description:
+      'Nacrt ugovora o obradi podataka između pružatelja usluga i platforme Blizari prema članku 28. GDPR-a.',
+    path: '/dpa',
+  },
+  podizvrsitelji: {
+    title: 'Podizvršitelji — Blizari',
+    description:
+      'Popis tehničkih pružatelja koje platforma Blizari koristi ili može koristiti za rad usluge.',
+    path: '/podizvrsitelji',
   },
 };
 
@@ -62,8 +76,8 @@ export default function LegalPage({
   title,
   lead,
   basis,
-  updated = '13. 10. 2026.',
-  updatedIso = '2026-10-13',
+  updated = '29. 12. 2026.',
+  updatedIso = '2026-12-29',
   sections,
 }) {
   const seo = SEO_BY_DOC[docId] || {
@@ -112,8 +126,9 @@ export default function LegalPage({
           <p className="legal__id-note">
             {legalEntity.productName}
             {' '}
-            je alat za rezervacije. Studio nudi termin ili članstvo;
-            mi držimo tehniku. Svi — vi, studio i mi — imamo svoja prava i
+            je alat za rezervacije. Pružatelji usluga putem Blizarija nude svoje usluge,
+            termine i članstva, a korisnici mogu pregledavati ponudu i obavljati rezervacije.
+            Blizari osigurava tehničku platformu koja ih povezuje. Svi imamo svoja prava i
             obveze po hrvatskom i europskom pravu.
           </p>
         </aside>
@@ -133,17 +148,17 @@ export default function LegalPage({
           <p className="legal__aside-label">Tko je za što odgovoran</p>
           <div className="legal__roles">
             <div>
-              <strong>Vi (član / gost)</strong>
+              <strong>Korisnik usluga</strong>
               <span>
                 Čuvate svoj račun, dolazite na termin ili ga otkažete na vrijeme,
-                prema pravilima studija.
+                prema pravilima pružatelja usluga. Odgovarate za točnost podataka koje unesete.
               </span>
             </div>
             <div>
-              <strong>Studio (partner)</strong>
+              <strong>Pružatelj usluga</strong>
               <span>
                 Odgovara za uslugu, cijene, članstvo, rok otkaza i odnos s vama.
-                U pravilu je voditelj obrade podataka svojih članova.
+                U pravilu je voditelj obrade podataka svojih korisnika usluga.
               </span>
             </div>
             <div>
@@ -153,10 +168,10 @@ export default function LegalPage({
                 (platforma)
               </strong>
               <span>
-                Pruža tehničku platformu. Za podatke klijenata studija u pravilu
+                Pruža tehničku platformu. Za podatke korisnika usluga pružatelja usluga u pravilu
                 djeluje kao izvršitelj obrade; za račune, naplatu i sigurnost
                 platforme kao samostalni voditelj. Ne izvršava uslugu umjesto
-                studija.
+                pružatelja usluga.
               </span>
             </div>
           </div>

@@ -59,7 +59,7 @@ export default function MemberHomePage() {
       <div className="member-home__status" aria-live="polite">
         {!loggedIn ? (
           <p>
-            Pregledavate stranicu studija.
+            Pregledavate stranicu pružatelja usluga.
             {' '}
             <Link to="/login">Prijavite se</Link>
             {' '}
@@ -107,8 +107,9 @@ export default function MemberHomePage() {
 
         {loggedIn && !isMember ? (
           <p>
-            Prijavljeni ste, ali nemate aktivnu članarinu u ovom studiju.
-            Obratite se studiju da je aktiviraju.
+            Prijavljeni ste i možete pregledati ponudu. Usluge bez obavezne članarine
+            možete rezervirati. Za usluge s obaveznom članarinom obratite se pružatelju
+            usluga da je aktivira.
           </p>
         ) : null}
       </div>

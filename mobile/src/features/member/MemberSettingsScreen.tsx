@@ -68,7 +68,6 @@ const LEGAL_DOC_BY_LINK: Record<string, LegalDocId> = {
 };
 
 type MemberSettingsScreenProps = {
-  tenantName?: string;
   onBack: () => void;
   onLogout?: () => void;
   uiTheme?: string;
@@ -78,7 +77,6 @@ type MemberSettingsScreenProps = {
 type SectionId = (typeof ACCOUNT_SETTINGS_SECTIONS)[number]['id'];
 
 export default function MemberSettingsScreen({
-  tenantName,
   onBack,
   onLogout,
   uiTheme = 'system',
@@ -347,7 +345,7 @@ export default function MemberSettingsScreen({
           <Text style={[styles.backLabel, { color: colors.accent }]}>Početna</Text>
         </Pressable>
 
-        <Text style={[styles.studio, { color: colors.accent }]}>{tenantName || 'Studio'}</Text>
+        <Text style={[styles.studio, { color: colors.accent }]}>{account.name || 'Vaš račun'}</Text>
         <Text style={[styles.kicker, { color: colors.accent }]}>Blizari račun</Text>
         <Text style={[styles.title, { color: colors.title }]}>Postavke</Text>
         <Text style={[styles.lead, { color: colors.muted }]}>

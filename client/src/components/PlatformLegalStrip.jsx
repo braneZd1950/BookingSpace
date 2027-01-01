@@ -14,8 +14,8 @@ export default function PlatformLegalStrip({
     <footer className={`platform-legal-strip${className ? ` ${className}` : ''}`}>
       <div className="platform-legal-strip__inner">
         {studioLinks ? (
-          <nav className="platform-legal-strip__nav" aria-label="Pravila studija">
-            <span className="platform-legal-strip__kicker">Studio</span>
+          <nav className="platform-legal-strip__nav" aria-label="Pravila pružatelja usluga">
+            <span className="platform-legal-strip__kicker">Pružatelj usluga</span>
             <Link to={studioLinks.privacy}>Privatnost</Link>
             <span aria-hidden="true">·</span>
             <Link to={studioLinks.terms}>Uvjeti</Link>

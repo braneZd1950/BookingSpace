@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colorsForTheme } from '../../lib/uiTheme.js';
-import { ABOUT_PROMISES, ABOUT_SECTIONS } from './memberContent.js';
+import { legalEntity } from '../auth/platformLegal.js';
+import { ABOUT_CLOSE, ABOUT_LEAD, ABOUT_PROMISES, ABOUT_SECTIONS } from './memberContent.js';
 import MemberChrome from './memberChrome';
 
 type MemberAboutScreenProps = {
@@ -19,7 +20,7 @@ export default function MemberAboutScreen({
       onBack={onBack}
       uiTheme={uiTheme}
       title="O nama"
-      lead="Jedna ideja i želja da vođenje posla bude jednostavnije."
+      lead={ABOUT_LEAD}
     >
       {ABOUT_SECTIONS.map((section) => (
         <View key={section.kicker} style={styles.section}>
@@ -33,8 +34,8 @@ export default function MemberAboutScreen({
         </View>
       ))}
 
-      <Text style={[styles.kicker, { color: colors.accent }]}>Moje obećanje vama</Text>
-      <Text style={[styles.sectionTitle, { color: colors.title }]}>Što možete očekivati</Text>
+      <Text style={[styles.kicker, { color: colors.accent }]}>Moje obećanje</Text>
+      <Text style={[styles.sectionTitle, { color: colors.title }]}>Što možete očekivati od Blizaria</Text>
       {ABOUT_PROMISES.map((item) => (
         <View
           key={item.title}
@@ -44,6 +45,19 @@ export default function MemberAboutScreen({
           <Text style={[styles.body, { color: colors.muted }]}>{item.text}</Text>
         </View>
       ))}
+
+      <View style={styles.section}>
+        <Text style={[styles.kicker, { color: colors.accent }]}>{ABOUT_CLOSE.kicker}</Text>
+        <Text style={[styles.sectionTitle, { color: colors.title }]}>{ABOUT_CLOSE.title}</Text>
+        {ABOUT_CLOSE.paragraphs.map((paragraph) => (
+          <Text key={paragraph.slice(0, 24)} style={[styles.body, { color: colors.muted }]}>
+            {paragraph}
+          </Text>
+        ))}
+        <Text style={[styles.body, { color: colors.muted }]}>
+          Kontakt: {legalEntity.email}
+        </Text>
+      </View>
     </MemberChrome>
   );
 }

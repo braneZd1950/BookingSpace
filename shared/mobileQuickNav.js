@@ -7,9 +7,9 @@ function item(id, label, note, icon) {
 export const MEMBER_HOME_NAV = [
   item('book', 'Termini', 'Rezervacija i otkaz', 'time-outline'),
   item('calendar', 'Kalendar', 'Zauzetost po danima', 'calendar-outline'),
-  item('gallery', 'Galerija', 'Fotografije studija', 'images-outline'),
+  item('gallery', 'Galerija', 'Fotografije pružatelja usluga', 'images-outline'),
   item('discover', 'Otkrij', 'Usluge i mjesta', 'compass-outline'),
-  item('privacy', 'Privatnost', 'Dokumenti studija', 'shield-checkmark-outline'),
+  item('privacy', 'Privatnost', 'Dokumenti pružatelja usluga', 'shield-checkmark-outline'),
   item('settings', 'Postavke', 'Račun i obavijesti', 'settings-outline'),
 ];
 

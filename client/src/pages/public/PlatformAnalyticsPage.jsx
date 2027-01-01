@@ -10,7 +10,7 @@ const LABELS = {
   page_view: 'Posjeti stranica',
   login_success: 'Prijave',
   register_success: 'Registracije',
-  tenant_created: 'Novi studiji',
+  tenant_created: 'Novi pružatelji usluga',
   member_created: 'Dodani članovi',
   booking_created: 'Rezervacije',
   booking_cancelled: 'Otkazi',
@@ -103,7 +103,7 @@ export default function PlatformAnalyticsPage() {
             <p className="platform-overview__eyebrow">Platforma</p>
             <h1>Pregled</h1>
             <p className="platform-overview__lede">
-              Globalno korištenje — agregati bez podataka pojedinog studija ili člana.
+              Globalno korištenje — agregati bez podataka pojedinog pružatelja usluga ili člana.
               Zadnjih
               {' '}
               {data.days}
@@ -122,7 +122,7 @@ export default function PlatformAnalyticsPage() {
                 fileStem: 'pregled',
                 generatedBy: archiveAuthor(me),
                 summary: [
-                  { label: 'Studiji', value: formatCount(data.inventory?.tenants) },
+                  { label: 'Pružatelji usluga', value: formatCount(data.inventory?.tenants) },
                   { label: 'Korisnici', value: formatCount(data.inventory?.users) },
                   { label: 'Događaji', value: formatCount(data.totalEvents) },
                 ],
@@ -167,7 +167,7 @@ export default function PlatformAnalyticsPage() {
 
         <section className="platform-overview__metrics" aria-label="Sažetak">
           <article>
-            <span>Studiji</span>
+            <span>Pružatelji usluga</span>
             <strong>{formatCount(data.inventory?.tenants)}</strong>
           </article>
           <article>
