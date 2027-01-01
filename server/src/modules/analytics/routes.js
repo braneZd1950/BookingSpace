@@ -23,6 +23,7 @@ import {
   exportSealSchema,
   exportVerifySchema,
   platformActivitySchema,
+  platformListSchema,
   platformSummarySchema,
   studioSummarySchema,
   trackEventSchema,
@@ -42,13 +43,13 @@ router.get('/platform', requireAuth, validate(platformSummarySchema), platformHa
 router.get(
   '/platform/studios',
   requireAuth,
-  validate(platformSummarySchema),
+  validate(platformListSchema),
   platformStudiosHandler,
 );
 router.get(
   '/platform/users',
   requireAuth,
-  validate(platformSummarySchema),
+  validate(platformListSchema),
   platformUsersHandler,
 );
 router.get(

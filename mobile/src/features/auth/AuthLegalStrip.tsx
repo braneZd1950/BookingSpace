@@ -6,6 +6,8 @@ const LINKS: { id: LegalDocId; label: string }[] = [
   { id: 'privatnost', label: 'Privatnost' },
   { id: 'uvjeti', label: 'Uvjeti' },
   { id: 'kolacici', label: 'Kolačići' },
+  { id: 'dpa', label: 'DPA' },
+  { id: 'podizvrsitelji', label: 'Podizvršitelji' },
 ];
 
 /**

@@ -61,4 +61,9 @@ const serviceSchema = new Schema(
 
 serviceSchema.index({ tenantId: 1, active: 1 });
 
+// A court is rented as a whole, even if the business previously offered group sessions.
+export function serviceCapacity(tenant, service) {
+  return tenant.niche === 'courts' ? 1 : service.capacity;
+}
+
 export default mongoose.model('Service', serviceSchema);

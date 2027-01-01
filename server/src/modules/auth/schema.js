@@ -3,7 +3,7 @@ import { email } from '../fields.js';
 import { isStrongPassword, PASSWORD_POLICY_HINT } from '../../utils/password.js';
 
 const password = z.string()
-  .min(10)
+  .min(8)
   .max(72)
   .refine(isStrongPassword, {
     message: `Password must include ${PASSWORD_POLICY_HINT}`,
@@ -58,6 +58,7 @@ export const updateMeSchema = z.object({
   body: z.object({
     name: z.string().trim().min(1).max(80).optional(),
     email: email.optional(),
+    currentPassword: z.string().min(1).max(72).optional(),
     phone: z.string().trim().max(30).optional(),
     uiTheme: z.enum(['system', 'light', 'dark']).optional(),
     notificationPrefs: notificationPrefsSchema.optional(),

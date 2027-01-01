@@ -5,10 +5,11 @@ const CATEGORY_ROWS = [
   ['playroom', 'Igraonice', 'Igraonice i rođendani', 'Igraonice, termini rođendana, paketi i prostori.'],
   ['wellness', 'Wellness', 'Wellness i spa', 'Saune, spa, masaže i wellness paketi.'],
   ['beauty', 'Beauty', 'Beauty i njega', 'Saloni, tretmani i individualne usluge.'],
-  ['sport', 'Sport', 'Sport i aktivnosti', 'Aktivnosti koje žele biti javno pronađene.'],
+  ['sport', 'Sport', 'Sport i aktivnosti', 'Fitness, treninzi i sportske aktivnosti.'],
+  ['courts', 'Tereni', 'Sportski tereni', 'Najam terena za nogomet, košarku, tenis, padel i druge sportove.'],
   ['health', 'Zdravlje', 'Zdravlje', 'Terapije i usluge s terminima.'],
   ['workshop', 'Radionice', 'Radionice i edukacije', 'Radionice, tečajevi i edukativni termini.'],
-  ['generic', 'Ostalo', 'Ostale usluge', 'Ostala poslovanja s javnom vidljivošću.'],
+  ['generic', 'Ostalo', 'Ostale usluge', 'Ostala poslovanja s terminima i uslugama.'],
 ];
 
 export const discoverCategories = CATEGORY_ROWS.map(([id, label, name, note]) => ({
@@ -32,6 +33,7 @@ export const DISCOVER_CATEGORY_NICHES = Object.freeze({
   beauty: ['services', 'beauty'],
   wellness: ['wellness', 'spa'],
   sport: ['sport', 'activities'],
+  courts: ['courts'],
   health: ['health', 'physio'],
   workshop: ['workshop', 'education', 'radionica'],
   generic: ['generic'],

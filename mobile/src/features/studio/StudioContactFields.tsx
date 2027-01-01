@@ -34,6 +34,7 @@ export default function StudioContactFields({
         value={name}
         onChangeText={onChangeName}
         placeholder={namePlaceholder}
+        accessibilityLabel={namePlaceholder}
         placeholderTextColor="rgba(232, 242, 239, 0.28)"
         autoCapitalize="words"
         editable={editable}
@@ -43,6 +44,7 @@ export default function StudioContactFields({
         value={email}
         onChangeText={onChangeEmail}
         placeholder={emailPlaceholder}
+        accessibilityLabel={emailPlaceholder}
         placeholderTextColor="rgba(232, 242, 239, 0.28)"
         keyboardType="email-address"
         autoCapitalize="none"
@@ -54,6 +56,7 @@ export default function StudioContactFields({
         value={phone}
         onChangeText={onChangePhone}
         placeholder={phonePlaceholder}
+        accessibilityLabel={phonePlaceholder}
         placeholderTextColor="rgba(232, 242, 239, 0.28)"
         keyboardType="phone-pad"
         editable={editable}

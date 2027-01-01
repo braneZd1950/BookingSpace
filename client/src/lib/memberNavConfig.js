@@ -4,6 +4,7 @@
 
 export const MEMBER_NAV_CORE = [
   { key: 'home', label: 'Početna', segment: '' },
+  { key: 'discover', label: 'Otkrij', to: '/otkrij' },
   { key: 'slots', label: 'Termini', segment: 'termini' },
   { key: 'calendar', label: 'Kalendar', segment: 'kalendar' },
   { key: 'privacy', label: 'Privatnost', segment: 'privatnost' },
@@ -45,8 +46,8 @@ export function buildMemberNavLinks(slug, {
     .map((item) => ({
       key: item.key,
       label: item.label,
-      to: memberNavHref(slug, item.segment),
-      end: item.segment === '',
+      to: item.to || memberNavHref(slug, item.segment),
+      end: Boolean(item.to) || item.segment === '',
     }));
 }
 

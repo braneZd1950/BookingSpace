@@ -56,6 +56,7 @@ export const studioPalettes = [
 
 const nichePaletteIds = {
   fitness: ['navy', 'stone', 'ink', 'ember', 'mandarin'],
+  courts: ['emerald', 'navy', 'sky', 'pine', 'mandarin'],
   services: ['wine', 'rose', 'plum', 'sand', 'lavender'],
   playroom: ['sky', 'apple', 'mandarin', 'honey', 'raspberry'],
   generic: ['stone', 'slate', 'navy', 'pine', 'sand'],

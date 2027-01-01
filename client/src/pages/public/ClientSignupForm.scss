@@ -194,10 +194,11 @@
 }
 
 .biz-form--client .biz-form__switch span::after {
-  top: 0.16rem;
+  top: 50%;
   left: 0.16rem;
   width: 1.16rem;
   height: 1.16rem;
+  transform: translateY(-50%);
   transition: transform 0.22s ease;
 }
 
@@ -206,7 +207,7 @@
 }
 
 .biz-form--client .biz-form__switch input:checked + span::after {
-  transform: translateX(1.16rem);
+  transform: translate(1.16rem, -50%);
 }
 
 .biz-form--client .biz-form__consent a {

@@ -104,7 +104,7 @@ export function bookingStatusDisplay(booking, services = []) {
 }
 
 export function filterMemberBookings(bookings, {
-  tenantId,
+  tenantId = '',
   filter = 'upcoming',
   todayKey = toDateKey(new Date()),
 } = {}) {

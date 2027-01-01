@@ -205,7 +205,7 @@ export default function StudioAnalyticsPage() {
       <Shell>
         <p className="analytics__eyebrow">Uvidi</p>
         <h1>Analitika</h1>
-        <p className="analytics__lede">Studio još nije u bazi.</p>
+        <p className="analytics__lede">Poslovanje još nije u bazi.</p>
       </Shell>
     );
   }
@@ -237,7 +237,7 @@ export default function StudioAnalyticsPage() {
       label: 'Posjeti',
       value: counts.page_view || 0,
       metric: comparison.page_view,
-      hint: 'Javna stranica studija',
+      hint: 'Javna stranica poslovanja',
     },
     {
       key: 'bookings',
@@ -251,7 +251,7 @@ export default function StudioAnalyticsPage() {
       label: 'Novi članovi',
       value: counts.member_created || 0,
       metric: comparison.member_created,
-      hint: 'Članovi ovog studija',
+      hint: 'Članovi ovog poslovanja',
     },
     {
       key: 'COMPLETED',
@@ -540,7 +540,7 @@ export default function StudioAnalyticsPage() {
 
         <p className="analytics__fine">
           Redovitost = udio aktivnih članova s barem jednom rezervacijom (potvrđenom ili završenom) u odabranom razdoblju.
-          Posjeti su posjete javnoj stranici; novi članovi su osobe koje su postale članovi ovog studija — to nije isto što i prijava na platformu.
+          Posjeti su posjete javnoj stranici; novi članovi su osobe koje su postale članovi ovog poslovanja — to nije isto što i prijava na platformu.
           {' '}
           <Link to="/stranica/clanovi">Otvori članove</Link>
         </p>

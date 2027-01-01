@@ -122,7 +122,7 @@ export default function MemberFaqScreen({
       onBack={onBack}
       uiTheme={uiTheme}
       title="Česta pitanja"
-      lead="Kratki odgovori o rezervacijama, stranici studija i platformi."
+      lead="Odgovori na najčešća pitanja o Blizariju i načinu na koji vam može olakšati vođenje poslovanja."
       contentStyle={{ paddingBottom: 36 }}
     >
       {MEMBER_FAQS.map((item, index) => {

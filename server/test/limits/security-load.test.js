@@ -198,7 +198,7 @@ describe('security boundaries', () => {
       method: 'POST',
       token: ownerA.token,
       body: {
-        userId: member.user.id,
+        customer: { name: member.user.name, email: member.user.email },
         membershipPlanId: plan.body.plan.id,
         method: 'CASH',
         amount: 0,

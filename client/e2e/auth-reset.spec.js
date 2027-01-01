@@ -19,6 +19,6 @@ test.describe('Password recovery UI', () => {
     await page.locator('input[name="password"]').fill('short');
     await page.locator('input[name="passwordAgain"]').fill('short');
     await page.getByRole('button', { name: 'Spremi lozinku' }).click();
-    await expect(page.getByText(/najmanje 10 znakova/i)).toBeVisible();
+    await expect(page.getByText(/najmanje 8 znakova/i)).toBeVisible();
   });
 });

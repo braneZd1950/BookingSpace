@@ -176,15 +176,15 @@ export default function RegisterScreen({
     intent === 'choose'
       ? 'Kako se želite registrirati?'
       : intent === 'civilian'
-        ? 'Otvorite račun.'
-        : 'Pokrenite prostor.';
+        ? 'Otvorite korisnički račun.'
+        : 'Postavite svoje poslovanje.';
 
   const lead =
     intent === 'choose'
-      ? 'Odaberite što vam odgovara. Klijenti rezerviraju termine kod partnera, a partneri nude svoje usluge.'
+      ? 'Odaberite što vam odgovara. Korisnici usluga rezerviraju termine kod pružatelja usluga, a pružatelji usluga postavljaju svoje poslovanje na Blizariju.'
       : intent === 'civilian'
-        ? 'Za pretraživanje i rezervacije kod partnera — bez otvaranja vlastitog prostora.'
-        : 'Naziv, vrsta poslovanja i račun. Izgled stranice kasnije doradite na webu — ovdje odmah otvarate studio.';
+        ? 'Za pretraživanje i rezervacije kod pružatelja usluga — igraonice, wellness, ordinacije i ostalo.'
+        : 'Unesite osnovne podatke, odaberite djelatnost i otvorite račun. Izgled i objavu stranice dovršit ćete na webu.';
 
   const businessSlug = previewSlug(businessName);
 
@@ -203,30 +203,30 @@ export default function RegisterScreen({
               <View style={styles.intentList}>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Nastavi kao klijent"
+                  accessibilityLabel="Nastavi kao korisnik usluga"
                   onPress={() => setIntent('civilian')}
                   style={({ pressed }) => [styles.intentCard, pressed && chrome.pressed]}
                 >
-                  <Text style={styles.intentEyebrow}>Klijent</Text>
+                  <Text style={styles.intentEyebrow}>Korisnik usluga</Text>
                   <Text style={styles.intentTitle}>Želim rezervirati termine</Text>
                   <Text style={styles.intentNote}>
-                    Račun za rezervacije kod partnera, bez otvaranja vlastitog prostora.
+                    Račun za rezervacije kod pružatelja usluga, bez otvaranja vlastitog prostora.
                   </Text>
-                  <Text style={styles.intentCta}>Nastavi kao klijent</Text>
+                  <Text style={styles.intentCta}>Nastavi kao korisnik usluga</Text>
                 </Pressable>
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Nastavi kao partner"
+                  accessibilityLabel="Nastavi kao pružatelj usluga"
                   onPress={() => setIntent('partner')}
                   style={({ pressed }) => [styles.intentCard, pressed && chrome.pressed]}
                 >
-                  <Text style={styles.intentEyebrow}>Partner</Text>
-                  <Text style={styles.intentTitle}>Nudim svoje usluge</Text>
+                  <Text style={styles.intentEyebrow}>Pružatelj usluga</Text>
+                  <Text style={styles.intentTitle}>Postavljam svoje poslovanje</Text>
                   <Text style={styles.intentNote}>
-                    Studio, igraonica, salon ili wellness — odaberite vrstu posla i
-                    pokrenite vlastiti prostor.
+                    Otvorite svoju stranicu, odaberite djelatnost i vodite rezervacije
+                    sa svojim klijentima.
                   </Text>
-                  <Text style={styles.intentCta}>Nastavi kao partner</Text>
+                  <Text style={styles.intentCta}>Nastavi kao pružatelj usluga</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -272,7 +272,7 @@ export default function RegisterScreen({
                   }}
                   error={fieldErrors.password}
                   editable={!submitting}
-                  placeholder="10+ znakova, veliko/malo/broj/simbol"
+                  placeholder="Najmanje 8 znakova, veliko slovo i broj"
                   textContentType="newPassword"
                   autoComplete="new-password"
                 />
@@ -384,7 +384,7 @@ export default function RegisterScreen({
                   autoComplete="email"
                   keyboardType="email-address"
                   textContentType="emailAddress"
-                  placeholder="studio@email.com"
+                  placeholder="posao@email.com"
                   editable={!submitting}
                 />
                 <AuthPasswordField
@@ -396,7 +396,7 @@ export default function RegisterScreen({
                   }}
                   error={fieldErrors.password}
                   editable={!submitting}
-                  placeholder="10+ znakova, veliko/malo/broj/simbol"
+                  placeholder="Najmanje 8 znakova, veliko slovo i broj"
                   textContentType="newPassword"
                   autoComplete="new-password"
                 />
@@ -424,7 +424,7 @@ export default function RegisterScreen({
                 />
                 {formError ? <Text style={chrome.formError}>{formError}</Text> : null}
                 <SubmitButton
-                  label="Otvorite studio"
+                  label="Otvorite poslovanje"
                   submitting={submitting}
                   onPress={submitPartner}
                 />
@@ -453,6 +453,9 @@ function errorMessage(error: unknown) {
       ? String((error as { message?: string }).message || '')
       : '';
   if (code === 'EMAIL_TAKEN') return 'Ova e-pošta je već registrirana.';
+  if (code === 'EMAIL_NOT_VERIFIED') {
+    return 'Račun je otvoren. Potvrdite e-poštu iz poruke, zatim se prijavite i nastavite postavljanje.';
+  }
   return message || 'Registracija nije uspjela. Pokušajte ponovno.';
 }
 

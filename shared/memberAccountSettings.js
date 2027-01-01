@@ -1,6 +1,6 @@
 /** Shared member account settings — web + mobile. */
 
-import { isStrongPassword } from './passwordPolicy.js';
+import { isStrongPassword, PASSWORD_POLICY_HINT } from './passwordPolicy.js';
 
 export const ACCOUNT_SETTINGS_SECTIONS = [
   { id: 'osobni', index: '01', label: 'Osobni podaci' },
@@ -38,7 +38,7 @@ export const PROMOTIONAL_NOTIFY_OPTIONS = [
   {
     key: 'marketingStudio',
     label: 'Novosti poslovanja',
-    hint: 'Obavijesti studija, salona ili drugog mjesta koje posjećujete',
+    hint: 'Obavijesti pružatelja usluga čije usluge koristite',
     channel: 'email',
   },
   {
@@ -81,6 +81,8 @@ export const BLIZARI_LEGAL = {
   privacy: 'https://blizari.com/privatnost',
   terms: 'https://blizari.com/uvjeti',
   cookies: 'https://blizari.com/kolacici',
+  dpa: 'https://blizari.com/dpa',
+  subprocessors: 'https://blizari.com/podizvrsitelji',
   privacyContact: 'mailto:kontakt@blizari.com',
   privacyContactLabel: 'kontakt@blizari.com',
 };
@@ -89,6 +91,8 @@ export const LEGAL_LINKS = [
   { id: 'privacy', label: 'Obavijest o privatnosti', href: BLIZARI_LEGAL.privacy },
   { id: 'terms', label: 'Uvjeti korištenja', href: BLIZARI_LEGAL.terms },
   { id: 'cookies', label: 'Pravila kolačića', href: BLIZARI_LEGAL.cookies },
+  { id: 'dpa', label: 'Ugovor o obradi podataka', href: BLIZARI_LEGAL.dpa },
+  { id: 'subprocessors', label: 'Podizvršitelji', href: BLIZARI_LEGAL.subprocessors },
   {
     id: 'contact',
     label: 'Kontakt za pitanja o privatnosti',
@@ -131,7 +135,7 @@ export const UI_THEME_OPTIONS = [
 export const MEMBER_SETTINGS_MESSAGES = {
   nameRequired: 'Ime i prezime su obavezni.',
   emailUnchanged: 'Unesite novu e-poštu različitu od trenutne.',
-  passwordTooShort: 'Nova lozinka: najmanje 10 znakova, veliko i malo slovo, brojka i simbol.',
+  passwordTooShort: `Nova lozinka: ${PASSWORD_POLICY_HINT}.`,
   passwordMismatch: 'Nova lozinka i ponavljanje se ne podudaraju.',
   prefsSaved: 'Obavijesti su spremljene.',
   accountSaved: 'Osobni podaci su spremljeni.',
@@ -154,7 +158,7 @@ export const MEMBER_SETTINGS_MESSAGES = {
   deleteConfirmTitle: 'Brisanje računa',
   deleteConfirmBody: 'Račun će se deaktivirati i osobni podaci anonimizirati.',
   googleAuthNoPassword: 'Račun je povezan preko Googlea — lozinka se ne postavlja ovdje.',
-  lead: 'Opće postavke pripadaju vašem Blizari računu i sinkroniziraju se između uređaja. Članarine i rezervacije ostaju u studiju.',
+  lead: 'Opće postavke pripadaju vašem Blizari računu i sinkroniziraju se između uređaja. Članarine i rezervacije ostaju kod pružatelja usluga.',
   leadShort: 'Opće postavke pripadaju vašem Blizari računu i sinkroniziraju se između uređaja.',
 };
 
@@ -236,11 +240,14 @@ export function prepareAccountUpdate(account = {}) {
   };
 }
 
-export function prepareEmailChange(email, currentEmail) {
+export function prepareEmailChange(email, currentEmail, currentPassword) {
   const next = String(email || '').trim().toLowerCase();
   const error = validateMemberEmailChange(next, currentEmail);
   if (error) return { error };
-  return { payload: { email: next } };
+  if (!String(currentPassword || '')) {
+    return { error: 'Upišite trenutnu lozinku za promjenu e-pošte.' };
+  }
+  return { payload: { email: next, currentPassword: String(currentPassword) } };
 }
 
 export function preparePasswordChange(password = {}) {

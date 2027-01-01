@@ -59,11 +59,16 @@ function dayRow(workingHours, day) {
 
 /** Map API workingHours into the studio UI hours shape. */
 export function hoursFromWorking(workingHours) {
-  if (!workingHours?.length) return { ...fallbackHours };
+  if (!workingHours?.length) return { ...fallbackHours, week: { ...fallbackHours.monday } };
   return {
     ...fallbackHours,
-    week: dayRow(workingHours, 1),
+    monday: dayRow(workingHours, 1),
+    tuesday: dayRow(workingHours, 2),
+    wednesday: dayRow(workingHours, 3),
+    thursday: dayRow(workingHours, 4),
+    friday: dayRow(workingHours, 5),
     saturday: dayRow(workingHours, 6),
     sunday: dayRow(workingHours, 0),
+    week: dayRow(workingHours, 1),
   };
 }

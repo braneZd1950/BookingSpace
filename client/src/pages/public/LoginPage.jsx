@@ -12,6 +12,7 @@ import GoogleAuthButton from '../../components/GoogleAuthButton.jsx';
 import PasswordField from '../../components/PasswordField.jsx';
 import { SeoNoIndex } from '../../components/SeoHead.jsx';
 import { business, member } from '../../mock/data.js';
+import { CUSTOMER_BROWSE_PATH } from '../../lib/customerBrowsePath.js';
 import { loadStudio, saveStudio } from '../../lib/studio.js';
 import { IS_DEV } from '../../lib/runtimeEnv.js';
 import { studioFromTenant } from '../owner/studioSync.js';
@@ -29,7 +30,7 @@ const trials = [
       name: member.name,
       email: member.email,
       role: member.role,
-      detail: `Član studija ${business.name}, iskorišten je ${member.membership.sessionsUsed} od ${member.membership.sessionsIncluded} treninga.`,
+      detail: `Korisnik usluga kod ${business.name}, iskorišteno je ${member.membership.sessionsUsed} od ${member.membership.sessionsIncluded} termina.`,
     },
   },
   {
@@ -113,10 +114,10 @@ export default function LoginPage() {
         return true;
       }
     } catch {
-      // fall through to confirmation screen
+      // fall through to browse
     }
-    setSession(nextSession);
-    return false;
+    navigate(CUSTOMER_BROWSE_PATH, { replace: true });
+    return true;
   }
 
   async function openGuide(nextSession) {
@@ -145,7 +146,7 @@ export default function LoginPage() {
       detail: (result.user.role === 'ADMIN' || result.user.role === 'PLATFORM_STAFF')
         ? 'Platforma Blizari'
         : result.user.role === 'BUSINESS_OWNER'
-          ? (trial?.session.detail || 'Račun studija je otvoren.')
+          ? (trial?.session.detail || 'Račun pružatelja usluga je otvoren.')
           : (trial?.session.detail || 'Račun člana je otvoren.'),
     };
     remember(nextSession, result.token);
@@ -226,10 +227,6 @@ export default function LoginPage() {
         setFormError('Poslužitelj nije dostupan. Pokušajte ponovno za trenutak.');
         return;
       }
-      if (error?.data?.code === 'GOOGLE_ONLY') {
-        setFormError('Ovaj račun koristi Google prijavu — kliknite gumb ispod.');
-        return;
-      }
       if (error?.data?.code === 'INVALID_CREDENTIALS') {
         setFormError('E-pošta ili lozinka nije točna.');
         return;
@@ -260,10 +257,9 @@ export default function LoginPage() {
             </p>
           ) : (
             <p className="login__done-detail">
-              Kad studio aktivira članarinu, ovdje ćete otvoriti termine na
+              Možete pregledati poslovanja i bez članstva.
               {' '}
-              <code>/s/…</code>
-              .
+              <Link to={CUSTOMER_BROWSE_PATH}>Otkrij usluge</Link>
             </p>
           )}
         </div>
@@ -276,7 +272,7 @@ export default function LoginPage() {
       <header className="login__intro">
         <p className="login__kicker">Jedan ulaz</p>
         <h1>Prijavite se.</h1>
-        <p className="login__lead">Ista prijava za člana i za studio.</p>
+        <p className="login__lead">Ista prijava za korisnika usluga i za pružatelja usluga.</p>
       </header>
 
       <form className="login__panel" onSubmit={onSubmit} noValidate>
@@ -336,7 +332,7 @@ export default function LoginPage() {
           {' '}
           <code>{member.email}</code>
           <br />
-          Studio:
+          Pružatelj usluga:
           {' '}
           <code>{business.owner.email}</code>
           <br />

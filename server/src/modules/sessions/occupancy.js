@@ -1,7 +1,7 @@
 import Booking from '../../models/Booking.js';
-import Service from '../../models/Service.js';
-import Tenant from '../../models/Tenant.js';
+import Service, { serviceCapacity } from '../../models/Service.js';
 import { HttpError } from '../../utils/httpError.js';
+import { findActiveTenant } from '../../utils/activeTenant.js';
 import {
   dayPeak,
   groupDaySlots,
@@ -43,8 +43,7 @@ function eachDateKey(dateFrom, dateTo) {
  * Capacity-based so it works for fitness, wellness, playrooms, etc.
  */
 export async function getTenantOccupancy(tenantId, query = {}) {
-  const tenant = await Tenant.findOne({ _id: tenantId, active: true })
-    .select('timezone bookingSettings active');
+  const tenant = await findActiveTenant(tenantId, 'timezone bookingSettings active niche');
   if (!tenant) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
 
   const dateFrom = query.dateFrom;
@@ -56,10 +55,11 @@ export async function getTenantOccupancy(tenantId, query = {}) {
   const serviceFilter = query.serviceId ? String(query.serviceId) : '';
 
   // Always return full service list so clients can keep filter chips visible.
-  const services = await Service.find({
+  const rows = await Service.find({
     tenantId,
     active: true,
-  }).select('name capacity durationMinutes');
+  }).select('name capacity').lean();
+  const services = rows.map((service) => ({ ...service, capacity: serviceCapacity(tenant, service) }));
 
   const serviceById = new Map(
     services.map((item) => [String(item._id), item]),

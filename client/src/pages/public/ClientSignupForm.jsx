@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useRegisterMutation } from '../../api/authApi.js';
 import PasswordField from '../../components/PasswordField.jsx';
+import { CUSTOMER_BROWSE_PATH } from '../../lib/customerBrowsePath.js';
 import { isEmail } from '../../lib/isEmail.js';
 import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 import './BusinessSignupForm.scss';
@@ -89,7 +90,7 @@ export default function ClientSignupForm({ className = '' }) {
           detail: 'Račun korisnika je otvoren.',
         }),
       );
-      navigate('/login', { replace: true });
+      navigate(CUSTOMER_BROWSE_PATH, { replace: true });
     } catch (error) {
       if (error?.status === 'FETCH_ERROR') {
         setFormError('Poslužitelj nije dostupan. Pokušajte ponovno za trenutak.');
@@ -169,7 +170,7 @@ export default function ClientSignupForm({ className = '' }) {
               .join(' ')}
           />
           <p className="biz-form__hint" id={ids.passwordHint}>
-            Najmanje 10 znakova, veliko i malo slovo, brojka i simbol.
+            Najmanje 8 znakova, jedno veliko slovo i broj.
           </p>
           {problems.password ? (
             <span className="biz-form__error" id={ids.passwordError} role="alert">

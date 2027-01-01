@@ -2,6 +2,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { useListServicesQuery } from '../../api/serviceApi.js';
 import { GALLERY_ENABLED } from '../../lib/studioFeatures.js';
 import { findLayout } from './layouts.js';
+import { alwaysVisibleSections } from './studioSync.js';
 import SiteFrame, { frameSources } from './SiteFrame.jsx';
 import { studioHost } from './siteTemplates.js';
 
@@ -55,17 +56,10 @@ export function StudioHome() {
       heroSrc={sources.heroSrc}
       logoSrc={sources.logoSrc}
       palette={palette}
-      sections={{
-        hero: true,
-        about: true,
-        services: true,
-        schedule: true,
-        contact: true,
-        location: true,
-        openingHours: true,
+      sections={alwaysVisibleSections({
         ...studio.sections,
         gallery: GALLERY_ENABLED ? Boolean(studio.sections?.gallery) : false,
-      }}
+      })}
       galleryImages={GALLERY_ENABLED ? (studio.siteSettings?.gallery || []) : []}
       hours={studio.hours}
       services={services}

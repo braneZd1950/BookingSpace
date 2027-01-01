@@ -239,7 +239,7 @@ export default function OnlinePage() {
         <div className="online-admin__stage">
           <p className="online-admin__eyebrow">Online</p>
           <h1>Još nije spremno</h1>
-          <p className="online-admin__lede">Studio još nije u bazi.</p>
+          <p className="online-admin__lede">Poslovanje još nije u bazi.</p>
         </div>
       </section>
     );

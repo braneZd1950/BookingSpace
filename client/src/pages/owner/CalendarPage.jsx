@@ -408,22 +408,18 @@ export default function CalendarPage() {
   }
 
   function shiftWeek(delta) {
-    setFocusDay((current) => {
-      const next = new Date(current);
-      next.setDate(current.getDate() + (delta * 7));
-      setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
-      return next;
-    });
+    const next = new Date(focusDay);
+    next.setDate(focusDay.getDate() + (delta * 7));
+    setFocusDay(next);
+    setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
     setSelected(null);
   }
 
   function shiftDay(delta) {
-    setFocusDay((current) => {
-      const next = new Date(current);
-      next.setDate(current.getDate() + delta);
-      setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
-      return next;
-    });
+    const next = new Date(focusDay);
+    next.setDate(focusDay.getDate() + delta);
+    setFocusDay(next);
+    setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
     setSelected(null);
   }
 
@@ -592,7 +588,7 @@ export default function CalendarPage() {
         </div>
 
         {!ready ? (
-          <p className="cal__hint">Studio još nije u bazi. Dovršite registraciju da vidite stvarne termine.</p>
+          <p className="cal__hint">Poslovanje još nije u bazi. Dovršite registraciju da vidite stvarne termine.</p>
         ) : null}
 
         {ready && !showDemo && loadingBookings ? (
@@ -855,7 +851,7 @@ export default function CalendarPage() {
               <p className="cal-modal__empty">
                 {dayHours(selected, hours).works
                   ? 'Dan je otvoren, ali još nema upisa u bazi.'
-                  : 'Studio je zatvoren ovog dana.'}
+                  : 'Poslovanje je zatvoreno ovog dana.'}
               </p>
             ) : (
               <SlotList

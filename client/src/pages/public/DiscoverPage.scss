@@ -1,0 +1,296 @@
+.discover {
+  --discover-brand: var(--brand);
+  --discover-ink: var(--fg);
+  --discover-muted: var(--muted);
+  --discover-line: var(--line, color-mix(in srgb, var(--fg) 10%, transparent));
+  --discover-card: var(--surface);
+  --discover-on-brand: var(--on-brand, #fff);
+  width: 100%;
+  min-height: 70vh;
+  color: var(--discover-ink);
+  font-family: Geologica, sans-serif;
+  background:
+    radial-gradient(ellipse 42rem 18rem at 100% -4rem, color-mix(in srgb, var(--discover-brand) 16%, transparent), transparent 70%),
+    var(--bg, #f0f9ff);
+}
+
+.discover__shell {
+  width: min(72rem, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: clamp(1.6rem, 4vw, 2.8rem) 0 3.5rem;
+}
+
+.discover__hero {
+  max-width: 36rem;
+}
+
+.discover__eyebrow {
+  margin: 0;
+  color: var(--discover-brand);
+  font-size: 0.74rem;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.discover__hero h1 {
+  margin: 0.35rem 0 0;
+  font-size: clamp(2rem, 4.4vw, 3rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+}
+
+.discover__lead {
+  margin: 0.7rem 0 0;
+  color: var(--discover-muted);
+  font-size: 1.02rem;
+  line-height: 1.5;
+}
+
+.discover__toolbar {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1.6rem;
+}
+
+.discover__search label {
+  display: block;
+}
+
+.discover__search input {
+  width: 100%;
+  min-height: 3.15rem;
+  padding: 0.8rem 1.05rem 0.8rem 2.7rem;
+  border: 1px solid var(--discover-line);
+  border-radius: 999px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2364758b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='5.2'/%3E%3Cpath d='m12.2 12.2 3.2 3.2'/%3E%3C/svg%3E")
+    1rem 50% / 1.05rem no-repeat,
+    var(--discover-card);
+  color: var(--discover-ink);
+  font: inherit;
+  font-weight: 550;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--discover-ink) 5%, transparent);
+}
+
+.discover__search input:focus {
+  outline: 2px solid var(--discover-brand);
+  outline-offset: 2px;
+}
+
+.discover__filters {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+  scrollbar-width: thin;
+}
+
+.discover__filters button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 0.4rem;
+  align-items: center;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--discover-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--discover-card) 82%, transparent);
+  color: var(--discover-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.discover__filters button span {
+  color: var(--discover-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 750;
+}
+
+.discover__filters button.is-on {
+  border-color: var(--discover-brand);
+  background: var(--discover-brand);
+  color: var(--discover-on-brand);
+}
+
+.discover__filters button.is-on span {
+  color: color-mix(in srgb, var(--discover-on-brand) 82%, transparent);
+}
+
+.discover__status,
+.discover__empty {
+  margin: 1.4rem 0 0;
+  color: var(--discover-muted);
+  font-weight: 600;
+}
+
+.discover__group {
+  margin-top: 1.8rem;
+}
+
+.discover__group-head {
+  display: flex;
+  gap: 0.7rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.discover__group-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.discover__group-head span {
+  color: var(--discover-muted);
+  font-size: 0.82rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.discover__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.discover__grid li {
+  display: flex;
+  min-width: 0;
+}
+
+.discover__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.85rem;
+  align-items: center;
+  width: 100%;
+  min-height: 5.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--discover-line);
+  border-radius: 1.15rem;
+  background: var(--discover-card);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--discover-ink) 4%, transparent);
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.discover__card:hover,
+.discover__card:focus-visible {
+  border-color: color-mix(in srgb, var(--discover-brand) 42%, transparent);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--discover-brand) 12%, transparent);
+  transform: translateY(-1px);
+}
+
+.discover__card:focus-visible {
+  outline: 2px solid var(--discover-brand);
+  outline-offset: 2px;
+}
+
+.discover__mark {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 2.7rem;
+  height: 2.7rem;
+  border-radius: 0.9rem;
+  background: color-mix(in srgb, var(--discover-brand) 12%, var(--discover-card));
+  color: var(--discover-brand);
+  font-size: 1.05rem;
+  font-weight: 750;
+}
+
+.discover__mark img {
+  width: 100%;
+  height: 100%;
+  padding: 0.2rem;
+  border-radius: inherit;
+  background: #fff;
+  object-fit: contain;
+}
+
+.discover__card-copy {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.discover__card-copy strong {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discover__card-copy span,
+.discover__card-copy em {
+  overflow: hidden;
+  color: var(--discover-muted);
+  font-size: 0.84rem;
+  font-style: normal;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.discover__open {
+  color: var(--discover-brand);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
+.discover__owner {
+  margin: 2rem 0 0;
+  color: var(--discover-muted);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.discover__owner a {
+  color: var(--discover-brand);
+  font-weight: 750;
+}
+
+.discover__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 46rem) {
+  .discover__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .discover__card-copy strong,
+  .discover__card-copy span,
+  .discover__card-copy em {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .discover__card {
+    transition: none;
+  }
+
+  .discover__card:hover,
+  .discover__card:focus-visible {
+    transform: none;
+  }
+}

@@ -14,14 +14,32 @@ function GoogleMark() {
   );
 }
 
-function loadGisScript() {
+function loadGisScript(signal) {
   if (typeof window === 'undefined') return Promise.reject(new Error('no window'));
   if (window.google?.accounts?.id) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const existing = document.querySelector('script[data-google-gis]');
     if (existing) {
-      existing.addEventListener('load', () => resolve());
-      existing.addEventListener('error', () => reject(new Error('GIS load failed')));
+      const onLoad = () => {
+        existing.removeEventListener('load', onLoad);
+        existing.removeEventListener('error', onError);
+        signal?.removeEventListener('abort', onAbort);
+        resolve();
+      };
+      const onError = () => {
+        existing.removeEventListener('load', onLoad);
+        existing.removeEventListener('error', onError);
+        signal?.removeEventListener('abort', onAbort);
+        reject(new Error('GIS load failed'));
+      };
+      const onAbort = () => {
+        existing.removeEventListener('load', onLoad);
+        existing.removeEventListener('error', onError);
+        reject(new Error('GIS load aborted'));
+      };
+      existing.addEventListener('load', onLoad);
+      existing.addEventListener('error', onError);
+      signal?.addEventListener('abort', onAbort, { once: true });
       return;
     }
     const script = document.createElement('script');
@@ -68,15 +86,17 @@ export default function GoogleAuthButton({
   useEffect(() => {
     if (!CLIENT_ID) return undefined;
     let cancelled = false;
+    const abort = new AbortController();
 
     void (async () => {
       try {
-        await loadGisScript();
+        await loadGisScript(abort.signal);
         if (cancelled || !window.google?.accounts?.id) return;
 
         window.google.accounts.id.initialize({
           client_id: CLIENT_ID,
           callback: (response) => {
+            if (cancelled) return;
             setBusy(false);
             const token = response?.credential;
             if (!token) {
@@ -110,6 +130,7 @@ export default function GoogleAuthButton({
 
     return () => {
       cancelled = true;
+      abort.abort();
     };
   }, []);
 
@@ -155,9 +176,11 @@ export default function GoogleAuthButton({
 
   return (
     <div className="google-auth">
-      {label ? <p className="google-auth__or">{label}</p> : (
+      {label === undefined ? (
         <p className="google-auth__or">ili</p>
-      )}
+      ) : label ? (
+        <p className="google-auth__or">{label}</p>
+      ) : null}
       {shown.map((item, index) => (
         <div key={item} className="google-auth__row">
           {index > 0 ? <p className="google-auth__or">ili</p> : null}

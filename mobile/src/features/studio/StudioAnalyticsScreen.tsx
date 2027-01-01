@@ -168,7 +168,7 @@ export default function StudioAnalyticsScreen({
     setUsingLocalFixtures(false);
     if (!tenantId) {
       setLoading(false);
-      setError('Studio još nije učitan.');
+      setError('Poslovanje još nije učitano.');
       return;
     }
 

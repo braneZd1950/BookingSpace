@@ -24,6 +24,44 @@ const emptyForm = {
   membershipRequired: true,
 };
 
+const emptyCourt = { ...emptyForm, name: '', capacity: '1', membershipRequired: false };
+
+const courtCopy = {
+  title: 'Sportski tereni',
+  intro: 'Svaki teren dodajte samo jednom. Odredite trajanje i cijenu najma cijelog terena po terminu.',
+  add: 'Dodajte teren',
+  create: 'Novi teren',
+  edit: 'Uredi teren',
+  name: 'Naziv terena',
+  nameExample: 'npr. Teniski teren 1',
+  descriptionExample: 'npr. Zemljana podloga, rasvjeta uključena u cijenu',
+  pricing: 'Cijena i trajanje najma',
+  price: 'Cijena po terminu (EUR)',
+  submit: 'Dodaj teren',
+  active: 'Aktivni',
+  all: 'Svi',
+  empty: 'Još nema terena',
+  hint: 'Dodajte prvi teren kako bi klijenti mogli rezervirati slobodne termine.',
+};
+
+const serviceCopy = {
+  title: 'Usluge',
+  intro: 'Naziv, cijena, trajanje i kapacitet — aktivne usluge i cijenik vide se na početnoj stranici.',
+  add: 'Dodajte uslugu',
+  create: 'Nova usluga',
+  edit: 'Uredi uslugu',
+  name: 'Naziv usluge',
+  nameExample: 'npr. Personalni trening',
+  descriptionExample: 'npr. Trening jedan na jedan',
+  pricing: 'Cijena, trajanje i kapacitet',
+  price: 'Cijena (EUR)',
+  submit: 'Dodaj uslugu',
+  active: 'Aktivne',
+  all: 'Sve',
+  empty: 'Još nema usluga',
+  hint: 'Dodajte prvu uslugu da članovi mogu rezervirati termine.',
+};
+
 function formatListPrice(price) {
   const value = Number(price);
   if (!Number.isFinite(value) || value <= 0) return '';
@@ -48,6 +86,8 @@ function Shell({ children }) {
 
 export default function ServicesPage() {
   const { studio } = useOutletContext();
+  const isCourt = studio?.niche === 'courts';
+  const copy = isCourt ? courtCopy : serviceCopy;
   const tenantId = String(studio?.id || '');
   const ready = REAL_ID.test(tenantId);
   const { data, isLoading, isError } = useListServicesQuery(tenantId, { skip: !ready });
@@ -82,7 +122,7 @@ export default function ServicesPage() {
 
   function openCreate() {
     setEditingId(null);
-    setForm(emptyForm);
+    setForm(isCourt ? emptyCourt : emptyForm);
     setFormError('');
     setNotice('');
     setOpen(true);
@@ -123,15 +163,15 @@ export default function ServicesPage() {
     event.preventDefault();
     setFormError('');
     if (!ready) {
-      setFormError('Studio još nije u bazi.');
+      setFormError('Poslovanje još nije u bazi.');
       return;
     }
     if (!form.name.trim()) {
-      setFormError('Upišite naziv usluge.');
+      setFormError(isCourt ? 'Upišite naziv terena.' : 'Upišite naziv usluge.');
       return;
     }
     const durationMinutes = Number(form.duration);
-    const capacity = Number(form.capacity);
+    const capacity = isCourt ? 1 : Number(form.capacity);
     const cancellationWindowMinutes = Number(form.cancelWindow);
     const priceRaw = String(form.price || '').trim().replace(',', '.');
     const price = priceRaw === '' ? 0 : Number(priceRaw);
@@ -166,10 +206,10 @@ export default function ServicesPage() {
     try {
       if (editingId) {
         await updateService({ serviceId: editingId, body }).unwrap();
-        setNotice('Usluga je spremljena.');
+        setNotice(isCourt ? 'Teren je spremljen.' : 'Usluga je spremljena.');
       } else {
         await createService({ tenantId, body }).unwrap();
-        setNotice('Usluga je dodana.');
+        setNotice(isCourt ? 'Teren je dodan.' : 'Usluga je dodana.');
         setFilter('active');
       }
       closeModal();
@@ -178,7 +218,7 @@ export default function ServicesPage() {
         setFormError('Poslužitelj nije dostupan.');
         return;
       }
-      setFormError('Usluga nije spremljena. Provjerite podatke i pokušajte ponovno.');
+      setFormError('Podaci nisu spremljeni. Provjerite unos i pokušajte ponovno.');
     }
   }
 
@@ -191,17 +231,13 @@ export default function ServicesPage() {
         serviceId: item.id,
         body: { active: nextActive },
       }).unwrap();
-      setNotice(
-        nextActive
-          ? `${item.name || 'Usluga'} je ponovno aktivna.`
-          : `${item.name || 'Usluga'} je deaktivirana.`,
-      );
+      setNotice(`${item.name} — ${nextActive ? 'ponovno aktivirano' : 'deaktivirano'}.`);
     } catch (failure) {
       if (failure?.status === 'FETCH_ERROR') {
         setActionError('Poslužitelj nije dostupan.');
         return;
       }
-      setActionError('Status usluge nije promijenjen.');
+      setActionError('Status nije promijenjen.');
     } finally {
       setBusyId('');
     }
@@ -211,8 +247,8 @@ export default function ServicesPage() {
     return (
       <Shell>
         <p className="services__eyebrow">Ponuda</p>
-        <h1>Usluge</h1>
-        <p className="services__lede">Studio još nije u bazi.</p>
+        <h1>{copy.title}</h1>
+        <p className="services__lede">Poslovanje još nije u bazi.</p>
       </Shell>
     );
   }
@@ -222,23 +258,21 @@ export default function ServicesPage() {
       <header className="services__head">
         <div>
           <p className="services__eyebrow">Ponuda</p>
-          <h1>Usluge</h1>
-          <p className="services__lede">
-            Naziv, cijena, trajanje i kapacitet — aktivne usluge i cijenik vide se na početnoj stranici.
-          </p>
+          <h1>{copy.title}</h1>
+          <p className="services__lede">{copy.intro}</p>
         </div>
         <button className="services__primary" type="button" onClick={openCreate}>
-          Dodajte uslugu
+          {copy.add}
         </button>
       </header>
 
-      <div className="services__stats" aria-label="Sažetak usluga">
+      <div className="services__stats" aria-label={copy.title}>
         <article>
-          <span>Aktivne</span>
+          <span>{copy.active}</span>
           <strong>{activeServices.length}</strong>
         </article>
         <article>
-          <span>Sve</span>
+          <span>{copy.all}</span>
           <strong>{services.length}</strong>
         </article>
       </div>
@@ -264,7 +298,7 @@ export default function ServicesPage() {
                   {editingId ? 'Izmjena' : 'Nova stavka'}
                 </p>
                 <h2 id="services-modal-title">
-                  {editingId ? 'Uredi uslugu' : 'Nova usluga'}
+                  {editingId ? copy.edit : copy.create}
                 </h2>
               </div>
               <button
@@ -279,14 +313,14 @@ export default function ServicesPage() {
 
             <div className="services__sheet-body">
               <label className="services__field">
-                <span>Naziv usluge</span>
+                <span>{copy.name}</span>
                 <input
                   value={form.name}
                   onChange={(event) => setForm((current) => ({
                     ...current,
                     name: event.target.value,
                   }))}
-                  placeholder="npr. Personalni trening"
+                  placeholder={copy.nameExample}
                   autoFocus
                 />
               </label>
@@ -298,15 +332,15 @@ export default function ServicesPage() {
                     ...current,
                     description: event.target.value,
                   }))}
-                  placeholder="npr. Trening jedan na jedan"
+                  placeholder={copy.descriptionExample}
                   rows={3}
                 />
               </label>
 
               <fieldset className="services__block">
-                <legend>Cijena, trajanje i kapacitet</legend>
+                <legend>{copy.pricing}</legend>
                 <label className="services__field">
-                  <span>Cijena (EUR)</span>
+                  <span>{copy.price}</span>
                   <input
                     inputMode="decimal"
                     value={form.price}
@@ -317,7 +351,7 @@ export default function ServicesPage() {
                     placeholder="npr. 25 — prazno = bez javne cijene"
                   />
                 </label>
-                <div className="services__pair">
+                <div className={isCourt ? undefined : 'services__pair'}>
                   <label className="services__field">
                     <span>Trajanje (min)</span>
                     <input
@@ -329,17 +363,19 @@ export default function ServicesPage() {
                       }))}
                     />
                   </label>
-                  <label className="services__field">
-                    <span>Kapacitet</span>
-                    <input
-                      inputMode="numeric"
-                      value={form.capacity}
-                      onChange={(event) => setForm((current) => ({
-                        ...current,
-                        capacity: event.target.value,
-                      }))}
-                    />
-                  </label>
+                  {!isCourt && (
+                    <label className="services__field">
+                      <span>Kapacitet</span>
+                      <input
+                        inputMode="numeric"
+                        value={form.capacity}
+                        onChange={(event) => setForm((current) => ({
+                          ...current,
+                          capacity: event.target.value,
+                        }))}
+                      />
+                    </label>
+                  )}
                 </div>
                 <div className="services__segment" role="group" aria-label="Brzo trajanje">
                   <p>Trajanje</p>
@@ -359,7 +395,7 @@ export default function ServicesPage() {
                     ))}
                   </div>
                 </div>
-                <div className="services__segment" role="group" aria-label="Brzi kapacitet">
+                {!isCourt && <div className="services__segment" role="group" aria-label="Brzi kapacitet">
                   <p>Mjesta</p>
                   <div>
                     {CAPACITY_PRESETS.map((value) => (
@@ -376,7 +412,7 @@ export default function ServicesPage() {
                       </button>
                     ))}
                   </div>
-                </div>
+                </div>}
               </fieldset>
 
               <fieldset className="services__block">
@@ -442,7 +478,7 @@ export default function ServicesPage() {
                 Odustani
               </button>
               <button className="services__primary" type="submit" disabled={creating}>
-                {creating ? 'Spremamo…' : editingId ? 'Spremi izmjene' : 'Dodaj uslugu'}
+                {creating ? 'Spremamo…' : editingId ? 'Spremi izmjene' : copy.submit}
               </button>
             </div>
           </form>
@@ -452,26 +488,26 @@ export default function ServicesPage() {
       <div className="services__toolbar">
         <FilterTabBar
           className="services__filters"
-          aria-label="Filter usluga"
+          aria-label={isCourt ? 'Filter terena' : 'Filter usluga'}
           value={filter}
           onChange={setFilter}
           options={[
-            ['active', `Aktivne (${activeServices.length})`],
-            ['all', `Sve (${services.length})`],
+            ['active', `${copy.active} (${activeServices.length})`],
+            ['all', `${copy.all} (${services.length})`],
           ]}
         />
       </div>
 
-      {isLoading ? <p className="services__lede">Učitavamo usluge…</p> : null}
-      {isError ? <p className="services__error">Usluge se nisu učitale.</p> : null}
+      {isLoading ? <p className="services__lede">Učitavamo ponudu…</p> : null}
+      {isError ? <p className="services__error">Ponuda se nije učitala.</p> : null}
 
       {!isLoading && !isError && visible.length === 0 ? (
         <article className="services__empty">
           <p className="services__kicker">Popis</p>
-          <h2>Još nema usluga</h2>
-          <p>Dodajte prvu uslugu da članovi mogu rezervirati termine.</p>
+          <h2>{copy.empty}</h2>
+          <p>{copy.hint}</p>
           <button className="services__primary" type="button" onClick={openCreate}>
-            Dodajte uslugu
+            {copy.add}
           </button>
         </article>
       ) : null}
@@ -498,9 +534,8 @@ export default function ServicesPage() {
                     {priceLabel ? `${priceLabel} · ` : ''}
                     {item.durationMinutes || '—'}
                     {' '}
-                    min · max
-                    {' '}
-                    {item.capacity || '—'}
+                    min
+                    {!isCourt && ` · max ${item.capacity || '—'}`}
                     {item.membershipRequired ? ' · članarina' : ''}
                   </p>
                   <p className="services__meta">

@@ -1,14 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useConfirmEmailChangeMutation } from '../../api/authApi.js';
 import { SeoNoIndex } from '../../components/SeoHead.jsx';
 import './RegisterPage.scss';
 
-const TOKEN_KEY = 'bookingspace.token';
-
 export default function ConfirmEmailPage() {
   const [params] = useSearchParams();
-  const token = useMemo(() => (params.get('token') || '').trim(), [params]);
+  const [token] = useState(() => (params.get('token') || '').trim());
   const navigate = useNavigate();
   const [confirmEmail, { isLoading }] = useConfirmEmailChangeMutation();
   const [error, setError] = useState('');
@@ -16,15 +14,13 @@ export default function ConfirmEmailPage() {
 
   useEffect(() => {
     if (!token) return undefined;
+    window.history.replaceState({}, '', '/potvrda-emaila');
     let cancelled = false;
     void (async () => {
       setError('');
       try {
-        const result = await confirmEmail({ token }).unwrap();
+        await confirmEmail({ token }).unwrap();
         if (cancelled) return;
-        if (result?.token) {
-          localStorage.setItem(TOKEN_KEY, result.token);
-        }
         setDone(true);
       } catch (failure) {
         if (cancelled) return;
@@ -65,7 +61,7 @@ export default function ConfirmEmailPage() {
         <SeoNoIndex title="Potvrda e-pošte — Blizari" />
         <h1>E-pošta je potvrđena.</h1>
         <p className="register__lead">
-          Nova adresa je spremljena na vaš Blizari račun.
+          Račun je spreman. Prijavite se ako još niste prijavljeni.
         </p>
         <button
           className="register__submit"

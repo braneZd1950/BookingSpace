@@ -53,7 +53,7 @@ type TabId =
   | 'billing'
   | 'notifications';
 
-type HourKey = 'week' | 'saturday' | 'sunday' | 'holidays';
+type HourKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' | 'holidays';
 type HourRow = { works: boolean; from: string; to: string };
 type HoursState = Record<HourKey, HourRow>;
 
@@ -91,17 +91,17 @@ const EMAIL_PREFS: { key: PrefKey; label: string; note: string }[] = [
 ];
 
 const PUSH_PREFS: { key: PrefKey; label: string; note: string }[] = [
-  { key: 'bookingPush', label: 'Nova rezervacija', note: 'Push na uređaj' },
-  { key: 'cancelPush', label: 'Otkaz', note: 'Push kad se termin otkaže' },
-  { key: 'memberPush', label: 'Novi član', note: 'Push o članarinama' },
-  { key: 'reminderPush', label: 'Podsjetnici', note: 'Prije nadolazećih termina' },
+  { key: 'bookingPush', label: 'Nova rezervacija', note: 'Obavijest kada klijent rezervira termin.' },
+  { key: 'cancelPush', label: 'Otkazana rezervacija', note: 'Obavijest kada klijent otkaže termin.' },
+  { key: 'memberPush', label: 'Promjena članarine', note: 'Obavijest kada dodate novog člana ili obnovite članarinu.' },
+  { key: 'reminderPush', label: 'Podsjetnik prije termina', note: 'Obavijest prije početka termina ili treninga (uskoro dostupno).' },
 ];
 
 const TAB_LEAD: Record<TabId, string> = {
   business: 'Naziv, kontakt, radno vrijeme i rok otkaza.',
   account: 'Podaci za prijavu i OIB za buduću naplatu.',
   security: 'Lozinka i sesija na ovom uređaju.',
-  privacy: 'Kako se koriste podaci vašeg studija.',
+  privacy: 'Kako se koriste podaci vašeg poslovanja.',
   billing: 'Trenutačno potpuno besplatno.',
   notifications: 'E-pošta i push o rezervacijama i članovima.',
 };
@@ -122,6 +122,7 @@ export default function StudioSettingsScreen({
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [isCourt, setIsCourt] = useState(false);
 
   const [name, setName] = useState(studioName || '');
   const [email, setEmail] = useState('');
@@ -131,7 +132,7 @@ export default function StudioSettingsScreen({
   const [description, setDescription] = useState('');
   const [oib, setOib] = useState('');
   const [cancelWindow, setCancelWindow] = useState('60');
-  const [hours, setHours] = useState<HoursState>({ ...fallbackHours } as HoursState);
+  const [hours, setHours] = useState<HoursState>({ ...fallbackHours });
 
   const [accountName, setAccountName] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
@@ -163,6 +164,7 @@ export default function StudioSettingsScreen({
         (item: { role?: string }) => item.role === 'BUSINESS_OWNER',
       );
       const tenant = owned?.tenant;
+      setIsCourt(tenant?.niche === 'courts');
       if (tenant) {
         setName(tenant.name || studioName || '');
         setEmail(tenant.email || '');
@@ -189,7 +191,14 @@ export default function StudioSettingsScreen({
   }, [tenantId, studioName]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      await load();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   function changeHours(key: HourKey, patch: Partial<HourRow>) {
@@ -207,11 +216,11 @@ export default function StudioSettingsScreen({
 
   async function saveBusiness() {
     if (!tenantId) {
-      setError('Studio još nije učitan.');
+      setError('Poslovanje još nije učitano.');
       return;
     }
     if (!name.trim()) {
-      setError('Upišite naziv studija.');
+      setError('Upišite naziv poslovanja.');
       return;
     }
     const hoursWrong = hourRows.some(([key]) => {
@@ -240,9 +249,9 @@ export default function StudioSettingsScreen({
         },
       });
       const windowMinutes = Number(cancelWindow) || 60;
-      if (serviceId) {
+      if (!isCourt && serviceId) {
         await updateService(serviceId, { cancellationWindowMinutes: windowMinutes });
-      } else {
+      } else if (!isCourt) {
         const created = await createService(tenantId, {
           name: 'Termin',
           durationMinutes: 60,
@@ -261,7 +270,7 @@ export default function StudioSettingsScreen({
         address: address.trim(),
         city: city.trim(),
       });
-      setNotice('Podaci poslovanja i rok otkaza su spremljeni.');
+      setNotice(isCourt ? 'Podaci poslovanja su spremljeni.' : 'Podaci poslovanja i rok otkaza su spremljeni.');
     } catch {
       setError('Poslovanje nije spremljeno.');
     } finally {
@@ -351,7 +360,7 @@ export default function StudioSettingsScreen({
     setError('');
     setNotice('');
     try {
-      await updateMe({ notificationPrefs: prefs });
+      await updateMe({ notificationPrefs: { ...prefs, reminderPush: false } });
       setNotice('Obavijesti su spremljene.');
     } catch {
       setError('Obavijesti nisu spremljene.');
@@ -411,7 +420,8 @@ export default function StudioSettingsScreen({
                   style={ui.input}
                   value={name}
                   onChangeText={setName}
-                  placeholder="Naziv studija"
+                  placeholder="Naziv poslovanja"
+                  accessibilityLabel="Naziv poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -421,6 +431,7 @@ export default function StudioSettingsScreen({
                   value={description}
                   onChangeText={setDescription}
                   placeholder="Što članovi trebaju znati"
+                  accessibilityLabel="Kratki opis"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   multiline
                 />
@@ -431,6 +442,7 @@ export default function StudioSettingsScreen({
                   value={phone}
                   onChangeText={setPhone}
                   placeholder="Kontakt telefon"
+                  accessibilityLabel="Kontakt telefon"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="phone-pad"
                 />
@@ -440,7 +452,8 @@ export default function StudioSettingsScreen({
                   style={ui.input}
                   value={email}
                   onChangeText={setEmail}
-                  placeholder="studio@primjer.hr"
+                  placeholder="posao@primjer.hr"
+                  accessibilityLabel="E-pošta poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -452,6 +465,7 @@ export default function StudioSettingsScreen({
                   value={address}
                   onChangeText={setAddress}
                   placeholder="Ulica i broj"
+                  accessibilityLabel="Adresa"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -461,6 +475,7 @@ export default function StudioSettingsScreen({
                   value={city}
                   onChangeText={setCity}
                   placeholder="Grad"
+                  accessibilityLabel="Grad poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -515,6 +530,10 @@ export default function StudioSettingsScreen({
               })}
 
               <Text style={styles.sectionTitle}>Otkazivanje termina</Text>
+              {isCourt ? (
+                <Text style={styles.hint}>Rok otkazivanja uređujete za svaki teren zasebno na webu u odjeljku Tereni.</Text>
+              ) : (
+              <>
               <Text style={styles.hint}>
                 Članovi ovo vide na Termini. Unutar roka otkaz ne troši dolazak.
               </Text>
@@ -541,9 +560,11 @@ export default function StudioSettingsScreen({
               <Text style={styles.hint}>
                 Trenutačno: {formatCancellationWindow(Number(cancelWindow))}
               </Text>
+              </>
+              )}
 
               <SaveButton
-                label="Spremite poslovanje"
+                label="Spremite postavke"
                 saving={saving}
                 onPress={saveBusiness}
               />
@@ -558,6 +579,7 @@ export default function StudioSettingsScreen({
                   value={accountName}
                   onChangeText={setAccountName}
                   placeholder="Vaše ime"
+                  accessibilityLabel="Ime i prezime"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -567,6 +589,7 @@ export default function StudioSettingsScreen({
                   value={accountPhone}
                   onChangeText={setAccountPhone}
                   placeholder="Telefon računa"
+                  accessibilityLabel="Telefon računa"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="phone-pad"
                 />
@@ -577,17 +600,19 @@ export default function StudioSettingsScreen({
                   value={accountEmail}
                   onChangeText={setAccountEmail}
                   placeholder="email@primjer.hr"
+                  accessibilityLabel="E-pošta računa"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="email-address"
                   autoCapitalize="none"
                 />
               </Field>
-              <Field label="Adresa studija">
+              <Field label="Adresa poslovanja">
                 <TextInput
                   style={ui.input}
                   value={address}
                   onChangeText={setAddress}
                   placeholder="Ulica i broj"
+                  accessibilityLabel="Adresa poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -597,6 +622,7 @@ export default function StudioSettingsScreen({
                   value={city}
                   onChangeText={setCity}
                   placeholder="Grad"
+                  accessibilityLabel="Grad"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -606,6 +632,7 @@ export default function StudioSettingsScreen({
                   value={oib}
                   onChangeText={(value) => setOib(value.replace(/\D/g, '').slice(0, 11))}
                   placeholder="11 znamenki (opcionalno)"
+                  accessibilityLabel="OIB"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="number-pad"
                   maxLength={11}
@@ -630,6 +657,7 @@ export default function StudioSettingsScreen({
                   value={currentPassword}
                   onChangeText={setCurrentPassword}
                   placeholder="••••••••"
+                  accessibilityLabel="Trenutna lozinka"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />
@@ -639,7 +667,8 @@ export default function StudioSettingsScreen({
                   style={ui.input}
                   value={newPassword}
                   onChangeText={setNewPassword}
-                  placeholder="10+ znakova, veliko/malo/broj/simbol"
+                  placeholder="Najmanje 8 znakova, veliko slovo i broj"
+                  accessibilityLabel="Nova lozinka"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />
@@ -650,6 +679,7 @@ export default function StudioSettingsScreen({
                   value={again}
                   onChangeText={setAgain}
                   placeholder="Ponovite lozinku"
+                  accessibilityLabel="Ponovite lozinku"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />
@@ -690,12 +720,12 @@ export default function StudioSettingsScreen({
 
           {tab === 'privacy' ? (
             <View style={styles.form}>
-              <Text style={styles.sectionTitle}>Podaci studija</Text>
+              <Text style={styles.sectionTitle}>Podaci pružatelja usluga</Text>
               <Text style={styles.privacyLead}>
-                Kako se koriste podaci vašeg studija
+                Kako se koriste podaci vašeg poslovanja
               </Text>
               <Text style={styles.bodyCopy}>
-                Podaci o studiju, članovima i rezervacijama vezani su uz vaš prostor
+                Podaci o poslovanju, članovima i rezervacijama vezani su uz vaš prostor
                 i koriste se isključivo za rad aplikacije — prijave, termine i
                 komunikaciju s članovima.
               </Text>
@@ -706,7 +736,7 @@ export default function StudioSettingsScreen({
                 },
                 {
                   title: 'Javno je samo ono što želite.',
-                  body: 'Kontakt i radno vrijeme prikazuju se na javnoj stranici studija.',
+                  body: 'Kontakt i radno vrijeme prikazuju se na javnoj stranici pružatelja usluga.',
                 },
                 {
                   title: 'Lozinke su zaštićene.',
@@ -720,7 +750,7 @@ export default function StudioSettingsScreen({
               ))}
               <Text style={styles.sectionTitle}>Pravila platforme</Text>
               <Text style={styles.bodyCopy}>
-                Detaljna pravila svog studija uređujete na webu. Ovdje su osnovna
+                Detaljna pravila pružatelja usluga uređujete na webu. Ovdje su osnovna
                 pravila platforme.
               </Text>
               <AuthLegalStrip />
@@ -731,14 +761,14 @@ export default function StudioSettingsScreen({
             <View style={styles.form}>
               <View style={styles.planCard}>
                 <View style={styles.planPill}>
-                  <Text style={styles.planPillLabel}>Besplatno</Text>
+                  <Text style={styles.planPillLabel}>Test</Text>
                 </View>
                 <View style={styles.planCopy}>
-                  <Text style={styles.planEyebrow}>Pilot</Text>
-                  <Text style={styles.planName}>Trenutačno potpuno besplatno</Text>
+                  <Text style={styles.planEyebrow}>Test</Text>
+                  <Text style={styles.planName}>Testna verzija aplikacije</Text>
                   <Text style={styles.hint}>
-                    Aplikacija je u pilotu i sve njezine funkcionalnosti dostupne
-                    su bez naplate. Naplata se za sada ne uvodi.
+                    Ovo je samo testna verzija aplikacije. Online plaćanje za
+                    poslovne partnere i za aplikaciju trenutačno nije dostupno.
                   </Text>
                 </View>
               </View>
@@ -756,7 +786,7 @@ export default function StudioSettingsScreen({
               ))}
 
               <Text style={styles.sectionTitle}>Što još gradimo</Text>
-              <Text style={styles.privacyLead}>Online plaćanje dolazi kasnije</Text>
+              <Text style={styles.privacyLead}>Online plaćanje nije dostupno</Text>
               <Text style={styles.bodyCopy}>
                 Online plaćanje je u izradi. Čim bude spremno, obavijestit ćemo vas.
               </Text>
@@ -787,14 +817,17 @@ export default function StudioSettingsScreen({
                   }
                 />
               ))}
-              <Text style={styles.sectionTitle}>Push</Text>
-              <Text style={styles.hint}>Obavijesti na ovom uređaju.</Text>
+              <Text style={styles.sectionTitle}>Push obavijesti na uređaju</Text>
+              <Text style={styles.hint}>
+                Odaberite koje vrste obavijesti želite primati. Uključivanje na uređaju vrijedi samo za ovaj uređaj.
+              </Text>
               {PUSH_PREFS.map((item) => (
                 <PrefRow
                   key={item.key}
                   label={item.label}
                   note={item.note}
-                  on={prefs[item.key]}
+                  on={item.key === 'reminderPush' ? false : prefs[item.key]}
+                  disabled={item.key === 'reminderPush'}
                   onToggle={() =>
                     setPrefs((current) => ({
                       ...current,
@@ -804,7 +837,7 @@ export default function StudioSettingsScreen({
                 />
               ))}
               <SaveButton
-                label="Spremite obavijesti"
+                label="Spremi postavke obavijesti"
                 saving={saving}
                 onPress={savePrefs}
               />
@@ -862,16 +895,19 @@ function PrefRow({
   note,
   on,
   onToggle,
+  disabled = false,
 }: {
   label: string;
   note: string;
   on: boolean;
   onToggle: () => void;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
-      onPress={onToggle}
-      style={({ pressed }) => [styles.prefRow, pressed && ui.pressed]}
+      onPress={disabled ? undefined : onToggle}
+      disabled={disabled}
+      style={({ pressed }) => [styles.prefRow, pressed && !disabled && ui.pressed, disabled && styles.prefRowDisabled]}
     >
       <View style={[ui.checkbox, on && ui.checkboxOn]}>
         {on ? <Ionicons name="checkmark" size={14} color="#042F2E" /> : null}
@@ -1067,6 +1103,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: 10,
     paddingVertical: 8,
+  },
+  prefRowDisabled: {
+    opacity: 0.55,
   },
   prefCopy: { flex: 1, gap: 2 },
   prefNote: {

@@ -2,6 +2,7 @@ import { api } from '../api/api.js';
 import { retainLocalConsentAfterLogout } from './consent.js';
 import { revokeServerSession } from './revokeSession.js';
 import { STUDIO_KEY } from './studio.js';
+import { disableWebPush } from './push.js';
 import { applyPublicLightTheme } from './uiTheme.js';
 
 const TOKEN_KEY = 'bookingspace.token';
@@ -16,6 +17,11 @@ const SESSION_KEY = 'bookingspace.session';
  * @param {{ dispatch?: Function, revoke?: boolean }} [options]
  */
 export async function clearSession({ dispatch, revoke = true } = {}) {
+  try {
+    await disableWebPush();
+  } catch {
+    // Logout must continue even if the browser push subscription cannot be removed.
+  }
   if (revoke) await revokeServerSession();
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(SESSION_KEY);

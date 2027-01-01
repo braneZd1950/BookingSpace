@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGoogleAuthMutation } from '../../api/authApi.js';
 import { useLazyMyTenantsQuery } from '../../api/tenantApi.js';
@@ -6,6 +6,7 @@ import BrandWordmark from '../../components/BrandWordmark.jsx';
 import GoogleAuthButton from '../../components/GoogleAuthButton.jsx';
 import ScrollReveal from '../../components/ScrollReveal.jsx';
 import { SeoNoIndex } from '../../components/SeoHead.jsx';
+import { customerBrowsePath } from '../../lib/customerBrowsePath.js';
 import { loadStudio, saveStudio } from '../../lib/studio.js';
 import { studioFromTenant } from '../owner/studioSync.js';
 import BusinessSignupForm from './BusinessSignupForm.jsx';
@@ -25,6 +26,11 @@ export default function RegisterPage() {
   const [loadMine] = useLazyMyTenantsQuery();
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    const browsePath = customerBrowsePath();
+    if (browsePath) navigate(browsePath, { replace: true });
+  }, [navigate]);
+
   async function onGoogleCredential(idToken, intent = 'register') {
     setError('');
     try {
@@ -33,7 +39,7 @@ export default function RegisterPage() {
         name: result.user.name,
         email: result.user.email,
         role: result.user.role,
-        detail: 'Račun studija je otvoren.',
+        detail: 'Račun pružatelja usluga je otvoren.',
       };
       localStorage.setItem(SESSION_KEY, JSON.stringify(nextSession));
       localStorage.setItem(TOKEN_KEY, result.token);
@@ -43,9 +49,10 @@ export default function RegisterPage() {
           const mine = await loadMine().unwrap();
           const owned = mine.tenants?.find((item) => item.role === 'BUSINESS_OWNER');
           if (owned?.tenant) {
-            saveStudio(studioFromTenant(owned.tenant, loadStudio() || {}));
+            const nextStudio = studioFromTenant(owned.tenant, loadStudio() || {});
+            saveStudio(nextStudio);
             window.dispatchEvent(new Event('studio-changed'));
-            navigate('/stranica', { replace: true });
+            navigate(nextStudio.guideDone ? '/stranica' : '/postavljanje', { replace: true });
             return;
           }
         } catch {
@@ -55,7 +62,7 @@ export default function RegisterPage() {
         return;
       }
 
-      navigate('/', { replace: true });
+      navigate('/otkrij', { replace: true });
     } catch (failure) {
       if (failure?.data?.code === 'GOOGLE_NOT_CONFIGURED') {
         setError('Google registracija nije uključena na poslužitelju.');
@@ -68,22 +75,22 @@ export default function RegisterPage() {
   const intro =
     path === 'civilian'
       ? {
-          kicker: 'Klijent',
+          kicker: 'Korisnik usluga',
           title: 'Otvorite korisnički račun.',
-          lead: 'Za pretraživanje i rezervacije kod partnera — studiji, igraonice, wellness i ostalo.',
+          lead: 'Za pretraživanje i rezervacije kod pružatelja usluga — igraonice, wellness, ordinacije i ostalo.',
         }
       : path === 'partner'
         ? {
             kicker: 'Vaše poslovanje',
             title: 'Postavite svoje poslovanje.',
             lead:
-              'U nekoliko jednostavnih koraka otvorite svoju stranicu za rezervacije. Unesite podatke o poslovanju, odaberite djelatnost i prilagodite izgled stranice. Sve možete promijeniti i kasnije.',
+              'Unesite osnovne podatke i otvorite račun. Djelatnost, izgled i objavu stranice dovršit ćete odmah nakon toga, korak po korak.',
           }
         : {
             kicker: 'Registracija',
             title: 'Kako se želite registrirati?',
             lead:
-              'Odaberite što vam odgovara. Klijenti rezerviraju termine kod partnera, a partneri postavljaju svoje poslovanje na Blizariju.',
+              'Odaberite što vam odgovara. Korisnici usluga rezerviraju termine kod pružatelja usluga, a pružatelji usluga postavljaju svoje poslovanje na Blizariju.',
           };
 
   const modeClass = path ? `register--${path}` : 'register--choose';
@@ -139,25 +146,25 @@ export default function RegisterPage() {
                 className="register__path"
                 onClick={() => setPath('civilian')}
               >
-                <span className="register__path-kicker">Klijent</span>
+                <span className="register__path-kicker">Korisnik usluga</span>
                 <span className="register__path-title">Želim rezervirati termine</span>
                 <span className="register__path-note">
-                  Račun za rezervacije kod partnera, bez otvaranja vlastitog prostora.
+                  Račun za rezervacije kod pružatelja usluga, bez otvaranja vlastitog prostora.
                 </span>
-                <span className="register__path-cta">Nastavi kao klijent</span>
+                <span className="register__path-cta">Nastavi kao korisnik usluga</span>
               </button>
               <button
                 type="button"
                 className="register__path"
                 onClick={() => setPath('partner')}
               >
-                <span className="register__path-kicker">Partner</span>
+                <span className="register__path-kicker">Pružatelj usluga</span>
                 <span className="register__path-title">Postavljam svoje poslovanje</span>
                 <span className="register__path-note">
                   Otvorite svoju stranicu, odaberite djelatnost i vodite rezervacije
                   sa svojim klijentima.
                 </span>
-                <span className="register__path-cta">Nastavi kao partner</span>
+                <span className="register__path-cta">Nastavi kao pružatelj usluga</span>
               </button>
             </ScrollReveal>
           ) : null}
@@ -168,15 +175,15 @@ export default function RegisterPage() {
                 <GoogleAuthButton
                   intent="register"
                   disabled={isLoading}
-                  label="Brzi početak"
+                  label=""
                   onCredential={onGoogleCredential}
                   onError={(message) => setError(message)}
                 />
                 {error ? <p className="register__google-error">{error}</p> : null}
                 <p className="register__google-note">
-                  Nakon registracije putem Googlea dovršit ćete postavljanje
-                  poslovanja, uključujući odabir djelatnosti. Možete se
-                  registrirati i ispunjavanjem obrasca u nastavku.
+                  Nakon registracije putem Googlea unijet ćete naziv poslovanja,
+                  zatim djelatnost i izgled stranice. Možete se registrirati i
+                  ispunjavanjem obrasca u nastavku.
                 </p>
               </div>
               <BusinessSignupForm className="register__desk" />

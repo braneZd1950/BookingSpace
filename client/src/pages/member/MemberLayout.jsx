@@ -28,6 +28,13 @@ function strokeIcon(paths, size = 18) {
   );
 }
 
+const IconDiscover = () => strokeIcon(
+  <>
+    <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth="2" />
+    <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="m14.8 9.2-1.7 4.1-4.1 1.7 1.7-4.1z" />
+  </>,
+);
+
 const IconHome = () => strokeIcon(
   <path fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5.2v-6.2H10.2V21H5a1 1 0 0 1-1-1v-9.5z" />,
 );
@@ -199,6 +206,7 @@ export default function MemberLayout() {
 
   const memberIcons = {
     home: IconHome,
+    discover: IconDiscover,
     slots: IconSlots,
     calendar: IconCalendar,
     online: IconPlay,

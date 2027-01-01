@@ -1,36 +1,18 @@
 import { expect, test } from './fixtures.js';
+import {
+  api,
+  apiHealthy,
+  injectSession,
+  registerUser,
+  acceptConsent,
+} from './helpers/liveApi.js';
 
 /**
- * Authenticated API-backed smoke — runs only when a live API is reachable
- * (local `npm start` on :4001 or CI with PW_API_URL).
+ * Authenticated API-backed smoke against the ephemeral e2e API.
  */
-const apiBase = (process.env.PW_API_URL || 'http://127.0.0.1:4001/api').replace(/\/$/, '');
-
-async function api(path, { method = 'GET', token, body } = {}) {
-  const headers = {};
-  if (body) headers['content-type'] = 'application/json';
-  if (token) headers.authorization = `Bearer ${token}`;
-  const res = await fetch(`${apiBase}${path}`, {
-    method,
-    headers: Object.keys(headers).length ? headers : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  const text = await res.text();
-  return { status: res.status, body: text ? JSON.parse(text) : null };
-}
-
-async function apiHealthy() {
-  try {
-    const res = await fetch(`${apiBase}/health`, { signal: AbortSignal.timeout(2000) });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
-
 test.describe('Owner + member API shell (live API)', () => {
   test.beforeEach(async () => {
-    test.skip(!(await apiHealthy()), `API not reachable at ${apiBase}`);
+    test.skip(!(await apiHealthy()), 'API not reachable');
   });
 
   test('register owner → create studio → open /stranica after login storage', async ({ page }) => {
@@ -38,17 +20,15 @@ test.describe('Owner + member API shell (live API)', () => {
     const email = `e2e-owner-${stamp}@example.com`;
     const password = 'SecurePass1!';
 
-    const reg = await api('/auth/register', {
-      method: 'POST',
-      body: { name: 'E2E Owner', email, password, role: 'BUSINESS_OWNER' },
+    const reg = await registerUser({
+      name: 'E2E Owner',
+      email,
+      password,
+      role: 'BUSINESS_OWNER',
     });
     expect(reg.status).toBe(201);
 
-    await api('/consent', {
-      method: 'POST',
-      token: reg.body.token,
-      body: { action: 'accept', version: '2026-10-13', source: 'settings' },
-    });
+    await acceptConsent(reg.body.token);
 
     const tenant = await api('/tenants', {
       method: 'POST',
@@ -57,16 +37,7 @@ test.describe('Owner + member API shell (live API)', () => {
     });
     expect(tenant.status).toBe(201);
 
-    await page.addInitScript(({ token, user }) => {
-      localStorage.setItem('bookingspace.token', token);
-      localStorage.setItem('bookingspace.session', JSON.stringify({
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      }));
-      sessionStorage.setItem('bookingspace.consentBannerDismissed', '1');
-    }, { token: reg.body.token, user: reg.body.user });
-
+    await injectSession(page, { token: reg.body.token, user: reg.body.user });
     await page.goto('/stranica');
     await expect(page).toHaveURL(/\/stranica/);
     await expect(page.getByRole('navigation', { name: 'Studio' }).getByRole('link', { name: 'Termini' })).toBeVisible();
@@ -78,16 +49,14 @@ test.describe('Owner + member API shell (live API)', () => {
     const ownerEmail = `e2e-own2-${stamp}@example.com`;
     const password = 'SecurePass1!';
 
-    const owner = await api('/auth/register', {
-      method: 'POST',
-      body: { name: 'E2E Own2', email: ownerEmail, password, role: 'BUSINESS_OWNER' },
+    const owner = await registerUser({
+      name: 'E2E Own2',
+      email: ownerEmail,
+      password,
+      role: 'BUSINESS_OWNER',
     });
     expect(owner.status).toBe(201);
-    await api('/consent', {
-      method: 'POST',
-      token: owner.body.token,
-      body: { action: 'accept', version: '2026-10-13', source: 'settings' },
-    });
+    await acceptConsent(owner.body.token);
 
     const tenant = await api('/tenants', {
       method: 'POST',
@@ -127,14 +96,11 @@ test.describe('Owner + member API shell (live API)', () => {
 
     const memberEmail = `e2e-mem-${stamp}@example.com`;
     const memberPassword = 'SecurePass1!';
-    const memberReg = await api('/auth/register', {
-      method: 'POST',
-      body: {
-        name: 'E2E Member',
-        email: memberEmail,
-        password: memberPassword,
-        role: 'CUSTOMER',
-      },
+    const memberReg = await registerUser({
+      name: 'E2E Member',
+      email: memberEmail,
+      password: memberPassword,
+      role: 'CUSTOMER',
     });
     expect(memberReg.status).toBe(201);
 
@@ -149,22 +115,8 @@ test.describe('Owner + member API shell (live API)', () => {
     });
     expect(invite.status).toBe(201);
 
-    await api('/consent', {
-      method: 'POST',
-      token: memberReg.body.token,
-      body: { action: 'accept', version: '2026-10-13', source: 'settings' },
-    });
-
-    await page.addInitScript(({ token, user }) => {
-      localStorage.setItem('bookingspace.token', token);
-      localStorage.setItem('bookingspace.session', JSON.stringify({
-        name: user.name,
-        email: user.email,
-        role: user.role,
-      }));
-      sessionStorage.setItem('bookingspace.consentBannerDismissed', '1');
-    }, { token: memberReg.body.token, user: memberReg.body.user });
-
+    await acceptConsent(memberReg.body.token);
+    await injectSession(page, { token: memberReg.body.token, user: memberReg.body.user });
     await page.goto(`/s/${slug}/termini`);
     await expect(page).toHaveURL(new RegExp(`/s/${slug}/termini`));
     await expect(page.getByText(/termin|uslug|raspored|rezerv/i).first()).toBeVisible();

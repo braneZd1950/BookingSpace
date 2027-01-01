@@ -11,7 +11,7 @@ import './PlatformUsersPage.scss';
 const roleLabel = {
   BUSINESS_OWNER: 'Vlasnik',
   CUSTOMER: 'Član',
-  STAFF: 'Osoblje studija',
+  STAFF: 'Osoblje pružatelja usluga',
   ADMIN: 'Super admin',
   PLATFORM_STAFF: 'Djelatnik platforme',
 };
@@ -27,8 +27,9 @@ export default function PlatformUsersPage() {
   const { me } = useOutletContext() || {};
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [page, setPage] = useState(1);
   const { data, isLoading, isError, isFetching } = useGetPlatformUsersQuery(
-    30,
+    { days: 30, page, limit: 50, q: query },
     PLATFORM_POLL.users,
   );
 
@@ -131,7 +132,7 @@ export default function PlatformUsersPage() {
                 sections: [{
                   title: 'Računi',
                   lead: `Ispisano ${users.length} zapisa.`,
-                  columns: ['Ime', 'E-pošta', 'Telefon', 'Uloga', 'Studiji', 'Vlasnik', 'Član', 'Prijave', 'Registriran'],
+                  columns: ['Ime', 'E-pošta', 'Telefon', 'Uloga', 'Pružatelji usluga', 'Vlasnik', 'Član', 'Prijave', 'Registriran'],
                   rows: users.map((item) => [
                     item.name || '—',
                     item.email || '—',
@@ -261,7 +262,7 @@ export default function PlatformUsersPage() {
 
                     <dl className="platform-users__meta">
                       <div>
-                        <dt>Studiji</dt>
+                        <dt>Pružatelji usluga</dt>
                         <dd>{formatCount(item.linkedStudios)}</dd>
                       </div>
                       <div>
@@ -282,6 +283,19 @@ export default function PlatformUsersPage() {
               })}
             </ul>
           )}
+          <p className="platform-shell__lede">
+            Stranica {data.page || page} · ukupno {data.total || users.length}
+            {' '}
+            <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Prethodna</button>
+            {' '}
+            <button
+              type="button"
+              disabled={(data.page || page) * (data.limit || 50) >= (data.total || 0)}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Sljedeća
+            </button>
+          </p>
         </section>
       </div>
     </main>

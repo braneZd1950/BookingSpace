@@ -115,8 +115,9 @@ export async function updatePlan(user, planId, input) {
 
 async function resolveCustomer(tenantId, input, session) {
   if (input.userId) {
-    // First-time membership may bind an existing app user, then ensureCustomerLink.
-    // Never allow elevating/linking platform operators by guessed ObjectId.
+    // ObjectId alone is not proof of identity. Bind only users already linked to this tenant.
+    const link = await bind(TenantUser.findOne({ tenantId, userId: input.userId }), session);
+    if (!link) throw new HttpError(404, 'Customer not found', { code: 'NOT_FOUND' });
     const user = await bind(
       User.findById(input.userId).select('_id name email phone role'),
       session,
@@ -129,10 +130,13 @@ async function resolveCustomer(tenantId, input, session) {
   }
 
   const existing = await bind(
-    User.findOne({ email: { $eq: String(input.customer.email) } }).select('_id name email phone'),
+    User.findOne({ email: { $eq: String(input.customer.email) } }).select('_id name email phone role'),
     session,
   );
   if (existing) {
+    if (existing.role === 'ADMIN' || existing.role === 'PLATFORM_STAFF') {
+      throw new HttpError(404, 'Customer not found', { code: 'NOT_FOUND' });
+    }
     return { user: existing, accountCreated: false, temporaryPassword: null };
   }
 
@@ -168,6 +172,16 @@ export async function activateMembership(actor, tenantId, input) {
   const created = await withTransaction(async (session) => {
     const resolved = await resolveCustomer(tenantId, input, session);
     const { user, accountCreated, temporaryPassword } = resolved;
+    const existingActive = await bind(Membership.findOne({
+      tenantId,
+      userId: user._id,
+      status: 'ACTIVE',
+    }), session);
+    if (existingActive) {
+      throw new HttpError(409, 'Customer already has an active membership', {
+        code: 'MEMBERSHIP_ACTIVE',
+      });
+    }
     await ensureCustomerLink(tenantId, user._id, session);
     const validFrom = input.validFrom || zonedNow(tenant.timezone || 'Europe/Zagreb').date;
     const validUntil = addDays(validFrom, plan.validityDays - 1);
@@ -182,17 +196,27 @@ export async function activateMembership(actor, tenantId, input) {
       note: input.note,
       createdBy: actor._id,
     }, session);
-    const membership = await createWithCode(Membership, 'MEM', {
-      tenantId,
-      userId: user._id,
-      membershipPlanId: plan._id,
-      paymentId: payment._id,
-      validFrom,
-      validUntil,
-      sessionsIncluded: plan.sessionsIncluded ?? null,
-      sessionsUsed: 0,
-      status: 'ACTIVE',
-    }, session);
+    let membership;
+    try {
+      membership = await createWithCode(Membership, 'MEM', {
+        tenantId,
+        userId: user._id,
+        membershipPlanId: plan._id,
+        paymentId: payment._id,
+        validFrom,
+        validUntil,
+        sessionsIncluded: plan.sessionsIncluded ?? null,
+        sessionsUsed: 0,
+        status: 'ACTIVE',
+      }, session);
+    } catch (error) {
+      if (error?.code === 11000) {
+        throw new HttpError(409, 'Customer already has an active membership', {
+          code: 'MEMBERSHIP_ACTIVE',
+        });
+      }
+      throw error;
+    }
     payment.membershipId = membership._id;
     await payment.save(sessionOptions(session));
     return {
@@ -270,10 +294,13 @@ export async function suspendMembership(user, membershipId) {
   } catch (error) {
     hideForbidden(error);
   }
-  if (membership.status !== 'ACTIVE') {
+  const suspended = await Membership.findOneAndUpdate(
+    { _id: membershipId, status: 'ACTIVE' },
+    { $set: { status: 'SUSPENDED' } },
+    { returnDocument: 'after' },
+  );
+  if (!suspended) {
     throw new HttpError(409, 'Membership cannot be suspended', { code: 'INVALID_STATE' });
   }
-  membership.status = 'SUSPENDED';
-  await membership.save();
-  return toMembership(membership);
+  return toMembership(suspended);
 }

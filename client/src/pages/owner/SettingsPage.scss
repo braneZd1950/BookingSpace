@@ -1149,7 +1149,7 @@
   letter-spacing: -0.015em;
 }
 
-.settings__toggles span {
+.settings__toggles li > div > span {
   display: block;
   margin-top: 0.22rem;
   color: color-mix(in srgb, var(--settings-ink) 68%, var(--bg));
@@ -1171,13 +1171,21 @@
 
 .settings__switch input {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
   opacity: 0;
+  cursor: pointer;
 }
 
 .settings__switch span {
   display: block;
   width: 100%;
   height: 100%;
+  margin: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--settings-ink) 18%, var(--line));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--settings-ink) 8%, transparent);
@@ -1187,13 +1195,14 @@
 .settings__switch span::after {
   content: '';
   position: absolute;
-  top: 0.2rem;
+  top: 50%;
   left: 0.2rem;
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 999px;
   background: var(--surface);
   box-shadow: 0 1px 4px color-mix(in srgb, #000 22%, transparent);
+  transform: translateY(-50%);
   transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1208,7 +1217,12 @@
 }
 
 .settings__switch input:checked + span::after {
-  transform: translateX(1.3rem);
+  transform: translate(1.3rem, -50%);
+}
+
+.settings__switch:has(input:disabled) {
+  cursor: default;
+  opacity: 0.55;
 }
 
 .settings__ok,
@@ -1409,7 +1423,7 @@
 :root[data-theme='dark'] .settings .settings__fine,
 :root[data-theme='dark'] .settings .settings__notify-kicker,
 :root[data-theme='dark'] .settings .settings__notify-meta span,
-:root[data-theme='dark'] .settings .settings__toggles span,
+:root[data-theme='dark'] .settings .settings__toggles li > div > span,
 :root[data-theme='dark'] .settings .settings__notify-foot .settings__fine {
   color: color-mix(in srgb, var(--fg) 88%, var(--bg));
 }
@@ -1481,7 +1495,7 @@
   :root:not([data-theme='light']) .settings .settings__fine,
   :root:not([data-theme='light']) .settings .settings__notify-kicker,
   :root:not([data-theme='light']) .settings .settings__notify-meta span,
-  :root:not([data-theme='light']) .settings .settings__toggles span,
+  :root:not([data-theme='light']) .settings .settings__toggles li > div > span,
   :root:not([data-theme='light']) .settings .settings__notify-foot .settings__fine {
     color: color-mix(in srgb, var(--fg) 88%, var(--bg));
   }

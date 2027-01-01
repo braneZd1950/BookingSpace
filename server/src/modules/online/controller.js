@@ -64,13 +64,18 @@ export async function play(req, res) {
 
 export async function media(req, res, next) {
   try {
-    const absolute = await streamWorkoutMedia(
+    const media = await streamWorkoutMedia(
       req.user || null,
       req.input.params.tenantId,
       req.input.params.workoutId,
       req.input.query?.m || req.query?.m,
     );
-    res.sendFile(absolute, (err) => {
+    if (media?.kind === 'redirect') {
+      res.setHeader('Cache-Control', 'no-store');
+      res.redirect(302, media.url);
+      return;
+    }
+    res.sendFile(media.path, (err) => {
       if (err) next(err);
     });
   } catch (error) {

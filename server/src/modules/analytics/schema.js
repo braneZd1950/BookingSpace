@@ -17,6 +17,15 @@ export const platformSummarySchema = z.object({
   }),
 });
 
+export const platformListSchema = z.object({
+  query: z.object({
+    days: z.coerce.number().int().min(1).max(90).default(30),
+    limit: z.coerce.number().int().min(1).max(100).default(50),
+    page: z.coerce.number().int().min(1).max(1000).default(1),
+    q: z.string().trim().max(80).optional().default(''),
+  }),
+});
+
 export const platformActivitySchema = z.object({
   query: z.object({
     days: z.coerce.number().int().min(1).max(90).default(7),

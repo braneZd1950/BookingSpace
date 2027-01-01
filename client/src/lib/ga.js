@@ -1,3 +1,4 @@
+import { sanitizeAnalyticsPath } from '../../../shared/safeUrl.js';
 import { CONSENT_EVENT, hasValidLocalConsent } from './consent.js';
 
 const MEASUREMENT_ID = String(import.meta.env.VITE_GA_MEASUREMENT_ID || '').trim();
@@ -34,9 +35,10 @@ export function ensureGoogleAnalytics() {
 export function trackGaPageView(path) {
   if (typeof window === 'undefined' || !MEASUREMENT_ID || !window.gtag) return;
   if (!hasValidLocalConsent()) return;
+  const safePath = sanitizeAnalyticsPath(path);
   window.gtag('event', 'page_view', {
-    page_path: path,
-    page_location: window.location.href,
+    page_path: safePath,
+    page_location: `${window.location.origin}${safePath}`,
     page_title: document.title,
   });
 }

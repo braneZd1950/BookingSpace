@@ -15,7 +15,19 @@
         "buildType": "apk"
       },
       "env": {
+        "EXPO_PUBLIC_APP_ENV": "preview",
         "EXPO_PUBLIC_API_URL": "https://bookingspaceapp.onrender.com/api"
+      }
+    },
+    "preview-staging": {
+      "distribution": "internal",
+      "channel": "preview-staging",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "staging",
+        "EXPO_PUBLIC_API_URL": "https://blizari-staging.onrender.com/api"
       }
     },
     "e2e-test": {
@@ -25,6 +37,7 @@
         "image": "latest"
       },
       "env": {
+        "EXPO_PUBLIC_APP_ENV": "e2e",
         "EXPO_PUBLIC_API_URL": "https://bookingspaceapp.onrender.com/api"
       }
     },
@@ -35,6 +48,7 @@
         "buildType": "app-bundle"
       },
       "env": {
+        "EXPO_PUBLIC_APP_ENV": "production",
         "EXPO_PUBLIC_API_URL": "https://bookingspaceapp.onrender.com/api"
       }
     }

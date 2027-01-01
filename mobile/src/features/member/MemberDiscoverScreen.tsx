@@ -184,17 +184,17 @@ export default function MemberDiscoverScreen({
         </Text>
         <Text style={[chrome.title, { color: colors.title }]}>Otkrij</Text>
         <Text style={[styles.headline, { color: colors.title }]}>
-          Pronađite uslugu ili mjesto koje tražite.
+          Pronađite poslovanje
         </Text>
         <Text style={[chrome.lead, { color: colors.muted }]}>
-          Istražite igraonice, wellness, beauty, aktivnosti i druge usluge.
-          Pronađite poslovanje koje vam odgovara i otvorite njegovu stranicu.
+          Pregledajte ponudu i otvorite stranicu poslovanja. Pregled ne traži članstvo.
+          Ako usluga traži članarinu, rezervacija čeka aktivaciju.
         </Text>
 
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Pronađite poslovanje, uslugu, aktivnost ili grad."
+          placeholder="Ime, usluga ili grad"
           placeholderTextColor={colors.muted}
           style={[
             styles.search,
@@ -263,7 +263,7 @@ export default function MemberDiscoverScreen({
           <Text style={[styles.hint, { color: colors.muted }]}>
             {deferredQuery
               ? `Nema rezultata za „${deferredQuery}”. Pokušajte drugi pojam.`
-              : 'Još nema javno vidljivih poslovanja. Vlasnici koji žele nove klijente mogu uključiti prikaz u Otkrij.'}
+              : 'Još nema poslovanja za pregled.'}
           </Text>
         ) : (
           sections.map((section) => (

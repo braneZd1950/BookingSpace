@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useResetPasswordMutation } from '../../api/authApi.js';
 import PasswordField from '../../components/PasswordField.jsx';
@@ -15,6 +15,10 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
   const [resetPassword, { isLoading }] = useResetPasswordMutation();
+
+  useEffect(() => {
+    if (token) window.history.replaceState({}, '', '/nova-lozinka');
+  }, [token]);
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -72,7 +76,7 @@ export default function ResetPasswordPage() {
         <SeoNoIndex title="Nova lozinka — Blizari" />
         <h1>Lozinka je spremljena.</h1>
         <p className="register__lead">
-          Možete se prijaviti novom lozinkom — isto za člana i za studio.
+          Možete se prijaviti novom lozinkom — isto za korisnika usluga i za pružatelja usluga.
         </p>
         <button
           className="register__submit"
@@ -105,7 +109,7 @@ export default function ResetPasswordPage() {
             setPassword(event.target.value);
             setError('');
           }}
-          placeholder="Najmanje 10 znakova + veliko/malo/broj/simbol"
+          placeholder="Najmanje 8 znakova, veliko slovo i broj"
         />
         <label className="register__password">
           Ponovite lozinku

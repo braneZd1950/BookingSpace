@@ -42,5 +42,6 @@ const tenantUserSchema = new Schema(
 );
 
 tenantUserSchema.index({ tenantId: 1, userId: 1 }, { unique: true });
+tenantUserSchema.index({ userId: 1, status: 1 });
 
 export default mongoose.model('TenantUser', tenantUserSchema);

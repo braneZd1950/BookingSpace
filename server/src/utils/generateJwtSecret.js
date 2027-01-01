@@ -26,7 +26,7 @@ if (/^JWT_SECRET=.*$/m.test(text)) {
 }
 
 if (!/^JWT_EXPIRES_IN=.*$/m.test(text)) {
-  text += 'JWT_EXPIRES_IN=7d\n';
+  text += 'JWT_EXPIRES_IN=24h\n';
 }
 
 fs.writeFileSync(envFile, text);

@@ -408,6 +408,7 @@ Legenda: **CRITICAL** · **HIGH** · **MEDIUM** · **LOW** · **INFORMATIONAL**
 - [x] Struktura, stack, dependency snapshot  
 - [x] Security / DB / DevOps / SEO nalazi  
 - [x] Ovaj izvještaj  
+- [x] **Mobile deep audit** (2026-12-14) — `docs/mobile/*` (bez code/dep bumpova)  
 
 ### FAZA 2 — DEPENDENCY UPDATE ✅ (2026-12-12)
 
@@ -519,7 +520,30 @@ Detalji: [PHASE9_ADMIN_STEP_UP.md](./PHASE9_ADMIN_STEP_UP.md)
 - DB: `docs/03-database.md`, `docs/database/*`  
 - Deploy: `docs/17-render-deploy.md`, `docs/deployment/STAGING.md`, `22-render-env-checklist.md`, `render.yaml`  
 - CI: `.github/workflows/ci.yml`  
+- Mobile audit: `docs/mobile/MOBILE_ARCHITECTURE.md`, `MOBILE_DEPENDENCY_AUDIT.md`, `MOBILE_SECURITY.md`, `MOBILE_RELEASE_GUIDE.md`, `MOBILE_TESTING.md`  
 
 ---
 
-**Faze 1–9 (kod/docs) zatvorene.** Preostalo za široki launch: staging cloud + Atlas restore drill (vlasnik).
+## 10. Mobile addendum — FAZA 1 + SDK 58 patch (2026-12-14)
+
+Deep audit (read-only), zatim odobreni patch unutar Expo SDK 58 (bez store submita).
+
+| Stavka | Stvarno |
+| --- | --- |
+| Toolchain | Expo **managed** SDK **~58.1.3** (ne RN CLI bare) |
+| RN / React / TS | **0.88.2** / 19.3.0 / **~6.0.3** |
+| Splash | `expo-splash-screen` plugin (legacy `splash` uklonjen) |
+| Navigacija | Custom `App.tsx` state (nema Expo Router / React Navigation) |
+| Auth storage | SecureStore (native); localStorage (Expo web) |
+| Push | Native **nema**; VAPID API wrap postoji |
+| EAS | development / preview (APK) / e2e-test / production (AAB) |
+| Identitet | `hr.blizari.app` (Android + iOS) — **ne mijenjati bez odobrenja** |
+| Unit / load | **18/18** + **10/10** pass |
+| expo-doctor | **19/20** — preostaje namjerni Metro monorepo override |
+| npm audit | 3 moderate (minimatch via Expo fingerprint); `--force` zabranjen |
+
+**Faza 2 (2026-12-14):** EAS `@branezd1950/blizari`; `preview-staging` profil; preview APK **OK** — [build 1e21c480](https://expo.dev/accounts/branezd1950/projects/blizari/builds/1e21c480-42b7-4d40-b65f-9066486582a4). Staging Render još nije live → preview gađa produ. **Sljedeće:** uređajni smoke → ops staging → Navigation/push kasnije. **Ne** Expo 59+/store submit bez odobrenja.
+
+---
+
+**Faze 1–9 (kod/docs) zatvorene; mobile deep audit dokumentiran.** Nadogradnja mobile ovisnosti i novi EAS buildovi čekaju izričito odobrenje. Preostalo za široki launch: staging cloud + Atlas restore drill (vlasnik).

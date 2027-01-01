@@ -68,6 +68,14 @@ const userSchema = new Schema(
       type: Date,
       select: false,
     },
+    emailVerifyTokenHash: {
+      type: String,
+      select: false,
+    },
+    emailVerifyExpires: {
+      type: Date,
+      select: false,
+    },
     notificationPrefs: {
       bookingEmail: { type: Boolean, default: true },
       cancelEmail: { type: Boolean, default: true },
@@ -111,5 +119,18 @@ const userSchema = new Schema(
     timestamps: true,
   },
 );
+
+userSchema.pre('save', function markTestAccountsVerified() {
+  // Existing API fixtures register and immediately create a studio.
+  // The dedicated remediation test sets TEST_REQUIRE_EMAIL_VERIFY=1.
+  if (
+    process.env.NODE_ENV === 'test'
+    && process.env.TEST_REQUIRE_EMAIL_VERIFY !== '1'
+    && this.isNew
+    && !this.emailVerifiedAt
+  ) {
+    this.emailVerifiedAt = new Date();
+  }
+});
 
 export default mongoose.model('User', userSchema);

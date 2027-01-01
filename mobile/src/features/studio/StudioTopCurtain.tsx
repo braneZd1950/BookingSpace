@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
   },
   curtain: {

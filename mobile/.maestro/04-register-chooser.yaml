@@ -9,5 +9,5 @@ tags:
     text: ".*Registrirajte se.*"
 - assertVisible:
     text: ".*klijent.*|.*partner.*|.*registr.*"
-- assertVisible: "Nastavi kao klijent"
-- assertVisible: "Nastavi kao partner"
+- assertVisible: "Nastavi kao korisnik usluga"
+- assertVisible: "Nastavi kao pružatelj usluga"

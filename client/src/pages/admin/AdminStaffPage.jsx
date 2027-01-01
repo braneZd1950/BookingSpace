@@ -98,9 +98,9 @@ export default function AdminStaffPage() {
       const map = {
         STAFF_EXISTS: 'Taj račun je već djelatnik.',
         IS_SUPER_ADMIN: 'Super admin se ne mijenja ovdje.',
-        EMAIL_IS_OWNER: 'E-pošta pripada vlasniku studija.',
-        EMAIL_IS_STUDIO_STAFF: 'E-pošta pripada osoblju studija.',
-        WEAK_PASSWORD: 'Lozinka: najmanje 10 znakova, veliko i malo slovo, brojka i simbol.',
+        EMAIL_IS_OWNER: 'E-pošta pripada vlasniku poslovanja.',
+        EMAIL_IS_STUDIO_STAFF: 'E-pošta pripada osoblju pružatelja usluga.',
+        WEAK_PASSWORD: 'Lozinka: najmanje 8 znakova, jedno veliko slovo i broj.',
         STEP_UP_REQUIRED: 'Potvrdite svoju lozinku za ovu radnju.',
         STEP_UP_FAILED: 'Potvrda lozinke nije točna.',
         STEP_UP_UNAVAILABLE: 'Račun nema lozinku za potvrdu (npr. samo Google).',

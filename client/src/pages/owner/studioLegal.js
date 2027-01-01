@@ -16,7 +16,7 @@ export function legalBody(tenant, kind) {
   const custom = legal[kind];
   if (typeof custom === 'string' && custom.trim()) return custom.trim();
   const studio = {
-    name: tenant?.name || 'Studio',
+    name: tenant?.name || 'Pružatelj usluga',
     email: tenant?.email || '',
     phone: tenant?.phone || '',
     address: tenant?.address || '',

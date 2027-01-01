@@ -595,6 +595,7 @@ export default function StudioMembersScreen({
             value={query}
             onChangeText={setQuery}
             placeholder="Traži ime, e-poštu ili plan…"
+            accessibilityLabel="Traži ime, e-poštu ili plan"
             placeholderTextColor="rgba(232, 242, 239, 0.28)"
             autoCapitalize="none"
             autoCorrect={false}
@@ -738,6 +739,7 @@ export default function StudioMembersScreen({
               value={sessions}
               onChangeText={setSessions}
               placeholder="Broj treninga"
+              accessibilityLabel="Broj treninga"
               placeholderTextColor="rgba(232, 242, 239, 0.28)"
               keyboardType="number-pad"
               editable={!saving}
@@ -757,6 +759,7 @@ export default function StudioMembersScreen({
               value={title}
               onChangeText={setTitle}
               placeholder="Uloga / naziv"
+              accessibilityLabel="Uloga ili naziv trenera"
               placeholderTextColor="rgba(232, 242, 239, 0.28)"
               editable={!saving}
             />

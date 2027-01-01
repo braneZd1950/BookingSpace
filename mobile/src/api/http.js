@@ -61,7 +61,19 @@ export async function apiRequest(path, options = {}) {
     ...(hasBody ? { body: JSON.stringify(body) } : {}),
   };
 
-  const response = await fetch(buildUrl(path, params), init);
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 20000);
+  let response;
+  try {
+    response = await fetch(buildUrl(path, params), { ...init, signal: controller.signal });
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw new ApiError('Zahtjev je istekao. Pokušajte ponovno.', { status: 0, code: 'TIMEOUT' });
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
   const text = await response.text();
   let data = null;
   if (text) {

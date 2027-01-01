@@ -188,7 +188,7 @@ test('member vs owner shell: login roles, memberships/my, public tenant, self-bo
     method: 'POST',
     token: ownerToken,
     body: {
-      userId: memberReg.body.user.id,
+      customer: { name: memberReg.body.user.name, email: memberReg.body.user.email },
       membershipPlanId: plan.body.plan.id,
       method: 'CASH',
       amount: 0,

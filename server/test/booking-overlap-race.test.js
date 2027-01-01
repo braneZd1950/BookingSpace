@@ -66,11 +66,11 @@ async function register(name, email, role = 'CUSTOMER') {
   return res.body;
 }
 
-async function openStudio(ownerToken, name) {
+async function openStudio(ownerToken, name, options = {}) {
   const tenantRes = await request('/api/tenants', {
     method: 'POST',
     token: ownerToken,
-    body: { name, niche: 'fitness' },
+    body: { name, niche: 'fitness', ...options },
   });
   assert.equal(tenantRes.status, 201, JSON.stringify(tenantRes.body));
   const tenant = tenantRes.body.tenant;
@@ -311,4 +311,76 @@ test('same trainer cannot overlap two different services', { timeout: 120000 }, 
   });
   assert.equal(clash.status, 409, JSON.stringify(clash.body));
   assert.equal(clash.body.code, 'STAFF_UNAVAILABLE');
+});
+
+test('courts: customers can book separate courts simultaneously without memberships', { timeout: 120000 }, async () => {
+  const owner = await register('Court Owner', `court-owner-${stamp}@example.com`, 'BUSINESS_OWNER');
+  // Keep "tereni" out of the name and slug so search must match the niche.
+  const tenant = await openStudio(owner.token, `Arena Zagreb ${stamp}`, { niche: 'courts', template: 'courts' });
+  assert.equal(tenant.niche, 'courts');
+  assert.equal(tenant.siteSettings.template, 'courts');
+
+  for (const query of ['category=courts', 'q=tereni']) {
+    const result = await request(`/api/tenants/discover?${query}`);
+    assert.equal(result.status, 200, JSON.stringify(result.body));
+    assert.equal(result.body.places.find((place) => place.id === tenant.id)?.categoryId, 'courts', query);
+    if (query === 'category=courts') assert.ok(result.body.places.every((place) => place.categoryId === 'courts'));
+  }
+
+  async function createCourt(name, durationMinutes) {
+    const res = await request(`/api/tenants/${tenant.id}/services`, {
+      method: 'POST',
+      token: owner.token,
+      body: { name, durationMinutes, slotIntervalMinutes: 30, capacity: 4, price: 20 },
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    assert.equal(res.body.service.membershipRequired, false);
+    assert.equal(res.body.service.capacity, 1);
+    return res.body.service.id;
+  }
+
+  const tennis = await createCourt('Tenis', 60);
+  const padel = await createCourt('Padel', 90);
+  const update = await request(`/api/services/${tennis}`, {
+    method: 'PATCH',
+    token: owner.token,
+    body: { capacity: 8 },
+  });
+  assert.equal(update.status, 200, JSON.stringify(update.body));
+  assert.equal(update.body.service.capacity, 1);
+
+  const alice = await register('Alice', `court-alice-${stamp}@example.com`);
+  const bob = await register('Bob', `court-bob-${stamp}@example.com`);
+  const date = addDays(zonedNow('Europe/Zagreb').date, 3);
+  const book = (token, serviceId, startTime = '09:00') => request('/api/bookings', {
+    method: 'POST', token, body: { serviceId, date, startTime },
+  });
+  async function availability(serviceId) {
+    const res = await request(`/api/tenants/${tenant.id}/services/${serviceId}/availability?date=${date}`);
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    return Object.fromEntries(res.body.slots.map((slot) => [slot.startTime, slot]));
+  }
+
+  const first = await book(alice.token, tennis);
+  assert.equal(first.status, 201, JSON.stringify(first.body));
+  assert.equal(first.body.booking.endTime, '10:00');
+  const tennisSlots = await availability(tennis);
+  assert.equal(tennisSlots['09:00'].status, 'FULL');
+  assert.equal(tennisSlots['10:00'].status, 'AVAILABLE');
+
+  // Bob has no bookings yet, so a personal scheduling conflict cannot mask a capacity bug.
+  for (const start of ['09:00', '09:30']) {
+    const clash = await book(bob.token, tennis, start);
+    assert.equal(clash.status, 409, JSON.stringify(clash.body));
+    assert.equal(clash.body.code, 'SLOT_UNAVAILABLE');
+  }
+
+  assert.equal((await availability(padel))['09:00'].available, 1);
+  const second = await book(bob.token, padel);
+  assert.equal(second.status, 201, JSON.stringify(second.body));
+  assert.equal(second.body.booking.endTime, '10:30');
+  const padelSlots = await availability(padel);
+  assert.equal(padelSlots['09:00'].status, 'FULL');
+  assert.equal(padelSlots['10:00'].status, 'FULL');
+  assert.equal(padelSlots['10:30'].status, 'AVAILABLE');
 });

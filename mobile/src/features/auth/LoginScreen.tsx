@@ -52,7 +52,7 @@ export default function LoginScreen({
         error && typeof error === 'object' && 'message' in error
           ? String((error as { message?: string }).message || '')
           : '';
-      setFormError(message || 'Prijava nije uspjela. Provjerite podatke.');
+      setFormError(message || 'Prijava nije prošla. Pokušajte ponovno.');
     } finally {
       setSubmitting(false);
     }
@@ -63,7 +63,7 @@ export default function LoginScreen({
       backLabel="← Početna"
       onBack={onBack}
       title="Prijavite se."
-      lead="Ista prijava za člana i za studio."
+      lead="Ista prijava za korisnika usluga i za pružatelja usluga."
     >
       <View style={chrome.field}>
         <Text style={chrome.label}>E-pošta</Text>

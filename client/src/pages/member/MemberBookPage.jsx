@@ -454,7 +454,7 @@ export default function MemberBookPage() {
             <p className="member-book__studio">{tenant.name}</p>
             <h1>Rezervacija</h1>
             <p className="member-book__lead">
-              Odaberite uslugu i slobodan termin. Koraci se prilagođavaju ponudi studija.
+              Odaberite uslugu i slobodan termin. Koraci se prilagođavaju ponudi pružatelja usluga.
             </p>
             {isMember ? (
               <p className="member-book__plan">
@@ -485,7 +485,7 @@ export default function MemberBookPage() {
             <section className="member-book__gate">
               <p className="member-book__kicker">Usluga</p>
               <h2>Nema usluge</h2>
-              <p>Studio još nije postavio uslugu za termine. Probajte kasnije.</p>
+              <p>Pružatelj usluga još nije postavio uslugu za termine. Probajte kasnije.</p>
             </section>
           ) : null}
 
@@ -615,7 +615,7 @@ export default function MemberBookPage() {
                     <div className="member-book__gate member-book__gate--inline">
                       <h3>Članarina je potrebna</h3>
                       <p>
-                        Ova usluga zahtijeva aktivnu članarinu. Obratite se studiju da vam je aktiviraju.
+                        Ova usluga zahtijeva aktivnu članarinu. Obratite se pružatelju usluga da vam je aktivira.
                       </p>
                       {(tenant.phone || tenant.email) ? (
                         <p className="member-book__contact">
@@ -751,7 +751,7 @@ export default function MemberBookPage() {
                     <h2>{formatDay(selectedDate)}</h2>
                     <p>
                       {!open
-                        ? 'Studio je zatvoren ovog dana.'
+                        ? 'Pružatelj usluga je zatvoren ovog dana.'
                         : loadingSlots
                           ? 'Učitavamo slobodne termine…'
                           : bookableSlots.length > 0

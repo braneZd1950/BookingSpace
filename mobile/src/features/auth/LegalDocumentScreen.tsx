@@ -18,7 +18,7 @@ import {
   legalEntity,
 } from './platformLegal.js';
 
-export type LegalDocId = 'privatnost' | 'uvjeti' | 'kolacici';
+export type LegalDocId = 'privatnost' | 'uvjeti' | 'kolacici' | 'dpa' | 'podizvrsitelji';
 
 type LegalSection = {
   id?: string;
@@ -37,7 +37,7 @@ type LegalDocumentScreenProps = {
 };
 
 /**
- * Platformski pravni dokument — isti sadržaj kao web /privatnost|/uvjeti|/kolacici.
+ * Platformski pravni dokument — isti sadržaj kao web /privatnost|/uvjeti|/kolacici|/dpa|/podizvrsitelji.
  */
 export default function LegalDocumentScreen({
   docId,
@@ -121,12 +121,14 @@ export default function LegalDocumentScreen({
           <Text style={styles.asideLabel}>Tko stoji iza usluge</Text>
           <Text style={styles.asideBody}>
             {legalEntity.legalName}
+            {legalEntity.legalForm ? ` · ${legalEntity.legalForm}` : ''}
             {legalEntity.address ? ` · ${legalEntity.address}` : ''}
             {` · ${legalEntity.email}`}
           </Text>
           <Text style={styles.asideNote}>
-            {legalEntity.productName} je alat za rezervacije. Studio nudi termin
-            ili članstvo; mi držimo tehniku.
+            {legalEntity.productName} je alat za rezervacije. Pružatelji usluga putem Blizarija
+            nude svoje usluge, termine i članstva, a korisnici mogu pregledavati ponudu i
+            obavljati rezervacije. Blizari osigurava tehničku platformu koja ih povezuje.
           </Text>
         </View>
 

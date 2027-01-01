@@ -21,7 +21,7 @@ export function previewSlug(name) {
 
 export function studioHost(slug) {
   const clean = previewSlug(slug);
-  return clean ? `${clean}.${SITE_HOST}` : `vas-studio.${SITE_HOST}`;
+  return clean ? `${clean}.${SITE_HOST}` : `vas-posao.${SITE_HOST}`;
 }
 
 const allOn = {
@@ -41,6 +41,11 @@ export const signupNiches = [
     id: 'fitness',
     name: 'Treninzi i grupne aktivnosti',
     note: 'Fitness, Power Plate, pilates, joga, tečajevi i ples.',
+  },
+  {
+    id: 'courts',
+    name: 'Sportski tereni',
+    note: 'Najam jednog ili više terena za nogomet, košarku, tenis, padel i druge sportove.',
   },
   {
     id: 'services',
@@ -75,6 +80,15 @@ export const siteTemplates = [
     sections: { ...allOn, gallery: true },
   },
   {
+    id: 'courts',
+    name: 'Sportski tereni',
+    note: 'Pregled terena, cijena najma i slobodnih termina za svaki teren.',
+    layout: 'bar',
+    palette: 'emerald',
+    niches: ['courts'],
+    sections: { ...allOn },
+  },
+  {
     id: 'pilates',
     name: 'Mirniji ritam',
     note: 'Jednostavan i smiren izgled za pilates, jogu i manje grupe.',
@@ -99,12 +113,7 @@ export const siteTemplates = [
     layout: 'bar',
     palette: 'sky',
     niches: ['playroom'],
-    sections: {
-      ...allOn,
-      gallery: true,
-      services: false,
-      about: true,
-    },
+    sections: { ...allOn, gallery: true },
   },
   {
     id: 'generic',
@@ -145,18 +154,18 @@ export function templatesForNiche(niche) {
 export const pageLayouts = [
   {
     id: 'banner',
-    name: 'Naslovnica',
-    note: 'Široka naslovna sekcija, a ispod nje usluge, termini i kontakt.',
+    name: 'Veliki uvod',
+    note: 'Gore je veliki uvod s nazivom i gumbom za termin. Ispod su termini i kontakt.',
   },
   {
     id: 'bar',
-    name: 'Traka',
-    note: 'Kompaktan zaglavni dio. Sadržaj i termini odmah su u prvom planu.',
+    name: 'Termini odmah',
+    note: 'Na vrhu je samo naziv i gumb. Termini i kontakt slijede odmah ispod.',
   },
   {
     id: 'sidebar',
-    name: 'Stupac',
-    note: 'Bočna traka s informacijama, radnim vremenom i kontaktom.',
+    name: 'Kontakt sa strane',
+    note: 'Kontakt i radno vrijeme stoje lijevo, a termini desno.',
   },
 ];
 

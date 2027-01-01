@@ -70,20 +70,20 @@ const env = {
   Path: `${path.join(javaHome, 'bin')}${path.delimiter}${process.env.Path || process.env.PATH || ''}`,
 };
 
-// On Windows, .bat launchers need cmd.exe; keep shell:false and invoke explicitly.
+// On Windows, .bat launchers need a shell. Quoting via cmd /c "\"path\"" breaks;
+// shell:true lets CreateProcess resolve .bat correctly.
 const isBat = process.platform === 'win32' && /\.bat$/i.test(cmd);
-const result = isBat
-  ? spawnSync(
-    process.env.ComSpec || 'cmd.exe',
-    ['/d', '/s', '/c', `"${cmd}"`, ...args],
-    { cwd: root, stdio: 'inherit', shell: false, env, windowsHide: true },
-  )
-  : spawnSync(cmd, args, {
-    cwd: root,
-    stdio: 'inherit',
-    shell: false,
-    env,
-    windowsHide: true,
-  });
+const result = spawnSync(cmd, args, {
+  cwd: root,
+  stdio: 'inherit',
+  shell: isBat,
+  env,
+  windowsHide: true,
+});
+
+if (result.error) {
+  console.error(result.error.message);
+  process.exit(1);
+}
 
 process.exit(result.status ?? 1);

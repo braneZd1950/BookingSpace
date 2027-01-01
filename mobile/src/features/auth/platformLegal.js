@@ -1,6 +1,8 @@
 import {
   cookiesSections,
+  dpaSections,
   privacySections,
+  subprocessorsSections,
   termsSections,
 } from '../../../../shared/platformLegal/sections.js';
 
@@ -9,9 +11,10 @@ export const legalEntity = {
   productName: 'Blizari',
   tradeName: 'Blizari',
   email: 'kontakt@blizari.com',
-  legalName: 'Blizari',
+  legalName: 'Branimir Ban',
+  legalForm: 'fizička osoba',
   oib: '',
-  address: 'Republika Hrvatska',
+  address: 'Obala kneza Branimira 14, Zadar, Republika Hrvatska',
   website: 'https://blizari.com',
   azopUrl: 'https://azop.hr',
   azopMail: 'azop@azop.hr',
@@ -34,7 +37,7 @@ export const LEGAL_DOCS = [
     label: 'Uvjeti',
     title: 'Uvjeti korištenja',
     lead:
-      'Pravila igre: što smijete očekivati od aplikacije, što od studija — i što očekujemo od vas.',
+      'Pravila igre: što smijete očekivati od aplikacije, što od pružatelja usluga — i što očekujemo od vas.',
     basis:
       'Zakon o obveznim odnosima · Zakon o elektroničkoj trgovini · Zakon o zaštiti potrošača (kad se primjenjuje) · GDPR · pravo RH i EU',
     sections: () => termsSections(legalEntity),
@@ -48,9 +51,27 @@ export const LEGAL_DOCS = [
     basis: 'Zakon o elektroničkim komunikacijama · GDPR · praksa ePrivacy',
     sections: () => cookiesSections(legalEntity),
   },
+  {
+    id: 'dpa',
+    label: 'DPA',
+    title: 'Ugovor o obradi podataka',
+    lead:
+      'Pružatelj usluga vodi podatke svojih korisnika usluga. Mi ih obrađujemo u njegovo ime, samo radi rada aplikacije.',
+    basis: 'Članak 28. GDPR-a · Zakon o provedbi Opće uredbe o zaštiti podataka',
+    sections: () => dpaSections(legalEntity),
+  },
+  {
+    id: 'podizvrsitelji',
+    label: 'Podizvršitelji',
+    title: 'Podizvršitelji',
+    lead:
+      'Koji tehnički pružatelji mogu obrađivati podatke za rad platforme — i što još treba potvrditi.',
+    basis: 'Članak 28. GDPR-a · javni popis uz DPA',
+    sections: () => subprocessorsSections(legalEntity),
+  },
 ];
 
-export const LEGAL_UPDATED = '13. 10. 2026.';
+export const LEGAL_UPDATED = '29. 12. 2026.';
 
 export function findLegalDoc(id) {
   return LEGAL_DOCS.find((item) => item.id === id) || LEGAL_DOCS[0];

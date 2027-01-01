@@ -55,7 +55,7 @@ router.post('/logout-all', requireAuth, logoutAll);
 router.get('/me', requireAuth, me);
 router.get('/me/export', requireAuth, exportMe);
 router.post('/me/delete', requireAuth, authLimiter, validate(deleteAccountSchema), deleteMe);
-router.patch('/me', requireAuth, validate(updateMeSchema), updateProfile);
+router.patch('/me', requireAuth, authLimiter, validate(updateMeSchema), updateProfile);
 router.patch('/password', requireAuth, authLimiter, validate(changePasswordSchema), updatePassword);
 
 export default router;

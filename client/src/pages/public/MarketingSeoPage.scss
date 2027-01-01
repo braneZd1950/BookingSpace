@@ -67,6 +67,18 @@
   font-size: 1.15rem;
 }
 
+.seo-mkt__list p {
+  margin: 0.85rem 0 0;
+  max-width: 40rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.seo-mkt__price {
+  color: var(--fg);
+  font-weight: 650;
+}
+
 .seo-mkt__body {
   position: relative;
   z-index: 1;
@@ -146,6 +158,22 @@
   font-size: 0.97rem;
   line-height: 1.55;
   color: var(--muted);
+}
+
+.seo-mkt__note h2 {
+  color: var(--fg);
+}
+
+.seo-mkt__note p {
+  margin: 0.75rem 0 0;
+}
+
+.seo-mkt__note p + .seo-mkt__h2 {
+  margin-top: 1.35rem;
+}
+
+.seo-mkt__note .seo-mkt__cta {
+  margin-top: 1rem;
 }
 
 .home-reveal .seo-mkt__card,

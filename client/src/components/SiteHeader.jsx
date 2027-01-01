@@ -11,7 +11,7 @@ const SESSION_KEY = 'bookingspace.session';
 const adminLinks = [
   ['/admin', 'Admin', true],
   ['/analitika', 'Pregled', true],
-  ['/analitika/studiji', 'Studiji', false],
+  ['/analitika/studiji', 'Pružatelji usluga', false],
   ['/analitika/korisnici', 'Korisnici', false],
   ['/analitika/aktivnost', 'Aktivnost', false],
   ['/analitika/placanja', 'Plaćanja', false],
@@ -244,7 +244,11 @@ export default function SiteHeader() {
         </Link>
         <nav className="site-header__nav" aria-label="Račun">
           <NavItem to="/" label="Početna" icon={<IconSteps />} />
-          <NavItem to="/za-koga-je-blizari" label="Za koga" icon={<IconDiscover />} />
+          {role === 'CUSTOMER' ? (
+            <NavItem to="/otkrij" label="Otkrij" icon={<IconDiscover />} />
+          ) : (
+            <NavItem to="/za-koga-je-blizari" label="Za koga" icon={<IconDiscover />} />
+          )}
           <NavItem to="/cijene" label="Cijene" icon={<IconHelp />} />
           <NavItem to="/o-nama" label="O nama" icon={<IconAbout />} />
           {role === 'BUSINESS_OWNER' ? (
@@ -271,6 +275,7 @@ export default function SiteHeader() {
       </Link>
       <nav className="site-header__nav" aria-label="Navigacija">
         <NavItem to="/" label="Početna" icon={<IconSteps />} />
+        <NavItem to="/otkrij" label="Otkrij" icon={<IconDiscover />} />
         <NavItem to="/za-koga-je-blizari" label="Za koga" icon={<IconDiscover />} />
         <NavItem to="/cijene" label="Cijene" icon={<IconHelp />} />
         <NavItem to="/o-nama" label="O nama" icon={<IconAbout />} />

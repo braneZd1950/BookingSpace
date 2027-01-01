@@ -27,7 +27,8 @@ test('buildMemberNavLinks hides settings for guests and Online when flag is off'
     loggedIn: false,
     onlineEnabled: false,
   });
-  assert.deepEqual(guest.map((item) => item.key), ['home', 'slots', 'calendar', 'privacy']);
+  assert.deepEqual(guest.map((item) => item.key), ['home', 'discover', 'slots', 'calendar', 'privacy']);
+  assert.equal(guest.find((item) => item.key === 'discover')?.to, '/otkrij');
   assert.equal(guest.find((item) => item.key === 'home')?.end, true);
 });
 
@@ -38,12 +39,13 @@ test('buildMemberNavLinks includes settings when logged in', () => {
   });
   assert.deepEqual(
     links.map((item) => item.label),
-    ['Početna', 'Termini', 'Kalendar', 'Privatnost', 'Postavke'],
+    ['Početna', 'Otkrij', 'Termini', 'Kalendar', 'Privatnost', 'Postavke'],
   );
   assert.deepEqual(
     links.map((item) => item.to),
     [
       '/s/demo-fitness',
+      '/otkrij',
       '/s/demo-fitness/termini',
       '/s/demo-fitness/kalendar',
       '/s/demo-fitness/privatnost',
@@ -73,7 +75,7 @@ test('matchMemberNavPath distinguishes home from nested member routes', () => {
 test('MEMBER_NAV_CORE labels stay stable for mobile parity', () => {
   assert.deepEqual(
     MEMBER_NAV_CORE.map((item) => item.label),
-    ['Početna', 'Termini', 'Kalendar', 'Privatnost', 'Postavke'],
+    ['Početna', 'Otkrij', 'Termini', 'Kalendar', 'Privatnost', 'Postavke'],
   );
 });
 
@@ -88,6 +90,7 @@ test('MemberLayout uses config and icon+label chrome for small screens', () => {
   assert.match(jsx, /aria-label="Član"/);
   assert.match(jsx, /IconSettings/);
   assert.match(jsx, /settings:\s*IconSettings/);
+  assert.match(jsx, /discover:\s*IconDiscover/);
 
   assert.match(scss, /\.member-nav\s*\{[^}]*justify-content:\s*space-between/s);
   assert.match(scss, /@media \(max-width: 52rem\)/);

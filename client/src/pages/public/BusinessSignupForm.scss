@@ -445,13 +445,14 @@
 .biz-form__switch span::after {
   content: '';
   position: absolute;
-  top: 0.18rem;
+  top: 50%;
   left: 0.18rem;
   width: 1.18rem;
   height: 1.18rem;
   border-radius: 999px;
   background: #fff;
   box-shadow: 0 1px 3px rgb(20 36 31 / 22%);
+  transform: translateY(-50%);
   transition: transform 0.15s ease;
 }
 
@@ -460,7 +461,7 @@
 }
 
 .biz-form__switch input:checked + span::after {
-  transform: translateX(1.18rem);
+  transform: translate(1.18rem, -50%);
 }
 
 .biz-form__switch input:focus-visible + span {

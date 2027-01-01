@@ -55,19 +55,19 @@ export default function SessionSuccessScreen({
     return () => anim.stop();
   }, [enter]);
 
-  const kicker = isPartner ? 'Vaš studio' : 'Klijent';
+  const kicker = isPartner ? 'Vaše poslovanje' : 'Korisnik usluga';
   const title = fromRegister
     ? isPartner
-      ? 'Studio je spreman.'
+      ? 'Poslovanje je spremno.'
       : 'Račun je spreman.'
     : isPartner
-      ? 'Dobrodošli u studio.'
+      ? 'Dobrodošli u svoje poslovanje.'
       : 'Prijavljeni ste.';
 
   const lead = isPartner
     ? fromRegister
       ? 'Račun i prostor su aktivni. Izgled javne stranice, termine i članarine uredite na webu — mobilni vodič stiže uskoro.'
-      : 'Sesija partnera je aktivna. Upravljanje studijem na webu; mobilni shell stiže u nastavku M1.'
+      : 'Sesija pružatelja usluga je aktivna. Upravljanje poslovanjem na webu; mobilni shell stiže u nastavku M1.'
     : fromRegister
       ? 'Možete pretraživati partnere i rezervirati termine. Pregled u aplikaciji stiže u nastavku M1.'
       : 'Sesija je aktivna. Pregled partnera i rezervacije u aplikaciji stižu uskoro.';
@@ -128,7 +128,7 @@ export default function SessionSuccessScreen({
             style={({ pressed }) => [styles.ctaPrimary, pressed && styles.pressed]}
           >
             <Text style={styles.ctaPrimaryLabel}>
-              {isPartner ? 'U studio' : 'Nastavite'}
+              {isPartner ? 'U poslovanje' : 'Nastavite'}
             </Text>
           </Pressable>
           <Pressable

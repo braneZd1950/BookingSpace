@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   useCancelBookingMutation,
   useCreateBookingMutation,
@@ -53,6 +53,9 @@ function sessionsLeft(item) {
 
 export default function TerminiPage() {
   const { studio } = useOutletContext();
+  const isCourt = studio.niche === 'courts';
+  const [searchParams, setSearchParams] = useSearchParams();
+  const courtId = isCourt ? searchParams.get('serviceId') : null;
   const hours = studioHours(studio);
   const tenantId = String(studio.id || '');
   const ready = REAL_ID.test(tenantId);
@@ -71,7 +74,7 @@ export default function TerminiPage() {
     skip: !ready,
   });
   const { data: memberData } = useListMembershipsQuery(tenantId, { skip: !ready });
-  const { data: staffData } = useListStaffQuery(tenantId, { skip: !ready });
+  const { data: staffData } = useListStaffQuery(tenantId, { skip: !ready || isCourt });
   const [createService, { isLoading: creatingService }] = useCreateServiceMutation();
   const [updateTenant] = useUpdateTenantMutation();
   const [createBooking, { isLoading: booking }] = useCreateBookingMutation();
@@ -79,10 +82,10 @@ export default function TerminiPage() {
   const { accepted: consentOk } = usePrivacyConsent();
 
   const services = (serviceData?.services || []).filter((item) => item.active !== false);
-  const service = services[0] || null;
+  const service = services.find((item) => String(item.id) === courtId) || services[0] || null;
   const serviceId = service ? String(service.id) : '';
 
-  const { data: availability, isFetching: loadingSlots } = useGetAvailabilityQuery(
+  const { currentData: availability, isFetching: loadingSlots } = useGetAvailabilityQuery(
     { tenantId, serviceId, date },
     { skip: !ready || !serviceId || !hoursReady },
   );
@@ -156,7 +159,7 @@ export default function TerminiPage() {
   }, [ready, tenantId, studio.id, studio.hours, updateTenant]);
 
   useEffect(() => {
-    if (!ready || loadingServices || service || creatingService) return undefined;
+    if (isCourt || !ready || loadingServices || service || creatingService) return undefined;
     let cancelled = false;
 
     async function ensureService() {
@@ -171,12 +174,12 @@ export default function TerminiPage() {
     return () => {
       cancelled = true;
     };
-  }, [ready, loadingServices, service, creatingService, tenantId, createService]);
+  }, [isCourt, ready, loadingServices, service, creatingService, tenantId, createService]);
 
   useEffect(() => {
     setSlotTime('');
     setOk('');
-  }, [date]);
+  }, [date, serviceId]);
 
   async function onBook(event) {
     event.preventDefault();
@@ -246,7 +249,7 @@ export default function TerminiPage() {
         <div className="termini__stage">
           <p className="termini__eyebrow">Termini</p>
           <h1>Još nije spremno</h1>
-          <p className="termini__lede">Studio još nije u bazi. Dovršite registraciju pa dodajte rezervacije.</p>
+          <p className="termini__lede">Poslovanje još nije u bazi. Dovršite registraciju pa dodajte rezervacije.</p>
         </div>
       </section>
     );
@@ -274,7 +277,7 @@ export default function TerminiPage() {
         </header>
 
         {!consentOk ? (
-          <ConsentGate title="Privola je potrebna za rezervacije u studiju" />
+          <ConsentGate title="Privola je potrebna za rezervacije kod pružatelja usluga" />
         ) : null}
 
         <div className="termini__stats" aria-label="Pregled dana">
@@ -283,16 +286,16 @@ export default function TerminiPage() {
             <strong>{formatDay(selectedDate)}</strong>
           </article>
           <article>
-            <span>Slobodni sati</span>
+            <span>{isCourt ? 'Slobodni termini' : 'Slobodni sati'}</span>
             <strong>{dayOpen ? openSlots.length : 0}</strong>
           </article>
           <article>
-            <span>Rezervacije</span>
+            <span>{isCourt ? 'Svi tereni · rezervacije' : 'Rezervacije'}</span>
             <strong>{dayBookings.length}</strong>
           </article>
           <article>
-            <span>Kapacitet / sat</span>
-            <strong>{service?.capacity || '—'}</strong>
+            <span>{isCourt ? 'Trajanje najma' : 'Kapacitet / sat'}</span>
+            <strong>{isCourt && service ? `${service.durationMinutes} min` : service?.capacity || '—'}</strong>
           </article>
         </div>
 
@@ -329,19 +332,38 @@ export default function TerminiPage() {
                 <div>
                   <p className="termini__kicker">Upis</p>
                   <h2>Nova rezervacija</h2>
-                  <p>
+                  {!isCourt && <p>
                     {service
                       ? `${service.name} · ${service.durationMinutes} min · max ${service.capacity}`
                       : creatingService || loadingServices
                         ? 'Pripremamo uslugu…'
                         : 'Nema usluge'}
-                  </p>
+                  </p>}
                 </div>
               </header>
 
-              {!dayOpen ? (
+              {isCourt && service && (
+                <label className="termini__trainer">
+                  Teren
+                  <select
+                    value={serviceId}
+                    onChange={(event) => setSearchParams({ serviceId: event.target.value }, { replace: true })}
+                  >
+                    {services.map((court) => (
+                      <option key={court.id} value={court.id}>
+                        {court.name} · {court.durationMinutes} min
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {isCourt && !service ? (
                 <p className="termini__empty">
-                  Studio je zatvoren ovog dana. Odaberite drugi dan ili uredite sate u Postavkama.
+                  {loadingServices ? 'Učitavamo terene…' : <Link to="/stranica/usluge">Dodajte ili aktivirajte teren</Link>}
+                </p>
+              ) : !dayOpen ? (
+                <p className="termini__empty">
+                  Poslovanje je zatvoreno ovog dana. Odaberite drugi dan ili uredite sate u Postavkama.
                 </p>
               ) : memberships.length === 0 ? (
                 <p className="termini__empty">
@@ -392,11 +414,7 @@ export default function TerminiPage() {
                         onClick={() => setSlotTime(slot.startTime)}
                       >
                         <strong>{slot.startTime}</strong>
-                        <span>
-                          {slot.available}
-                          /
-                          {slot.capacity}
-                        </span>
+                        <span>{isCourt ? `do ${slot.endTime}` : `${slot.available}/${slot.capacity}`}</span>
                       </button>
                     ))}
                   </div>
@@ -455,7 +473,8 @@ export default function TerminiPage() {
                           {item.endTime}
                         </strong>
                         <span>
-                          {nameByUser.get(String(item.userId)) || 'Član'}
+                          {isCourt && item.serviceName ? `${item.serviceName} · ` : ''}
+                          {nameByUser.get(String(item.userId)) || item.user?.name || 'Član'}
                           {item.staff?.name ? ` · ${item.staff.name}` : ''}
                         </span>
                       </div>

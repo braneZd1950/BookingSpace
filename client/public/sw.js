@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
       .then((response) => {
         const copy = response.clone();
         if (response.ok && (url.pathname.startsWith('/icons/') || url.pathname.endsWith('.webmanifest'))) {
-          caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy));
+          event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy)));
         }
         return response;
       })

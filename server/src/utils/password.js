@@ -22,7 +22,7 @@ function pick(alphabet) {
  * Always includes upper, lower, digit and symbol; length 12 by default.
  */
 export function generateMemberPassword(length = 12) {
-  const size = Math.max(10, Math.min(32, Number(length) || 12));
+  const size = Math.max(8, Math.min(32, Number(length) || 12));
   const chars = [
     pick(UPPER),
     pick(LOWER),

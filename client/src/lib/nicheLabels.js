@@ -5,6 +5,7 @@ const NICHE_LABELS = {
   pilates: 'Pilates studio',
   yoga: 'Yoga studio',
   playroom: 'Igraonica',
+  courts: 'Sportski tereni',
   services: 'Salon i usluge',
   wellness: 'Wellness',
   spa: 'Spa',

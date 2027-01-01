@@ -62,7 +62,7 @@ export default function MemberSelect({
             <span className="member-select__avatar member-select__avatar--empty" aria-hidden="true" />
             <span className="member-select__copy">
               <strong>{placeholder}</strong>
-              <em>Aktivni članovi studija</em>
+              <em>Aktivni članovi poslovanja</em>
             </span>
           </>
         )}

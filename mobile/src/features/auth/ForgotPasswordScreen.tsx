@@ -54,8 +54,8 @@ export default function ForgotPasswordScreen({
       title={sent ? 'Provjerite e-poštu.' : 'Zaboravljena lozinka.'}
       lead={
         sent
-          ? 'Ako račun postoji, poslali smo link za novu lozinku. Link vrijedi 60 minuta.'
-          : 'Upišite e-poštu računa — pošaljemo link za novu lozinku.'
+          ? 'Ako račun postoji, poslali smo link za postavljanje nove lozinke. Link vrijedi 60 minuta.'
+          : 'Ista prijava za korisnika usluga i za pružatelja usluga. Upišite e-poštu računa — pošaljemo link za novu lozinku.'
       }
       compactTitleSize={32}
     >

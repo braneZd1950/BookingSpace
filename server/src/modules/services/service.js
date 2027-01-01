@@ -1,4 +1,4 @@
-import Service from '../../models/Service.js';
+import Service, { serviceCapacity } from '../../models/Service.js';
 import Tenant from '../../models/Tenant.js';
 import { HttpError } from '../../utils/httpError.js';
 import { MANAGE_ROLES, requireMember } from '../access.js';
@@ -20,21 +20,27 @@ export function toService(service) {
 }
 
 async function assertTenant(tenantId) {
-  const tenant = await Tenant.findById(tenantId).select('_id active');
+  const tenant = await Tenant.findById(tenantId).select('_id niche');
   if (!tenant) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
   return tenant;
 }
 
 export async function listServices(user, tenantId) {
   await requireMember(user, tenantId, MANAGE_ROLES);
-  const services = await Service.find({ tenantId }).sort({ name: 1 });
-  return services.map(toService);
+  const [tenant, services] = await Promise.all([
+    assertTenant(tenantId),
+    Service.find({ tenantId }).sort({ name: 1 }),
+  ]);
+  return services.map((service) => ({
+    ...toService(service),
+    capacity: serviceCapacity(tenant, service),
+  }));
 }
 
 export async function createService(user, tenantId, input) {
   await requireMember(user, tenantId, MANAGE_ROLES);
-  await assertTenant(tenantId);
-  const service = await Service.create({ ...input, tenantId });
+  const tenant = await assertTenant(tenantId);
+  const service = await Service.create({ ...input, tenantId, capacity: serviceCapacity(tenant, input) });
   return toService(service);
 }
 
@@ -54,7 +60,9 @@ async function ownedService(user, serviceId) {
 
 export async function updateService(user, serviceId, input) {
   const service = await ownedService(user, serviceId);
+  const tenant = await assertTenant(service.tenantId);
   Object.assign(service, input);
+  service.capacity = serviceCapacity(tenant, service);
   await service.save();
   return toService(service);
 }

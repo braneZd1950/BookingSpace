@@ -243,7 +243,7 @@ test('MVP flow: business, membership, booking and cancellation', { timeout: 6000
     method: 'POST',
     token: ownerToken,
     body: {
-      userId: customer.body.user.id,
+      customer: { name: 'MVP Customer', email: customer.body.user.email },
       membershipPlanId: plan.id,
       method: 'CASH',
       amount: 120,

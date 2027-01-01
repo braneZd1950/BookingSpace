@@ -6,6 +6,7 @@ import {
   gaMeasurementId,
   trackGaPageView,
 } from '../lib/ga.js';
+import { sanitizeAnalyticsPath } from '../../../shared/safeUrl.js';
 
 const SITE_VERIFICATION = String(import.meta.env.VITE_GOOGLE_SITE_VERIFICATION || '').trim();
 
@@ -31,7 +32,7 @@ export default function GoogleAnalytics() {
   useEffect(() => {
     if (!gaMeasurementId()) return undefined;
     return armGaConsentListener(() => {
-      const path = `${location.pathname}${location.search || ''}`;
+      const path = sanitizeAnalyticsPath(`${location.pathname}${location.search || ''}`);
       trackGaPageView(path);
       last.current = path;
     });
@@ -40,7 +41,7 @@ export default function GoogleAnalytics() {
   useEffect(() => {
     if (!gaMeasurementId()) return;
     if (!ensureGoogleAnalytics()) return;
-    const path = `${location.pathname}${location.search || ''}`;
+    const path = sanitizeAnalyticsPath(`${location.pathname}${location.search || ''}`);
     if (path === last.current) return;
     last.current = path;
     trackGaPageView(path);

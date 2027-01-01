@@ -1,7 +1,7 @@
 import Booking from '../../models/Booking.js';
 import Membership from '../../models/Membership.js';
 import MembershipPlan from '../../models/MembershipPlan.js';
-import Service from '../../models/Service.js';
+import Service, { serviceCapacity } from '../../models/Service.js';
 import Tenant from '../../models/Tenant.js';
 import TenantUser from '../../models/TenantUser.js';
 import User from '../../models/User.js';
@@ -14,12 +14,14 @@ import {
   sendStaffBookingCreatedEmail,
 } from '../../utils/mail.js';
 import { notifyTenantStaff } from '../../utils/notify.js';
+import { findActiveTenant } from '../../utils/activeTenant.js';
 import { overlaps, withinCancellationWindow, zonedNow } from '../../utils/time.js';
 import { createDoc, sessionOptions, withTransaction } from '../../utils/transaction.js';
 import { MANAGE_ROLES, assertTenantLinkedUser, requireMember } from '../access.js';
+import { assertEmailVerified } from '../auth/service.js';
 import { assertPrivacyConsent } from '../consent/service.js';
 import { assertBookableStaff, listPublicTrainers } from '../staff/service.js';
-import { buildDaySlots } from '../sessions/slots.js';
+import { buildDaySlots, capacityModelFor } from '../sessions/slots.js';
 
 function notFound(error) {
   if (error?.status === 403) {
@@ -176,10 +178,16 @@ async function staffAccess(user, tenantId) {
 }
 
 export async function createBooking(actor, input) {
+  await assertEmailVerified(actor);
   assertPrivacyConsent(actor);
   const service = await Service.findOne({ _id: input.serviceId, active: true });
-  const tenant = service ? await Tenant.findOne({ _id: service.tenantId, active: true }) : null;
+  const tenant = service ? await findActiveTenant(service.tenantId) : null;
   if (!service || !tenant) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+  if (tenant.discoverVisibility === 'public_contact' && String(input.userId || actor._id) === String(actor._id)) {
+    throw new HttpError(403, 'Online booking is not available for this studio', {
+      code: 'BOOKING_CONTACT_ONLY',
+    });
+  }
 
   let customerId = actor._id;
   if (input.userId && String(input.userId) !== String(actor._id)) {
@@ -190,11 +198,12 @@ export async function createBooking(actor, input) {
     customerId = customer._id;
   }
 
-  const trainers = await listPublicTrainers(tenant._id);
+  const capacity = serviceCapacity(tenant, service);
+  const capacityModel = capacityModelFor(tenant);
   let staffId = null;
   if (input.staffId) {
     staffId = await assertBookableStaff(tenant._id, input.staffId);
-  } else if (trainers.length > 0) {
+  } else if (tenant.niche !== 'courts' && (await listPublicTrainers(tenant._id)).length > 0) {
     throw new HttpError(400, 'Trainer is required', { code: 'STAFF_REQUIRED' });
   }
 
@@ -211,8 +220,8 @@ export async function createBooking(actor, input) {
       blockedPeriods: tenant.bookingSettings?.blockedPeriods || [],
       durationMinutes: service.durationMinutes,
       intervalMinutes: service.slotIntervalMinutes,
-      capacity: service.capacity,
-      capacityModel: tenant.bookingSettings?.capacityModel || 'PER_SLOT',
+      capacity,
+      capacityModel,
       date: input.date,
       now: zonedNow(tenant.timezone || 'Europe/Zagreb'),
       bookings: confirmed,
@@ -239,7 +248,6 @@ export async function createBooking(actor, input) {
 
     let membershipId;
     let sessionsDebited = false;
-    const capacityModel = tenant.bookingSettings?.capacityModel || 'PER_SLOT';
     if (service.membershipRequired) {
       const memberships = await bind(Membership.find({
         tenantId: tenant._id,
@@ -273,6 +281,20 @@ export async function createBooking(actor, input) {
         );
         if (!updated) throw new HttpError(409, 'No sessions remaining', { code: 'NO_SESSIONS' });
         sessionsDebited = true;
+      } else {
+        const stillActive = await Membership.findOneAndUpdate(
+          {
+            _id: chosen._id,
+            status: 'ACTIVE',
+            validFrom: { $lte: input.date },
+            validUntil: { $gte: input.date },
+          },
+          { $set: { updatedAt: new Date() } },
+          { returnDocument: 'after', ...sessionOptions(session) },
+        );
+        if (!stillActive) {
+          throw new HttpError(403, 'Membership required', { code: 'MEMBERSHIP_REQUIRED' });
+        }
       }
       membershipId = chosen._id;
     }
@@ -318,7 +340,7 @@ export async function createBooking(actor, input) {
         date: input.date,
         startTime: slot.startTime,
         endTime: slot.endTime,
-        capacity: service.capacity,
+        capacity,
         capacityModel,
         durationMinutes: service.durationMinutes,
         intervalMinutes: service.slotIntervalMinutes,
@@ -353,8 +375,8 @@ export async function createBooking(actor, input) {
       date: booking.date,
       startTime: booking.startTime,
       endTime: booking.endTime,
-      capacity: service.capacity,
-      capacityModel: tenant.bookingSettings?.capacityModel || 'PER_SLOT',
+      capacity,
+      capacityModel,
       durationMinutes: service.durationMinutes,
       intervalMinutes: service.slotIntervalMinutes,
       bookingId: booking._id,
@@ -511,11 +533,12 @@ export async function cancelBooking(actor, bookingId) {
   }
 
   const booking = await withTransaction(async (session) => {
-    const current = await bind(Booking.findOne({ _id: bookingId, status: 'CONFIRMED' }), session);
+    const current = await Booking.findOneAndUpdate(
+      { _id: bookingId, status: 'CONFIRMED' },
+      { $set: { status: 'CANCELLED', cancelledAt: new Date() } },
+      { returnDocument: 'after', ...sessionOptions(session) },
+    );
     if (!current) throw new HttpError(409, 'Booking cannot be cancelled', { code: 'INVALID_STATE' });
-    current.status = 'CANCELLED';
-    current.cancelledAt = new Date();
-    await current.save(sessionOptions(session));
 
     // Staff/studio cancel should restore the credit; member late-cancel does not.
     const shouldRefund = inWindow || staff;

@@ -11,6 +11,7 @@ const config = getDefaultConfig(projectRoot);
 config.watchFolders = [path.resolve(workspaceRoot, 'shared')];
 
 // Keep resolution inside mobile/node_modules (monorepo parent has no expo).
+// Intentional: expo-doctor flags disableHierarchicalLookup !== false; required for this monorepo.
 config.resolver.nodeModulesPaths = [path.resolve(projectRoot, 'node_modules')];
 config.resolver.disableHierarchicalLookup = true;
 

@@ -2,16 +2,16 @@
 export const launchPhases = [
   {
     id: 1,
-    title: 'Jedan studio, jedan dan',
+    title: 'Jedno poslovanje, jedan dan',
     status: 'done',
     hypothesis: 'Vlasnik će voditi članove i radno vrijeme u aplikaciji umjesto u bilježnici.',
     build: [
-      'Prijava i registracija studija',
+      'Prijava i registracija poslovanja',
       'Postavke: naziv, kontakt, sati',
       'Članovi: dodaj, obustavi, obnovi',
       'Pregled termina i kalendara',
     ],
-    measure: '1 stvarni studio tjedan dana upisuje članove ovdje, ne u Excelu.',
+    measure: '1 stvarno poslovanje tjedan dana upisuje članove ovdje, ne u Excelu.',
     learn: 'Ako ne upisuju, problem nije dizajn stranice — nego vrijednost vođenja članstva.',
   },
   {
@@ -24,7 +24,7 @@ export const launchPhases = [
       'Upis rezervacije od strane vlasnika',
       'Otkaz i oslobađanje mjesta',
     ],
-    measure: 'Najmanje 10 rezervacija u tjedan dana kod pilot studija.',
+    measure: 'Najmanje 10 rezervacija u tjedan dana kod pilot poslovanja.',
     learn: 'Ako rezervacije ostanu na WhatsAppu, UI nije kriv — petlja nije zatvorena.',
   },
   {
@@ -42,12 +42,12 @@ export const launchPhases = [
   },
   {
     id: 4,
-    title: 'Javna stranica studija',
+    title: 'Javna stranica poslovanja',
     status: 'done',
     hypothesis: 'Tek kad petlja rezervacije radi, stranica s logom i galerijom privlači nove klijente.',
     build: [
       'Čarobnjak postavljanja (predložak, layout, boje)',
-      'Pregled stranice u studiju',
+      'Pregled stranice poslovanja',
       'Galerija: upload i prikaz na javnoj stranici',
       'Link na rezervaciju člana',
     ],
@@ -65,7 +65,7 @@ export const launchPhases = [
       'Povijest blagajne u UI',
       'Usklađenje aktivnih članstava s blagajnom',
     ],
-    measure: 'Broj aktivnih članstava točno odgovara blagajni studija.',
+    measure: 'Broj aktivnih članstava točno odgovara blagajni poslovanja.',
     learn: 'Ako brojevi ne sjedaju, prvo popravite petlju — ne Stripe.',
   },
 ];

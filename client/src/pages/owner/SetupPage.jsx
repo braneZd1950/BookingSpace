@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useCreateTenantMutation } from '../../api/authApi.js';
 import {
   useLazyMyTenantsQuery,
   useUpdateSiteMutation,
@@ -10,13 +11,16 @@ import { loadStudio, mediaUrl, saveStudio } from '../../lib/studio.js';
 import { findLayout, pageLayouts } from './layouts.js';
 import { findPalette, palettesForNiche, themePayload } from '../../styles/studioPalette.js';
 import SiteFrame, { frameSources } from './SiteFrame.jsx';
+import { isSafeHttpsUrl } from '../../../../shared/safeUrl.js';
 import {
   findTemplate,
-  nicheFromTemplate,
+  previewSlug,
+  signupNiches,
   siteTemplates,
   studioHost,
   templateForNiche,
 } from './siteTemplates.js';
+import { alwaysVisibleSections, studioFromTenant } from './studioSync.js';
 import TimeSelect from './TimeSelect.jsx';
 import {
   copyWeekdayHours,
@@ -27,6 +31,10 @@ import {
 } from './studioTime.js';
 import './SetupPage.scss';
 import { isEmail } from '../../lib/isEmail.js';
+
+const TOKEN_KEY = 'bookingspace.token';
+const SESSION_KEY = 'bookingspace.session';
+const START_NICHE = 'generic';
 
 const REAL_ID = /^[a-f\d]{24}$/i;
 const DESCRIPTION_MAX = 500;
@@ -43,44 +51,14 @@ const defaultSections = {
   openingHours: true,
 };
 
-const sectionFields = [
-  {
-    key: 'hero',
-    icon: 'hero',
-    label: 'Naslovnica',
-    note: 'Uvodni prikaz vašeg poslovanja.',
-  },
-  {
-    key: 'about',
-    icon: 'about',
-    label: 'O poslovanju',
-    note: 'Opis vašeg poslovanja i usluga.',
-  },
-  {
-    key: 'services',
-    icon: 'services',
-    label: 'Usluge i aktivnosti',
-    note: 'Popis onoga što klijenti mogu rezervirati ili koristiti.',
-  },
-  {
-    key: 'contact',
-    icon: 'contact',
-    label: 'Kontakt',
-    note: 'Broj telefona i e-mail adresa.',
-  },
-  {
-    key: 'location',
-    icon: 'location',
-    label: 'Lokacija',
-    note: 'Adresa na kojoj se nalazite.',
-  },
-  {
-    key: 'openingHours',
-    icon: 'hours',
-    label: 'Radno vrijeme',
-    note: 'Dani i sati u kojima poslujete.',
-  },
-];
+function sessionEmail() {
+  try {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
+    return String(session.email || '').trim();
+  } catch {
+    return '';
+  }
+}
 
 function draftFrom(studio) {
   const suggested = templateForNiche(studio.niche);
@@ -93,12 +71,14 @@ function draftFrom(studio) {
     city: studio.city || '',
     mapsUrl: studio.mapsUrl || '',
     hours: studioHours(studio),
-    sections: {
+    sections: alwaysVisibleSections({
       ...defaultSections,
       ...studio.sections,
-      services: true,
-      schedule: true,
-    },
+    }),
+    niche: studio.nicheCustom
+      ? (studio.niche || START_NICHE)
+      : (studio.niche && studio.niche !== START_NICHE ? studio.niche : ''),
+    nicheCustom: studio.nicheCustom || '',
     template: template.id,
     palette: findPalette(studio.palette || template.palette).id,
     layout: findLayout(studio.layout || template.layout).id,
@@ -108,12 +88,7 @@ function draftFrom(studio) {
 }
 
 function isMapsUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
+  return isSafeHttpsUrl(value);
 }
 
 function problemsFor(draft) {
@@ -147,46 +122,10 @@ function SetupSectionIcon({ type }) {
     focusable: 'false',
   };
 
-  if (type === 'schedule') {
+  if (type === 'about') {
     return (
       <svg {...common}>
-        <rect x="4.5" y="5.5" width="15" height="14" rx="2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-        <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M8 3.8v3.2M16 3.8v3.2M4.5 10h15" />
-        <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M8.2 13.5h3M8.2 16.2h7.2" />
-      </svg>
-    );
-  }
-
-  if (type === 'services') {
-    return (
-      <svg {...common}>
-        <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M6 7.5h12M6 12h12M6 16.5h8" />
-      </svg>
-    );
-  }
-
-  if (type === 'hero') {
-    return (
-      <svg {...common}>
-        <rect x="3.8" y="5.2" width="16.4" height="13.6" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
-        <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M3.8 14.2 8.4 10.8 12.2 14.1 15.1 11.8 20.2 16" />
-        <circle cx="9" cy="9" r="1.2" fill="currentColor" />
-      </svg>
-    );
-  }
-
-  if (type === 'location') {
-    return (
-      <svg {...common}>
-        <path
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M12 20s5.8-5.1 5.8-9.2A5.8 5.8 0 0 0 12 5a5.8 5.8 0 0 0-5.8 5.8C6.2 14.9 12 20 12 20Z"
-        />
-        <circle cx="12" cy="10.8" r="1.8" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M7 7.2h10M7 12h10M7 16.8h6.4" />
       </svg>
     );
   }
@@ -216,6 +155,25 @@ function SetupSectionIcon({ type }) {
     );
   }
 
+  if (type === 'hero') {
+    return (
+      <svg {...common}>
+        <rect x="3.8" y="5.2" width="16.4" height="13.6" rx="2.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <path fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" d="M3.8 14.2 8.4 10.8 12.2 14.1 15.1 11.8 20.2 16" />
+        <circle cx="9" cy="9" r="1.2" fill="currentColor" />
+      </svg>
+    );
+  }
+
+  if (type === 'logo') {
+    return (
+      <svg {...common}>
+        <rect x="5.2" y="5.2" width="13.6" height="13.6" rx="3.2" fill="none" stroke="currentColor" strokeWidth="1.7" />
+        <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" strokeWidth="1.7" />
+      </svg>
+    );
+  }
+
   return (
     <svg {...common}>
       <path
@@ -234,43 +192,196 @@ function present(body) {
   return Object.fromEntries(Object.entries(body).filter(([, value]) => value !== ''));
 }
 
+function SketchTop() {
+  return (
+    <span className="sketch__top">
+      <span className="sketch__brand">Vaše poslovanje</span>
+      <span className="sketch__cta">Termin</span>
+    </span>
+  );
+}
+
+function SketchPane({ title, lines }) {
+  return (
+    <span className="sketch__pane">
+      <span className="sketch__label">{title}</span>
+      <span className="sketch__lines">
+        {lines.map((line) => (
+          <span key={line}>{line}</span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
+function PreviewFit({ children }) {
+  const frameRef = useRef(null);
+  const innerRef = useRef(null);
+  const [fit, setFit] = useState({ scale: 1, height: 0 });
+
+  useEffect(() => {
+    const frame = frameRef.current;
+    const inner = innerRef.current;
+    if (!frame || !inner) return undefined;
+
+    const update = () => {
+      const width = frame.parentElement?.clientWidth || frame.clientWidth;
+      if (!width) return;
+      inner.style.width = `${width}px`;
+      const naturalHeight = inner.scrollHeight;
+      if (!naturalHeight) return;
+      const reserved = window.innerWidth >= 1088 ? 344 : 220;
+      const maxHeight = Math.max(240, window.innerHeight - reserved);
+      let scale = Math.min(1, Math.max(0.42, maxHeight / naturalHeight));
+      inner.style.width = `${width / scale}px`;
+      const fittedHeight = inner.scrollHeight;
+      scale = Math.min(1, Math.max(0.42, maxHeight / fittedHeight));
+      setFit({
+        scale,
+        height: Math.ceil(fittedHeight * scale),
+      });
+    };
+
+    update();
+    const raf = window.requestAnimationFrame(update);
+    const observer = new ResizeObserver(update);
+    observer.observe(frame);
+    observer.observe(inner);
+    window.addEventListener('resize', update);
+    return () => {
+      window.cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return (
+    <div
+      ref={frameRef}
+      className="setup__look-fit"
+      style={fit.height ? { height: `${fit.height}px` } : undefined}
+    >
+      <div
+        ref={innerRef}
+        className="setup__look-fit-inner"
+        style={{
+          transform: `scale(${fit.scale})`,
+          width: `${100 / fit.scale}%`,
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function paletteVars(theme) {
+  return {
+    '--swatch-primary': theme.primaryColor,
+    '--swatch-soft': theme.secondaryColor,
+    '--swatch-canvas': theme.canvas,
+    '--swatch-ink': theme.ink,
+    '--swatch-on': theme.onPrimary,
+  };
+}
+
+function PaletteChoice({ item, selected, recommended, onPick }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      aria-label={recommended ? `${item.name}, preporučeno` : item.name}
+      className={[
+        'setup__choice',
+        selected ? 'is-selected' : '',
+        recommended ? 'is-recommended' : '',
+      ].filter(Boolean).join(' ')}
+      style={paletteVars(item.theme)}
+      onClick={onPick}
+    >
+      <span className="setup__chip" aria-hidden="true">
+        <span className="setup__chip-head">
+          {selected ? (
+            <svg className="setup__chip-check" viewBox="0 0 24 24" focusable="false">
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M6.6 12.2 10.3 16 17.4 8.5"
+              />
+            </svg>
+          ) : (
+            <span className="setup__chip-mark" />
+          )}
+        </span>
+        <span className="setup__chip-body">
+          <span className="setup__chip-soft" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
 function LayoutSketch({ id }) {
+  const appointments = ['10:00  Usluga', '11:00  Usluga'];
+  const contact = ['Telefon', 'Adresa'];
+
   if (id === 'sidebar') {
     return (
       <span className="sketch sketch--side" aria-hidden="true">
-        <span className="sketch__bar">Header</span>
-        <span className="sketch__side">Stupac</span>
-        <span className="sketch__main">Termini</span>
+        <SketchTop />
+        <span className="sketch__side">
+          <SketchPane title="Kontakt" lines={['Telefon', 'Adresa']} />
+          <SketchPane title="Radno vrijeme" lines={['Pon–pet 9–17']} />
+        </span>
+        <span className="sketch__main">
+          <SketchPane title="Termini" lines={appointments} />
+        </span>
       </span>
     );
   }
   if (id === 'bar') {
     return (
       <span className="sketch sketch--bar" aria-hidden="true">
-        <span className="sketch__bar">Header</span>
-        <span className="sketch__main">Termini</span>
-        <span className="sketch__block">Kontakt</span>
+        <SketchTop />
+        <span className="sketch__main">
+          <SketchPane title="Termini" lines={appointments} />
+        </span>
+        <span className="sketch__block">
+          <SketchPane title="Kontakt" lines={contact} />
+        </span>
       </span>
     );
   }
   return (
     <span className="sketch sketch--banner" aria-hidden="true">
-      <span className="sketch__hero">Header</span>
-      <span className="sketch__main">Termini</span>
-      <span className="sketch__block">Kontakt</span>
+      <span className="sketch__hero">
+        <span className="sketch__brand">Vaše poslovanje</span>
+        <span className="sketch__welcome">Dobrodošli</span>
+        <span className="sketch__cta">Odaberite termin</span>
+      </span>
+      <span className="sketch__main">
+        <SketchPane title="Termini" lines={appointments} />
+      </span>
+      <span className="sketch__block">
+        <SketchPane title="Kontakt" lines={contact} />
+      </span>
     </span>
   );
 }
 
 export default function SetupPage() {
   const location = useLocation();
-  const studio = useState(() => loadStudio())[0];
+  const [studio, setStudio] = useState(() => loadStudio());
   const [step, setStep] = useState(() => {
     const requested = location.state?.step;
     if (Number.isInteger(requested)) return requested;
-    return loadStudio()?.guideDone ? 5 : 0;
+    return loadStudio()?.guideDone ? 4 : 0;
   });
-  const [draft, setDraft] = useState(() => (studio ? draftFrom(studio) : null));
+  const [draft, setDraft] = useState(() => (loadStudio() ? draftFrom(loadStudio()) : null));
   const [problems, setProblems] = useState({});
   const [formError, setFormError] = useState('');
   const [openClock, setOpenClock] = useState('');
@@ -278,17 +389,153 @@ export default function SetupPage() {
   const [heroPreview, setHeroPreview] = useState('');
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState('');
+  const [booting, setBooting] = useState(() => !loadStudio() && Boolean(localStorage.getItem(TOKEN_KEY)));
+  const [businessName, setBusinessName] = useState('');
   const navigate = useNavigate();
+  const [createTenant, { isLoading: creatingTenant }] = useCreateTenantMutation();
   const [updateTenant, { isLoading: savingTenant }] = useUpdateTenantMutation();
   const [updateSite, { isLoading: savingSite }] = useUpdateSiteMutation();
   const [uploadImage, { isLoading: savingImage }] = useUploadImageMutation();
   const [loadMine] = useLazyMyTenantsQuery();
-  const saving = savingTenant || savingSite || savingImage;
+  const saving = savingTenant || savingSite || savingImage || creatingTenant;
 
-  if (!studio || !draft) {
+  useEffect(() => {
+    if (studio) {
+      setBooting(false);
+      return undefined;
+    }
+    if (!localStorage.getItem(TOKEN_KEY)) {
+      setBooting(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const mine = await loadMine().unwrap();
+        const owned = mine.tenants?.find((item) => item.role === 'BUSINESS_OWNER');
+        if (cancelled) return;
+        if (owned?.tenant) {
+          const next = studioFromTenant(owned.tenant, {});
+          saveStudio({ ...next, guideDone: next.guideDone || false });
+          setStudio(next);
+          setDraft(draftFrom(next));
+        }
+      } catch {
+        if (!cancelled) {
+          setFormError('Poslovanje nije učitano. Pokušajte ponovno.');
+        }
+      } finally {
+        if (!cancelled) setBooting(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [loadMine, studio]);
+
+  useEffect(() => () => {
+    if (heroPreview) URL.revokeObjectURL(heroPreview);
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+  }, [heroPreview, logoPreview]);
+
+  async function openBusiness(event) {
+    event.preventDefault();
+    const name = businessName.trim();
+    if (!name) {
+      setProblems({ businessName: 'Upišite naziv poslovanja.' });
+      return;
+    }
+    if (!previewSlug(name)) {
+      setProblems({ businessName: 'Naziv treba sadržavati barem jedno slovo ili broj.' });
+      return;
+    }
+
+    const template = templateForNiche(START_NICHE);
+    const palette = palettesForNiche(START_NICHE).recommendedIds[0] || template.palette;
+    setFormError('');
+    try {
+      const created = await createTenant({
+        name,
+        niche: START_NICHE,
+        nicheCustom: '',
+        email: sessionEmail(),
+        timezone: 'Europe/Zagreb',
+        template: template.id,
+        layout: template.layout,
+        paletteId: palette,
+        visibleSections: template.sections,
+      }).unwrap();
+      const next = {
+        ...created.tenant,
+        niche: START_NICHE,
+        nicheCustom: '',
+        template: template.id,
+        layout: template.layout,
+        palette,
+        sections: template.sections,
+        guideDone: false,
+      };
+      saveStudio(next);
+      setStudio(next);
+      setDraft(draftFrom(next));
+      setStep(0);
+    } catch (error) {
+      if (error?.data?.code === 'INVALID_SLUG') {
+        setProblems({ businessName: 'Iz ovog naziva ne nastaje valjana poveznica. Promijenite naziv.' });
+        return;
+      }
+      setFormError(error?.data?.message || 'Poslovanje nije otvoreno. Pokušajte ponovno.');
+    }
+  }
+
+  if (booting) {
     return (
       <main className="setup">
-        <h1>Prvo otvorite studio.</h1>
+        <h1>Pripremamo vaše poslovanje.</h1>
+        <p className="setup__lead">Učitavamo podatke računa.</p>
+      </main>
+    );
+  }
+
+  if (!studio || !draft) {
+    if (localStorage.getItem(TOKEN_KEY)) {
+      return (
+        <main className="setup">
+          <h1>Kako se zove vaše poslovanje?</h1>
+          <p className="setup__lead">
+            Unesite naziv. Zatim birate djelatnost, izgled i objavljujete stranicu.
+          </p>
+          <form className="setup__form" onSubmit={openBusiness} noValidate>
+            <label>
+              Naziv poslovanja
+              <input
+                name="organization"
+                autoComplete="organization"
+                value={businessName}
+                onChange={(event) => {
+                  setBusinessName(event.target.value);
+                  setProblems((current) => ({ ...current, businessName: '' }));
+                  setFormError('');
+                }}
+                aria-invalid={Boolean(problems.businessName)}
+                placeholder="npr. Studio Ravnoteža"
+              />
+            </label>
+            {problems.businessName ? <p className="setup__form-error">{problems.businessName}</p> : null}
+            {formError ? <p className="setup__form-error">{formError}</p> : null}
+            <button className="setup__submit" type="submit" disabled={saving}>
+              {saving ? 'Otvaramo…' : 'Nastavite na izgled'}
+            </button>
+          </form>
+        </main>
+      );
+    }
+
+    return (
+      <main className="setup">
+        <h1>Prvo otvorite poslovanje.</h1>
         <p className="setup__lead">Registrirajte poslovanje, pa složite stranicu.</p>
         <Link className="setup__submit" to="/register">Otvorite poslovanje</Link>
       </main>
@@ -297,15 +544,11 @@ export default function SetupPage() {
 
   const hostname = studioHost(studio.slug);
   const chosen = findPalette(draft.palette);
-  const { recommendedIds, palettes } = palettesForNiche(nicheFromTemplate(draft.template));
-  const previewStyle = {
-    background: chosen.theme.canvas,
-    color: chosen.theme.ink,
-    fontFamily: chosen.theme.fontFamily,
-    '--preview-brand': chosen.theme.primaryColor,
-    '--preview-on': chosen.theme.onPrimary,
-    '--preview-radius': chosen.theme.borderRadius,
-  };
+  const { recommendedIds, palettes } = palettesForNiche(draft.niche || START_NICHE);
+  const recommendedSet = new Set(recommendedIds);
+  const recommendedPalettes = palettes.filter((item) => recommendedSet.has(item.id));
+  const otherPalettes = palettes.filter((item) => !recommendedSet.has(item.id));
+  const previewDescription = draft.description || 'Ovdje stoji rečenica o poslovanju.';
 
   function change(field, value) {
     setDraft((current) => ({ ...current, [field]: value }));
@@ -313,14 +556,29 @@ export default function SetupPage() {
     setFormError('');
   }
 
+  function pickNiche(nicheId) {
+    const item = templateForNiche(nicheId);
+    const { recommendedIds: nextRecommended } = palettesForNiche(nicheId);
+    setDraft((current) => ({
+      ...current,
+      niche: nicheId,
+      nicheCustom: nicheId === 'generic' ? current.nicheCustom : '',
+      template: item.id,
+      layout: item.layout,
+      palette: nextRecommended[0] || item.palette,
+      sections: { ...item.sections },
+    }));
+    setProblems((current) => ({ ...current, niche: '', nicheCustom: '' }));
+    setFormError('');
+  }
+
   function pickTemplate(templateId) {
     const item = findTemplate(templateId);
-    const { recommendedIds: nextRecommended } = palettesForNiche(item.niches[0] || 'generic');
     setDraft((current) => ({
       ...current,
       template: item.id,
       layout: item.layout,
-      palette: nextRecommended[0] || item.palette,
+      palette: palettesForNiche(current.niche || START_NICHE).recommendedIds[0] || item.palette,
     }));
     setFormError('');
   }
@@ -348,21 +606,40 @@ export default function SetupPage() {
     change('description', value.slice(0, DESCRIPTION_MAX));
   }
 
-  function changeSection(key, value) {
-    if (key === 'schedule') return;
-    setDraft((current) => ({
-      ...current,
-      sections: {
-        ...current.sections,
-        [key]: value,
-        schedule: true,
-      },
-    }));
+  function keep(nextStep) {
+    const nextDraft = { ...draft, sections: alwaysVisibleSections(draft.sections) };
+    saveStudio({ ...studio, ...nextDraft });
+    setStudio((current) => ({ ...current, ...nextDraft }));
+    setDraft(nextDraft);
+    setStep(nextStep);
   }
 
-  function keep(nextStep) {
-    saveStudio({ ...studio, ...draft });
-    setStep(nextStep);
+  async function continueFromLook() {
+    if (!draft.niche) {
+      setProblems({ niche: 'Odaberite vrstu poslovanja.' });
+      return;
+    }
+    if (draft.niche === 'generic' && !String(draft.nicheCustom || '').trim()) {
+      setProblems({ nicheCustom: 'Upišite čime se bavite.' });
+      return;
+    }
+
+    setFormError('');
+    try {
+      const id = await resolveId();
+      if (REAL_ID.test(id)) {
+        await updateTenant({
+          id,
+          body: {
+            niche: draft.niche,
+            nicheCustom: draft.niche === 'generic' ? draft.nicheCustom.trim() : '',
+          },
+        }).unwrap();
+      }
+      keep(1);
+    } catch {
+      setFormError('Djelatnost nije spremljena. Pokušajte ponovno.');
+    }
   }
 
   function nextFromText(event) {
@@ -413,7 +690,7 @@ export default function SetupPage() {
     try {
       const id = await resolveId();
       if (!REAL_ID.test(id)) {
-        setFormError('Studio još nije u bazi. Otvorite ga registracijom, pa spremite stranicu.');
+        setFormError('Poslovanje još nije u bazi. Otvorite ga registracijom, pa spremite stranicu.');
         return;
       }
       const chosenPalette = findPalette(draft.palette);
@@ -427,6 +704,8 @@ export default function SetupPage() {
             address: draft.address.trim(),
             city: draft.city.trim(),
           }),
+          niche: draft.niche || START_NICHE,
+          nicheCustom: draft.niche === 'generic' ? String(draft.nicheCustom || '').trim() : '',
           mapsUrl: String(draft.mapsUrl || '').trim(),
           bookingSettings: { workingHours: hoursPayload(draft.hours) },
         },
@@ -438,7 +717,7 @@ export default function SetupPage() {
           layout: findLayout(draft.layout).id,
           paletteId: chosenPalette.id,
           theme: themePayload(chosenPalette.theme),
-          visibleSections: draft.sections,
+          visibleSections: alwaysVisibleSections(draft.sections),
           seo: {
             title: studio.name,
             description: draft.description.trim().slice(0, 300),
@@ -458,6 +737,7 @@ export default function SetupPage() {
       saveStudio({
         ...studio,
         ...draft,
+        sections: alwaysVisibleSections(draft.sections),
         id,
         heroImageUrl,
         logoUrl,
@@ -470,15 +750,15 @@ export default function SetupPage() {
   }
 
   return (
-    <main className={step === 0 ? 'setup setup--guide' : step === 5 ? 'setup setup--wide' : 'setup'}>
+    <main className={step === 0 ? 'setup setup--guide' : step === 1 ? 'setup setup--colors' : step === 2 ? 'setup setup--info' : step === 3 ? 'setup setup--media' : step === 4 ? 'setup setup--wide' : 'setup'}>
       <p className="setup__step">
         Korak
         {' '}
         {step + 1}
         {' '}
-        od 6
+        od 5
         {step === 2 ? ' · Informacije o poslovanju' : ''}
-        {step === 3 ? ' · Sadržaj stranice' : ''}
+        {step === 3 ? ' · Slike' : ''}
       </p>
 
       {step === 0 ? (
@@ -486,17 +766,56 @@ export default function SetupPage() {
           <p className="setup__host" aria-label="Adresa stranice">{hostname}</p>
           <h1>Dobrodošli, {studio.name}.</h1>
           <p className="setup__lead">
-            Ovo je vaša poddomena na Blizariju. Sad birate predložak i raspored
-            (header, stupac, traka) — boja, tekst i slike dolaze u sljedećim koracima.
+            Ovo je vaša poddomena na Blizariju. Prvo odaberite djelatnost, zatim
+            predložak i raspored. Boja, tekst i slike dolaze u sljedećim koracima.
           </p>
           <ol className="guide__path">
-            <li className="is-now">Predložak</li>
+            <li className="is-now">Djelatnost</li>
+            <li>Predložak</li>
             <li>Boje</li>
             <li>Informacije</li>
-            <li>Sadržaj</li>
             <li>Slike</li>
             <li>Pregled</li>
           </ol>
+          <section className="guide__block">
+            <h2>Vrsta poslovanja</h2>
+            <p>
+              Odaberite djelatnost koja najbolje opisuje vaš posao. Na temelju
+              odabira predložit ćemo početni izgled stranice.
+            </p>
+            <div className="templates" role="radiogroup" aria-label="Vrsta poslovanja">
+              {signupNiches.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={draft.niche === item.id}
+                  className={draft.niche === item.id ? 'template is-selected' : 'template'}
+                  onClick={() => pickNiche(item.id)}
+                >
+                  <span className="template__name">{item.name}</span>
+                  <span className="template__note">{item.note}</span>
+                </button>
+              ))}
+            </div>
+            {problems.niche ? <p className="setup__form-error">{problems.niche}</p> : null}
+            {draft.niche === 'generic' ? (
+              <label>
+                Opišite svoje poslovanje
+                <input
+                  name="nicheCustom"
+                  autoComplete="off"
+                  placeholder="npr. keramičarska radionica, tečaj engleskog…"
+                  value={draft.nicheCustom}
+                  onChange={(event) => change('nicheCustom', event.target.value)}
+                  aria-invalid={Boolean(problems.nicheCustom)}
+                />
+                {problems.nicheCustom ? (
+                  <p className="setup__form-error">{problems.nicheCustom}</p>
+                ) : null}
+              </label>
+            ) : null}
+          </section>
           <section className="guide__block">
             <h2>Predložak za vašu djelatnost</h2>
             <p>
@@ -520,12 +839,12 @@ export default function SetupPage() {
             </div>
           </section>
           <section className="guide__block">
-            <h2>Raspored stranice</h2>
+            <h2>Kako će stranica izgledati</h2>
             <p>
-              Header je na svakom predlošku. Naslovnica ga širi. Traka ga drži uskim.
-              Stupac dodaje bočnu traku za kontakt i sate.
+              Pogledajte primjer i odaberite gdje klijent vidi naziv, termine i kontakt.
+              Izgled možete promijeniti i kasnije.
             </p>
-            <div className="layouts" role="radiogroup" aria-label="Raspored stranice">
+            <div className="layouts" role="radiogroup" aria-label="Kako će stranica izgledati">
               {pageLayouts.map((item) => (
                 <button
                   key={item.id}
@@ -543,9 +862,10 @@ export default function SetupPage() {
             </div>
           </section>
           <div className="setup__actions">
-            <button className="setup__submit" type="button" onClick={() => keep(1)}>
+            <button className="setup__submit" type="button" onClick={() => { void continueFromLook(); }} disabled={saving}>
               Odaberite boje
             </button>
+            {formError ? <p className="setup__form-error">{formError}</p> : null}
           </div>
         </>
       ) : null}
@@ -554,42 +874,88 @@ export default function SetupPage() {
         <>
           <h1>Odaberite boje.</h1>
           <p className="setup__lead">
-            Prvih pet je preporučeno za vaš predložak. Ostale su dostupne ispod.
+            Odaberite boje koje će klijenti vidjeti na vašoj stranici. Pregled se mijenja odmah.
+            Preporučene su prve, ostale možete odabrati ispod.
           </p>
-          <div className="setup__palette" role="radiogroup" aria-label="Paleta boja">
-            {palettes.map((item) => {
-              const isRecommended = recommendedIds.includes(item.id);
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="radio"
-                  aria-label={isRecommended ? `${item.name}, preporučeno` : item.name}
-                  aria-checked={draft.palette === item.id}
-                  className={[
-                    'setup__choice',
-                    draft.palette === item.id ? 'is-selected' : '',
-                    isRecommended ? 'is-recommended' : '',
-                  ].filter(Boolean).join(' ')}
-                  onClick={() => change('palette', item.id)}
-                >
+          <div className="setup__look">
+            <div className="setup__look-pick">
+              <section className="setup__card setup__look-now" style={paletteVars(chosen.theme)}>
+                <p>
+                  Odabrano
                   <span
-                    className="setup__swatch"
-                    style={{
-                      background: `linear-gradient(90deg, ${item.theme.primaryColor} 62%, ${item.theme.secondaryColor} 62%)`,
-                    }}
+                    className="setup__look-swatch"
+                    role="img"
+                    aria-label={`Odabrana boja: ${chosen.name}`}
+                  >
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </p>
+              </section>
+              <div role="radiogroup" aria-label="Paleta boja">
+                <section className="setup__card setup__palette-block">
+                  <h2>Preporučeno za vašu djelatnost</h2>
+                  <div className="setup__palette setup__palette--featured">
+                    {recommendedPalettes.map((item) => (
+                      <PaletteChoice
+                        key={item.id}
+                        item={item}
+                        selected={draft.palette === item.id}
+                        recommended
+                        onPick={() => change('palette', item.id)}
+                      />
+                    ))}
+                  </div>
+                </section>
+                <section className="setup__card setup__palette-block">
+                  <h2>Ostale boje</h2>
+                  <div className="setup__palette">
+                    {otherPalettes.map((item) => (
+                      <PaletteChoice
+                        key={item.id}
+                        item={item}
+                        selected={draft.palette === item.id}
+                        recommended={false}
+                        onPick={() => change('palette', item.id)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              </div>
+            </div>
+            <div className="setup__look-preview">
+              <p className="setup__look-caption">Ovako stranica izgleda s odabranim bojama.</p>
+              <div className="browser">
+                <div className="browser__chrome">
+                  <span className="browser__dots" aria-hidden="true"><span /><span /><span /></span>
+                  <span className="browser__url">{hostname}</span>
+                </div>
+                <PreviewFit>
+                  <SiteFrame
+                    name={studio.name}
+                    description={previewDescription}
+                    phone={draft.phone}
+                    email={draft.email}
+                    address={draft.address}
+                    mapsUrl={draft.mapsUrl || ''}
+                    heroSrc={frameSources(draft, heroPreview, logoPreview).heroSrc}
+                    logoSrc={frameSources(draft, heroPreview, logoPreview).logoSrc}
+                    palette={chosen}
+                    sections={alwaysVisibleSections(draft.sections)}
+                    galleryImages={studio.siteSettings?.gallery || []}
+                    hours={draft.hours}
+                    layout={draft.layout}
+                    niche={draft.niche || ''}
+                    nicheCustom={draft.nicheCustom || ''}
+                    city={draft.city || ''}
+                    slug={studio.slug}
+                    legalBase={studio.slug ? `/s/${studio.slug}` : ''}
                   />
-                  {isRecommended ? <span className="setup__choice-badge">Preporučeno</span> : null}
-                </button>
-              );
-            })}
+                </PreviewFit>
+              </div>
+            </div>
           </div>
-          <article className="setup__preview" style={previewStyle}>
-            <p className="setup__preview-host">{hostname}</p>
-            <h2>{studio.name}</h2>
-            <p>{draft.description || 'Ovdje stoji rečenica o studiju.'}</p>
-            <span className="setup__preview-book">Odaberite termin</span>
-          </article>
           <div className="setup__actions">
             <button className="setup__back" type="button" onClick={() => setStep(0)}>Natrag</button>
             <button className="setup__submit" type="button" onClick={() => keep(2)}>Dalje</button>
@@ -602,11 +968,16 @@ export default function SetupPage() {
           <h1>Predstavite svoje poslovanje.</h1>
           <p className="setup__lead">
             Ovdje unosite informacije koje će vaši klijenti vidjeti prije nego što
-            rezerviraju termin. Recite im tko ste, čime se bavite i kako vas mogu
-            kontaktirati.
+            rezerviraju termin. Pregled se mijenja odmah.
           </p>
-          <form className="setup__form setup__story" onSubmit={nextFromText} noValidate>
-            <section className="setup__card" aria-labelledby="about-title">
+          <div className="setup__info">
+            <form className="setup__form setup__story" onSubmit={nextFromText} noValidate>
+            <ol className="setup__info-path">
+              <li><span>01</span> O vama</li>
+              <li><span>02</span> Kontakt</li>
+              <li><span>03</span> Radno vrijeme</li>
+            </ol>
+            <section className="setup__card setup__card--about" aria-labelledby="about-title">
               <div className="setup__card-head">
                 <span className="setup__card-icon" aria-hidden="true">
                   <SetupSectionIcon type="about" />
@@ -619,7 +990,17 @@ export default function SetupPage() {
                 </div>
               </div>
               <label className="setup__field" htmlFor="studio-about">
-                Opis poslovanja
+                <span className="setup__field-top">
+                  Opis poslovanja
+                  <span
+                    id="about-count"
+                    className={(draft.description || '').length >= DESCRIPTION_MAX ? 'setup__count is-max' : 'setup__count'}
+                  >
+                    {(draft.description || '').length}
+                    /
+                    {DESCRIPTION_MAX}
+                  </span>
+                </span>
                 <textarea
                   id="studio-about"
                   name="description"
@@ -632,21 +1013,11 @@ export default function SetupPage() {
                   aria-describedby="about-hint about-count"
                 />
               </label>
-              <div className="setup__meta-row">
-                <p id="about-hint" className="setup__example">
-                  Primjer:
-                  {' '}
-                  {DESCRIPTION_EXAMPLE}
-                </p>
-                <p
-                  id="about-count"
-                  className={(draft.description || '').length >= DESCRIPTION_MAX ? 'setup__count is-max' : 'setup__count'}
-                >
-                  {(draft.description || '').length}
-                  /
-                  {DESCRIPTION_MAX}
-                </p>
-              </div>
+              <p id="about-hint" className="setup__example">
+                Primjer:
+                {' '}
+                {DESCRIPTION_EXAMPLE}
+              </p>
               {problems.description ? <span className="setup__error">{problems.description}</span> : null}
             </section>
 
@@ -685,26 +1056,28 @@ export default function SetupPage() {
                   {problems.email ? <span className="setup__error">{problems.email}</span> : null}
                 </label>
               </div>
-              <label>
-                Ulica i kućni broj
-                <input
-                  name="street-address"
-                  autoComplete="street-address"
-                  value={draft.address}
-                  onChange={(event) => change('address', event.target.value)}
-                  placeholder="Ulica i kućni broj"
-                />
-              </label>
-              <label>
-                Grad
-                <input
-                  name="address-level2"
-                  autoComplete="address-level2"
-                  value={draft.city}
-                  onChange={(event) => change('city', event.target.value)}
-                  placeholder="npr. Zagreb"
-                />
-              </label>
+              <div className="setup__pair">
+                <label>
+                  Ulica i kućni broj
+                  <input
+                    name="street-address"
+                    autoComplete="street-address"
+                    value={draft.address}
+                    onChange={(event) => change('address', event.target.value)}
+                    placeholder="Ulica i kućni broj"
+                  />
+                </label>
+                <label>
+                  Grad
+                  <input
+                    name="address-level2"
+                    autoComplete="address-level2"
+                    value={draft.city}
+                    onChange={(event) => change('city', event.target.value)}
+                    placeholder="npr. Zagreb"
+                  />
+                </label>
+              </div>
               <label>
                 Google Maps poveznica
                 <span className="setup__optional">opcionalno</span>
@@ -746,6 +1119,22 @@ export default function SetupPage() {
                 <p className="setup__hours-bar-hint">
                   Prenosi sate s prvog otvorenog dana na ostale otvorene dane.
                 </p>
+              </div>
+
+              <div className="setup__week" aria-hidden="true">
+                {hourRows.filter((entry) => {
+                  const key = Array.isArray(entry) ? entry[0] : entry.key;
+                  return key !== 'holidays';
+                }).map((entry) => {
+                  const key = Array.isArray(entry) ? entry[0] : entry.key;
+                  const label = Array.isArray(entry) ? entry[1] : entry.label;
+                  const open = Boolean((draft.hours?.[key] || fallbackHours[key])?.works);
+                  return (
+                    <span key={key} className={open ? 'is-open' : 'is-closed'}>
+                      {label.slice(0, 3)}
+                    </span>
+                  );
+                })}
               </div>
 
               <div className="setup__days" role="list">
@@ -822,127 +1211,131 @@ export default function SetupPage() {
               <button className="setup__back" type="button" onClick={() => setStep(1)}>Natrag</button>
               <button className="setup__submit" type="submit">Dalje</button>
             </div>
-          </form>
+            </form>
+            <aside className="setup__info-look setup__look-preview" aria-label="Ovako će vas klijent vidjeti">
+              <p className="setup__look-caption">Ovako će vas klijent vidjeti prije rezervacije.</p>
+              <div className="browser">
+                <div className="browser__chrome">
+                  <span className="browser__dots" aria-hidden="true"><span /><span /><span /></span>
+                  <span className="browser__url">{hostname}</span>
+                </div>
+                <PreviewFit>
+                  <SiteFrame
+                    name={studio.name}
+                    description={previewDescription}
+                    phone={draft.phone}
+                    email={draft.email}
+                    address={draft.address}
+                    mapsUrl={draft.mapsUrl || ''}
+                    heroSrc={frameSources(draft, heroPreview, logoPreview).heroSrc}
+                    logoSrc={frameSources(draft, heroPreview, logoPreview).logoSrc}
+                    palette={chosen}
+                    sections={alwaysVisibleSections(draft.sections)}
+                    galleryImages={studio.siteSettings?.gallery || []}
+                    hours={draft.hours}
+                    layout={draft.layout}
+                    niche={draft.niche || ''}
+                    nicheCustom={draft.nicheCustom || ''}
+                    city={draft.city || ''}
+                    slug={studio.slug}
+                    legalBase={studio.slug ? `/s/${studio.slug}` : ''}
+                  />
+                </PreviewFit>
+              </div>
+            </aside>
+          </div>
         </>
       ) : null}
 
       {step === 3 ? (
         <>
-          <h1>Odaberite što će klijenti vidjeti.</h1>
-          <p className="setup__lead">
-            Odaberite koje informacije želite prikazati na svojoj stranici. Uključite
-            samo one koje su važne za vaše poslovanje. Postavke možete promijeniti i
-            kasnije.
-          </p>
-
-          <section className="setup__card setup__sections-card" aria-labelledby="required-content-title">
-            <h2 id="required-content-title">Obavezni sadržaj</h2>
-            <div className="setup__section-item is-locked">
-              <span className="setup__section-icon" aria-hidden="true">
-                <SetupSectionIcon type="schedule" />
-              </span>
-              <div className="setup__section-copy">
-                <strong>Rezervacije i termini</strong>
-                <p>Klijenti uvijek mogu pregledati dostupne termine i rezervirati uslugu.</p>
-              </div>
-              <span className="setup__section-badge">Uvijek uključeno</span>
-            </div>
-          </section>
-
-          <section className="setup__card setup__sections-card" aria-labelledby="optional-content-title">
-            <h2 id="optional-content-title">Dodatne informacije</h2>
-            <p className="setup__card-lead">
-              Uključite dijelove stranice koje želite prikazati klijentima. Isključivanje
-              samo sakriva dio — uneseni podaci ostaju spremljeni.
-            </p>
-            <ul className="setup__sections">
-              {sectionFields.map((item) => {
-                const key = item.key;
-                const on = Boolean(draft.sections?.[key]);
-                return (
-                  <li key={key}>
-                    <div className={on ? 'setup__section-item is-on' : 'setup__section-item'}>
-                      <span className="setup__section-icon" aria-hidden="true">
-                        <SetupSectionIcon type={item.icon} />
-                      </span>
-                      <label className="setup__section-copy" htmlFor={`setup-section-${key}`}>
-                        <span className="visually-hidden">Sekcija </span>
-                        <strong>{item.label}</strong>
-                        <em>{item.note}</em>
-                      </label>
-                      <span className="setup__switch">
-                        <input
-                          id={`setup-section-${key}`}
-                          type="checkbox"
-                          role="switch"
-                          checked={on}
-                          aria-checked={on}
-                          onChange={(event) => changeSection(key, event.target.checked)}
-                        />
-                        <span aria-hidden="true" />
-                      </span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          <div className="setup__actions">
-            <button className="setup__back" type="button" onClick={() => setStep(2)}>Natrag</button>
-            <button className="setup__submit" type="button" onClick={() => keep(4)}>Dalje</button>
-          </div>
-        </>
-      ) : null}
-
-      {step === 4 ? (
-        <>
           <h1>Slike.</h1>
-          <p className="setup__lead">Pozadina ide na vrh stranice. Znak je manji, uz naziv.</p>
-          <div className="setup__story">
-            <section className="setup__card">
-              <h2>Pozadina</h2>
-              <div
-                className="setup__shot"
-                style={(heroPreview || draft.heroImageUrl)
-                  ? { backgroundImage: `url("${heroPreview || mediaUrl(draft.heroImageUrl)}")` }
-                  : undefined}
-              />
-              <label className="setup__file">
-                Odaberite pozadinu
+          <p className="setup__lead">
+            Pozadina ide na vrh stranice. Logo stoji manji, uz naziv.
+          </p>
+          <div className="setup__media">
+            <section className="setup__card setup__media-card" aria-labelledby="hero-title">
+              <div className="setup__card-head">
+                <span className="setup__card-icon" aria-hidden="true">
+                  <SetupSectionIcon type="hero" />
+                </span>
+                <div>
+                  <h2 id="hero-title">Pozadina</h2>
+                  <p className="setup__card-lead">Velika slika na vrhu stranice, iza naziva poslovanja.</p>
+                </div>
+              </div>
+              <label className={(heroPreview || draft.heroImageUrl) ? 'setup__dropzone setup__dropzone--hero has-image' : 'setup__dropzone setup__dropzone--hero'}>
+                <span
+                  className="setup__shot"
+                  style={(heroPreview || draft.heroImageUrl)
+                    ? { backgroundImage: `url("${heroPreview || mediaUrl(draft.heroImageUrl)}")` }
+                    : undefined}
+                >
+                  {!(heroPreview || draft.heroImageUrl) ? (
+                    <span className="setup__dropzone-empty">
+                      <strong>Dodajte pozadinu</strong>
+                      <em>JPG, PNG ili WebP, do 5 MB</em>
+                    </span>
+                  ) : null}
+                </span>
+                <span className="setup__file">
+                  {(heroPreview || draft.heroImageUrl) ? 'Promijenite pozadinu' : 'Odaberite pozadinu'}
+                </span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
+                  aria-label={(heroPreview || draft.heroImageUrl) ? 'Promijenite pozadinu' : 'Odaberite pozadinu'}
                   onChange={(event) => readImage(event.target.files?.[0], setHeroFile, setHeroPreview)}
                 />
               </label>
             </section>
-            <section className="setup__card">
-              <h2>Znak</h2>
-              <div
-                className="setup__mark"
-                style={(logoPreview || draft.logoUrl)
-                  ? { backgroundImage: `url("${logoPreview || mediaUrl(draft.logoUrl)}")` }
-                  : undefined}
-              />
-              <label className="setup__file">
-                Odaberite znak
+            <section className="setup__card setup__media-card" aria-labelledby="logo-title">
+              <div className="setup__card-head">
+                <span className="setup__card-icon" aria-hidden="true">
+                  <SetupSectionIcon type="logo" />
+                </span>
+                <div>
+                  <h2 id="logo-title">Logo</h2>
+                  <p className="setup__card-lead">Mali logo uz naziv vašeg poslovanja.</p>
+                </div>
+              </div>
+              <label className={(logoPreview || draft.logoUrl) ? 'setup__dropzone setup__dropzone--logo has-image' : 'setup__dropzone setup__dropzone--logo'}>
+                <span className="setup__logo-stage">
+                  <span
+                    className="setup__mark"
+                    style={(logoPreview || draft.logoUrl)
+                      ? { backgroundImage: `url("${logoPreview || mediaUrl(draft.logoUrl)}")` }
+                      : undefined}
+                  >
+                    {!(logoPreview || draft.logoUrl) ? (
+                      <span className="setup__dropzone-empty">
+                        <strong>Dodajte logo</strong>
+                        <em>do 5 MB</em>
+                      </span>
+                    ) : null}
+                  </span>
+                </span>
+                <span className="setup__file">
+                  {(logoPreview || draft.logoUrl) ? 'Promijenite logo' : 'Odaberite logo'}
+                </span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
+                  aria-label={(logoPreview || draft.logoUrl) ? 'Promijenite logo' : 'Odaberite logo'}
                   onChange={(event) => readImage(event.target.files?.[0], setLogoFile, setLogoPreview)}
                 />
               </label>
             </section>
           </div>
+          {formError ? <p className="setup__form-error">{formError}</p> : null}
           <div className="setup__actions">
-            <button className="setup__back" type="button" onClick={() => setStep(3)}>Natrag</button>
-            <button className="setup__submit" type="button" onClick={() => keep(5)}>Pogledajte</button>
+            <button className="setup__back" type="button" onClick={() => setStep(2)}>Natrag</button>
+            <button className="setup__submit" type="button" onClick={() => keep(4)}>Pogledajte</button>
           </div>
         </>
       ) : null}
 
-      {step === 5 ? (
+      {step === 4 ? (
         <>
           <h1>Ovako izgleda.</h1>
           <p className="setup__lead">Isti prikaz koji klijent dobije u pregledniku.</p>
@@ -953,6 +1346,8 @@ export default function SetupPage() {
             </div>
             <SiteFrame
               name={studio.name}
+              niche={draft.niche}
+              nicheCustom={draft.nicheCustom}
               description={draft.description}
               phone={draft.phone}
               email={draft.email}
@@ -961,7 +1356,7 @@ export default function SetupPage() {
               heroSrc={frameSources(draft, heroPreview, logoPreview).heroSrc}
               logoSrc={frameSources(draft, heroPreview, logoPreview).logoSrc}
               palette={chosen}
-              sections={draft.sections}
+              sections={alwaysVisibleSections(draft.sections)}
               galleryImages={studio.siteSettings?.gallery || []}
               hours={draft.hours}
               layout={draft.layout}
@@ -971,7 +1366,7 @@ export default function SetupPage() {
           </div>
           {formError ? <p className="setup__form-error">{formError}</p> : null}
           <div className="setup__actions">
-            <button className="setup__back" type="button" onClick={() => setStep(4)} disabled={saving}>
+            <button className="setup__back" type="button" onClick={() => setStep(3)} disabled={saving}>
               Natrag
             </button>
             <button className="setup__submit" type="button" onClick={publish} disabled={saving}>
