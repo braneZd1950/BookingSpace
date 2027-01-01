@@ -522,7 +522,7 @@ export default function StudioCalendarScreen({
                       <Text style={styles.slotFree}>
                         {free === 0 ? 'Popunjeno' : `${free} slobodno`}
                       </Text>
-                      {slot.members.map((item) => {
+                      {slot.members.map((item: BookingRow) => {
                         const open = expandedId === item.id;
                         return (
                           <Pressable
@@ -800,7 +800,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   dayBackdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
   },
   dayCurtain: {

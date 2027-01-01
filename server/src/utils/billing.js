@@ -63,12 +63,19 @@ function ensureBilling(tenant) {
   return tenant.billing;
 }
 
-export async function listPlatformBilling() {
+export async function listPlatformBilling({ limit = 50, page = 1 } = {}) {
   const today = todayZagreb();
-  const tenants = await Tenant.find({})
-    .sort({ name: 1 })
-    .select('name slug email phone active createdAt billing ownerId')
-    .populate('ownerId', 'name email');
+  const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+  const safePage = Math.min(1000, Math.max(1, Number(page) || 1));
+  const [total, tenants] = await Promise.all([
+    Tenant.countDocuments({}),
+    Tenant.find({})
+      .sort({ name: 1 })
+      .skip((safePage - 1) * safeLimit)
+      .limit(safeLimit)
+      .select('name slug email phone active createdAt billing ownerId')
+      .populate('ownerId', 'name email'),
+  ]);
 
   const rows = tenants.map((tenant) => {
     const billing = ensureBilling(tenant);
@@ -97,17 +104,27 @@ export async function listPlatformBilling() {
     };
   });
 
+  const allForSummary = await Tenant.find({}).select('billing createdAt').lean();
+  const buckets = { paid: 0, trial: 0, expiring: 0, unpaid: 0, expired: 0 };
+  for (const tenant of allForSummary) {
+    const state = deriveState(ensureBilling(tenant), today);
+    if (buckets[state.bucket] != null) buckets[state.bucket] += 1;
+  }
+
   return {
     today,
     summary: {
-      total: rows.length,
-      paid: rows.filter((item) => item.bucket === 'paid').length,
-      trial: rows.filter((item) => item.bucket === 'trial').length,
-      expiring: rows.filter((item) => item.bucket === 'expiring').length,
-      unpaid: rows.filter((item) => item.bucket === 'unpaid').length,
-      expired: rows.filter((item) => item.bucket === 'expired').length,
+      total,
+      paid: buckets.paid,
+      trial: buckets.trial,
+      expiring: buckets.expiring,
+      unpaid: buckets.unpaid,
+      expired: buckets.expired,
     },
     studios: rows,
+    page: safePage,
+    limit: safeLimit,
+    total,
   };
 }
 
@@ -134,8 +151,34 @@ export async function updatePlatformBilling(tenantId, input) {
   }
 
   await tenant.save();
-  const list = await listPlatformBilling();
-  return list.studios.find((item) => item.id === String(tenant._id));
+  const populated = await Tenant.findById(tenant._id)
+    .select('name slug email phone active createdAt billing ownerId')
+    .populate('ownerId', 'name email');
+  const today = todayZagreb();
+  const billing = ensureBilling(populated);
+  const state = deriveState(billing, today);
+  return {
+    id: String(populated._id),
+    name: populated.name,
+    slug: populated.slug,
+    email: populated.email || populated.ownerId?.email || '',
+    phone: populated.phone || '',
+    active: Boolean(populated.active),
+    ownerName: populated.ownerId?.name || '',
+    ownerEmail: populated.ownerId?.email || '',
+    plan: billing.plan || 'pilot',
+    status: billing.status || 'TRIAL',
+    validUntil: billing.validUntil || null,
+    lastPaidAt: billing.lastPaidAt || null,
+    amount: billing.amount || 0,
+    currency: billing.currency || 'EUR',
+    lastWarningSentAt: billing.lastWarningSentAt || null,
+    lastInvoiceSentAt: billing.lastInvoiceSentAt || null,
+    note: billing.note || '',
+    bucket: state.bucket,
+    label: state.label,
+    daysLeft: state.daysLeft,
+  };
 }
 
 async function resolveRecipient(tenant) {

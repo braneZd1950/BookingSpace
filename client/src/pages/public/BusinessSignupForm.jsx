@@ -174,6 +174,10 @@ export default function BusinessSignupForm({ className = '' }) {
         setProblems({ email: 'Ta e-pošta je već registrirana. Prijavite se.' });
         return;
       }
+      if (body?.code === 'EMAIL_NOT_VERIFIED') {
+        setFormError('Račun je otvoren. Potvrdite e-poštu iz poruke, zatim se prijavite i nastavite postavljanje.');
+        return;
+      }
       if (body?.code === 'INVALID_SLUG') {
         setProblems({ businessName: 'Iz ovog naziva ne nastaje valjana poveznica. Promijenite naziv.' });
         return;

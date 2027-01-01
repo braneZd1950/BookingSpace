@@ -54,6 +54,14 @@ export async function verifyMail() {
   }
 }
 
+let lastTestMail = null;
+
+export function takeLastTestMail() {
+  const mail = lastTestMail;
+  lastTestMail = null;
+  return mail;
+}
+
 export async function sendMail({ to, subject, text, html }) {
   const from = env.smtp.from || 'Blizari <noreply@blizari.local>';
   const transport = getTransporter();
@@ -62,6 +70,9 @@ export async function sendMail({ to, subject, text, html }) {
     if (env.nodeEnv === 'production') {
       console.error('[mail] SMTP nije konfiguriran — poruka nije poslana:', { to, subject });
       return { delivered: false, mode: 'unconfigured' };
+    }
+    if (env.nodeEnv === 'test') {
+      lastTestMail = { to, subject, text: String(text || '') };
     }
     // Never dump invite passwords / reset links unless explicitly opted in.
     const logBodies = String(process.env.MAIL_LOG_BODIES || '').toLowerCase() === '1'
@@ -394,6 +405,52 @@ export async function sendEmailChangeConfirmEmail({
               </tr>
             `)}
             ${mutedNote('Ako niste tražili promjenu, zanemarite poruku.')}
+`,
+  });
+
+  return sendMail({ to, subject, text, html });
+}
+
+export async function sendSignupConfirmEmail({
+  to,
+  memberName,
+  confirmUrl,
+}) {
+  const subject = 'Potvrdite e-poštu — Blizari';
+  const text = [
+    `Pozdrav ${memberName},`,
+    '',
+    'Hvala na registraciji na Blizari.',
+    'Link vrijedi 60 minuta.',
+    '',
+    'Potvrdite e-poštu:',
+    confirmUrl,
+    '',
+    'Ako niste otvorili račun, zanemarite ovu poruku.',
+  ].join('\n');
+
+  const safeName = escapeHtml(memberName);
+  const safeUrl = escapeAttr(confirmUrl);
+  const safeUrlText = escapeHtml(confirmUrl);
+
+  const html = renderEmailShell({
+    brandTitle: 'Blizari',
+    eyebrow: 'Potvrda e-pošte',
+    footerLabel: 'Blizari · sigurnost računa',
+    bodyHtml: `
+            ${greeting(safeName)}
+            ${bodyParagraph('Hvala na registraciji. Potvrdite e-poštu kako biste mogli rezervirati termine i otvoriti poslovanje.', { marginBottom: 22 })}
+            ${ctaButton(safeUrl, 'Potvrdite e-poštu')}
+            ${detailCard(`
+              <tr>
+                <td style="padding:18px 20px">
+                  <p style="margin:0;font-size:13px;line-height:1.5;word-break:break-all">
+                    <a href="${safeUrl}" style="color:#0e6b73;font-weight:700;text-decoration:underline">${safeUrlText}</a>
+                  </p>
+                </td>
+              </tr>
+            `)}
+            ${mutedNote('Ako niste otvorili račun, zanemarite ovu poruku.')}
 `,
   });
 

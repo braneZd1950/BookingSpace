@@ -227,10 +227,6 @@ export default function LoginPage() {
         setFormError('Poslužitelj nije dostupan. Pokušajte ponovno za trenutak.');
         return;
       }
-      if (error?.data?.code === 'GOOGLE_ONLY') {
-        setFormError('Ovaj račun koristi Google prijavu — kliknite gumb ispod.');
-        return;
-      }
       if (error?.data?.code === 'INVALID_CREDENTIALS') {
         setFormError('E-pošta ili lozinka nije točna.');
         return;

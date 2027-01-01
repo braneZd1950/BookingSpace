@@ -272,7 +272,7 @@ export default function RegisterScreen({
                   }}
                   error={fieldErrors.password}
                   editable={!submitting}
-                  placeholder="10+ znakova, veliko/malo/broj/simbol"
+                  placeholder="Najmanje 8 znakova, veliko slovo i broj"
                   textContentType="newPassword"
                   autoComplete="new-password"
                 />
@@ -396,7 +396,7 @@ export default function RegisterScreen({
                   }}
                   error={fieldErrors.password}
                   editable={!submitting}
-                  placeholder="10+ znakova, veliko/malo/broj/simbol"
+                  placeholder="Najmanje 8 znakova, veliko slovo i broj"
                   textContentType="newPassword"
                   autoComplete="new-password"
                 />
@@ -453,6 +453,9 @@ function errorMessage(error: unknown) {
       ? String((error as { message?: string }).message || '')
       : '';
   if (code === 'EMAIL_TAKEN') return 'Ova e-pošta je već registrirana.';
+  if (code === 'EMAIL_NOT_VERIFIED') {
+    return 'Račun je otvoren. Potvrdite e-poštu iz poruke, zatim se prijavite i nastavite postavljanje.';
+  }
   return message || 'Registracija nije uspjela. Pokušajte ponovno.';
 }
 

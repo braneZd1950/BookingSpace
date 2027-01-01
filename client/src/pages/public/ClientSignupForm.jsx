@@ -170,7 +170,7 @@ export default function ClientSignupForm({ className = '' }) {
               .join(' ')}
           />
           <p className="biz-form__hint" id={ids.passwordHint}>
-            Najmanje 10 znakova, veliko i malo slovo, brojka i simbol.
+            Najmanje 8 znakova, jedno veliko slovo i broj.
           </p>
           {problems.password ? (
             <span className="biz-form__error" id={ids.passwordError} role="alert">

@@ -82,6 +82,9 @@ export async function enableWebPush({ client = 'web' } = {}) {
   }
 
   const reg = await registerPushServiceWorker();
+  if (!reg?.pushManager) {
+    return { ok: false, reason: 'unsupported' };
+  }
   const subscription = await reg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(config.publicKey),

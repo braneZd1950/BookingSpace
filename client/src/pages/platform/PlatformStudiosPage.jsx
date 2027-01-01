@@ -23,8 +23,9 @@ export default function PlatformStudiosPage() {
   const { me } = useOutletContext() || {};
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [page, setPage] = useState(1);
   const { data, isLoading, isError, isFetching } = useGetPlatformStudiosQuery(
-    30,
+    { days: 30, page, limit: 50, q: query },
     PLATFORM_POLL.studios,
   );
 
@@ -269,6 +270,19 @@ export default function PlatformStudiosPage() {
               })}
             </ul>
           )}
+          <p className="platform-shell__lede">
+            Stranica {data.page || page} · ukupno {data.total || studios.length}
+            {' '}
+            <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Prethodna</button>
+            {' '}
+            <button
+              type="button"
+              disabled={(data.page || page) * (data.limit || 50) >= (data.total || 0)}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Sljedeća
+            </button>
+          </p>
         </section>
       </div>
     </main>

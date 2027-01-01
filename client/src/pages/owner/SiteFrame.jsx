@@ -7,6 +7,7 @@ import { nichePlaceLine } from '../../lib/nicheLabels.js';
 import { mediaUrl } from '../../lib/studio.js';
 import { paletteSurfaceVars } from '../../lib/uiTheme.js';
 import { hourRows } from './studioTime.js';
+import { safeHttpsUrl } from '../../../../shared/safeUrl.js';
 import './SiteFrame.scss';
 
 /** How many services to show on the home before “Pogledajte sve”. */
@@ -281,9 +282,10 @@ function ContactBlock({
   phone,
   email,
   address,
-  mapsUrl,
+  mapsUrl: mapsUrlProp,
   sections,
 }) {
+  const mapsUrl = safeHttpsUrl(mapsUrlProp);
   const phoneLink = telHref(phone);
   return (
     <section className="site__facts" id="kontakt">
@@ -329,7 +331,7 @@ export default function SiteFrame({
   phone,
   email,
   address,
-  mapsUrl = '',
+  mapsUrl: mapsUrlInput = '',
   heroSrc,
   logoSrc,
   palette,
@@ -347,6 +349,7 @@ export default function SiteFrame({
   slug = '',
   withBar = true,
 }) {
+  const mapsUrl = safeHttpsUrl(mapsUrlInput);
   const theme = palette.theme;
   const darkMode = useResolvedDarkMode();
   const frame = ['banner', 'bar', 'sidebar'].includes(layout) ? layout : 'banner';

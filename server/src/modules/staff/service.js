@@ -8,7 +8,7 @@ import { generateMemberPassword } from '../../utils/password.js';
 import { createDoc, sessionOptions, withTransaction } from '../../utils/transaction.js';
 import { requireMember } from '../access.js';
 
-const BCRYPT_ROUNDS = 10;
+const BCRYPT_ROUNDS = 12;
 const BOOKABLE_ROLES = ['BUSINESS_OWNER', 'STAFF'];
 
 function bind(query, session) {

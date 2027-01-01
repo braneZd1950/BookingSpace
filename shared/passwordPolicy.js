@@ -1,15 +1,13 @@
 /** Shared password rules for register / reset / change (login of old hashes unchanged). */
 
-export const PASSWORD_POLICY_HINT = 'najmanje 10 znakova, veliko i malo slovo, brojka i simbol';
+export const PASSWORD_POLICY_HINT = 'najmanje 8 znakova, jedno veliko slovo i broj';
 
 export function isStrongPassword(value) {
   const password = String(value || '');
-  return password.length >= 10
+  return password.length >= 8
     && password.length <= 72
     && /[A-Z]/.test(password)
-    && /[a-z]/.test(password)
-    && /\d/.test(password)
-    && /[^A-Za-z0-9]/.test(password);
+    && /\d/.test(password);
 }
 
 export function passwordPolicyError(value, { prefix = 'Lozinka' } = {}) {

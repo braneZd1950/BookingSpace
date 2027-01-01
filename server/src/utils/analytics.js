@@ -7,6 +7,7 @@ import UsageEvent from '../models/UsageEvent.js';
 import User from '../models/User.js';
 import env from '../config/env.js';
 import { smtpConfigured, verifyMail } from './mail.js';
+import { sanitizeAnalyticsPath } from './safeUrl.js';
 
 const USAGE_COUNT_KEYS = [
   'page_view',
@@ -65,13 +66,13 @@ function asObjectId(value) {
 export function trackUsage(input) {
   const doc = {
     type: input.type,
-    path: input.path ? String(input.path).slice(0, 200) : undefined,
+    path: input.path ? sanitizeAnalyticsPath(input.path) : undefined,
     tenantId: asObjectId(input.tenantId),
     userId: asObjectId(input.userId),
     role: input.role || undefined,
   };
 
-  UsageEvent.create(doc).catch((error) => {
+  return UsageEvent.create(doc).catch((error) => {
     console.error('[analytics] track failed:', error?.message || error);
   });
 }
@@ -308,11 +309,32 @@ export async function summarizeStudioAnalytics({ tenantId, days = 30 } = {}) {
   };
 }
 
-export async function listPlatformStudios({ days = 30 } = {}) {
+function escapeRegex(value) {
+  return String(value || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function pageArgs({ limit = 50, page = 1 } = {}) {
+  const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
+  const safePage = Math.min(1000, Math.max(1, Number(page) || 1));
+  return { limit: safeLimit, page: safePage, skip: (safePage - 1) * safeLimit };
+}
+
+export async function listPlatformStudios({ days = 30, limit = 50, page = 1, q = '' } = {}) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  const tenants = await Tenant.find({})
-    .sort({ createdAt: -1 })
-    .select('name slug niche nicheCustom email phone active createdAt');
+  const paging = pageArgs({ limit, page });
+  const filter = {};
+  if (q) {
+    const rx = new RegExp(escapeRegex(q), 'i');
+    filter.$or = [{ name: rx }, { slug: rx }, { email: rx }];
+  }
+  const [total, tenants] = await Promise.all([
+    Tenant.countDocuments(filter),
+    Tenant.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(paging.skip)
+      .limit(paging.limit)
+      .select('name slug niche nicheCustom email phone active createdAt'),
+  ]);
 
   const ids = tenants.map((item) => item._id);
   const [members, bookings, views] = await Promise.all([
@@ -383,20 +405,34 @@ export async function listPlatformStudios({ days = 30 } = {}) {
     days,
     since: since.toISOString(),
     summary: {
-      total: studios.length,
-      active: studios.filter((item) => item.active).length,
-      inactive: studios.filter((item) => !item.active).length,
+      total,
+      active: await Tenant.countDocuments({ ...filter, active: true }),
+      inactive: await Tenant.countDocuments({ ...filter, active: false }),
       withMembers: studios.filter((item) => item.activeMembers > 0).length,
     },
     studios,
+    page: paging.page,
+    limit: paging.limit,
+    total,
   };
 }
 
-export async function listPlatformUsers({ days = 30 } = {}) {
+export async function listPlatformUsers({ days = 30, limit = 50, page = 1, q = '' } = {}) {
   const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-  const users = await User.find({})
-    .sort({ createdAt: -1 })
-    .select('name email phone role createdAt');
+  const paging = pageArgs({ limit, page });
+  const filter = { deletedAt: null };
+  if (q) {
+    const rx = new RegExp(escapeRegex(q), 'i');
+    filter.$or = [{ name: rx }, { email: rx }];
+  }
+  const [total, users] = await Promise.all([
+    User.countDocuments(filter),
+    User.find(filter)
+      .sort({ createdAt: -1 })
+      .skip(paging.skip)
+      .limit(paging.limit)
+      .select('name email phone role createdAt'),
+  ]);
 
   const ids = users.map((item) => item._id);
   const [links, logins] = await Promise.all([
@@ -451,14 +487,17 @@ export async function listPlatformUsers({ days = 30 } = {}) {
     days,
     since: since.toISOString(),
     summary: {
-      total: rows.length,
-      owners: rows.filter((item) => item.role === 'BUSINESS_OWNER').length,
-      customers: rows.filter((item) => item.role === 'CUSTOMER').length,
-      admins: rows.filter((item) => item.role === 'ADMIN').length,
-      staff: rows.filter((item) => item.role === 'STAFF').length,
-      newInPeriod: rows.filter((item) => new Date(item.createdAt) >= since).length,
+      total,
+      owners: await User.countDocuments({ ...filter, role: 'BUSINESS_OWNER' }),
+      customers: await User.countDocuments({ ...filter, role: 'CUSTOMER' }),
+      admins: await User.countDocuments({ ...filter, role: 'ADMIN' }),
+      staff: await User.countDocuments({ ...filter, role: 'STAFF' }),
+      newInPeriod: await User.countDocuments({ ...filter, createdAt: { $gte: since } }),
     },
     users: rows,
+    page: paging.page,
+    limit: paging.limit,
+    total,
   };
 }
 

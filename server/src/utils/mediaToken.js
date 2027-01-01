@@ -3,13 +3,14 @@ import { HttpError } from './httpError.js';
 
 const MEDIA_TTL = '20m';
 
-export function signMediaAccessToken({ userId, tenantId, workoutId }) {
+export function signMediaAccessToken({ userId, tenantId, workoutId, tokenVersion = 0 }) {
   return signJwt(
     {
       typ: 'media',
       sub: String(userId),
       tenantId: String(tenantId),
       workoutId: String(workoutId),
+      v: Number(tokenVersion || 0),
     },
     { expiresIn: MEDIA_TTL },
   );

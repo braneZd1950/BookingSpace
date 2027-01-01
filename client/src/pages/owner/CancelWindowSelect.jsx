@@ -96,7 +96,6 @@ export default function CancelWindowSelect({
   const minutesRef = useRef(60);
   const listId = useId();
   const minutes = Number(value) || 60;
-  minutesRef.current = minutes;
   const chosen = useMemo(
     () => options.find((item) => item.value === minutes) || null,
     [options, minutes],
@@ -105,6 +104,10 @@ export default function CancelWindowSelect({
   const scrub = trackRatio(options, minutes);
   const minValue = options[0]?.value ?? 30;
   const maxValue = options[options.length - 1]?.value ?? 720;
+
+  useEffect(() => {
+    minutesRef.current = minutes;
+  }, [minutes]);
 
   useEffect(() => {
     const node = track.current;

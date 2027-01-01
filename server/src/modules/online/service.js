@@ -11,7 +11,10 @@ import {
   cloudinaryReady,
   storeLocalUpload,
   uploadBufferToCloudinary,
+  uploadFileToCloudinary,
 } from '../../utils/cloudinaryUpload.js';
+import { safeHttpsUrl } from '../../utils/safeUrl.js';
+import { requireActiveTenant } from '../../utils/activeTenant.js';
 import { HttpError } from '../../utils/httpError.js';
 import { assertVideoBuffer } from '../../utils/mediaMagic.js';
 import { signMediaAccessToken, verifyMediaAccessToken } from '../../utils/mediaToken.js';
@@ -59,13 +62,12 @@ function isLocalUploadPath(url) {
 }
 
 function memberFacingVideoUrl(workout, actor) {
-  const raw = workout.videoUrl || '';
-  if (!isLocalUploadPath(raw)) return raw;
   if (!actor?._id) return null;
   const token = signMediaAccessToken({
     userId: actor._id,
     tenantId: workout.tenantId,
     workoutId: workout._id,
+    tokenVersion: actor.tokenVersion,
   });
   return `/api/tenants/${workout.tenantId}/online/${workout._id}/media?m=${encodeURIComponent(token)}`;
 }
@@ -139,7 +141,7 @@ export async function ensureOnlineSessionDebit(actor, tenantId, workout) {
     return { debited: false, staff: true, membership: null };
   }
 
-  const tenant = await Tenant.findById(tenantId).select('timezone');
+  const tenant = await requireActiveTenant(tenantId, 'timezone');
   const today = zonedNow(tenant?.timezone || 'Europe/Zagreb').date;
   const membership = await activeMembershipFor(actor._id, tenantId, today);
   const access = accessFor(membership);
@@ -218,20 +220,33 @@ export async function uploadVideo(actor, tenantId, file) {
     throw new HttpError(413, 'Video is too large (max 100 MB)', { code: 'PAYLOAD_TOO_LARGE' });
   }
 
-  const buffer = await readUploadBuffer(file);
-  assertVideoBuffer(buffer, file.mimetype);
+  let head = file.buffer;
+  if (!head && file.path) {
+    const handle = await fs.promises.open(file.path, 'r');
+    try {
+      const sample = Buffer.alloc(32);
+      const { bytesRead } = await handle.read(sample, 0, 32, 0);
+      head = sample.subarray(0, bytesRead);
+    } finally {
+      await handle.close();
+    }
+  }
+  assertVideoBuffer(head, file.mimetype);
 
   const tenant = await Tenant.findById(tenantId).select('_id');
   if (!tenant) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
 
-  const uploadFile = { ...file, buffer };
-
   if (cloudinaryReady()) {
     try {
-      const uploaded = await uploadBufferToCloudinary(buffer, {
-        folder: `bookingspace/${tenantId}/online`,
-        resourceType: 'video',
-      });
+      const uploaded = file.path
+        ? await uploadFileToCloudinary(file.path, {
+          folder: `bookingspace/${tenantId}/online`,
+          resourceType: 'video',
+        })
+        : await uploadBufferToCloudinary(await readUploadBuffer(file), {
+          folder: `bookingspace/${tenantId}/online`,
+          resourceType: 'video',
+        });
       const durationMinutes = uploaded.duration
         ? Math.max(1, Math.round(uploaded.duration / 60))
         : null;
@@ -247,7 +262,7 @@ export async function uploadVideo(actor, tenantId, file) {
     }
   }
 
-  const url = await storeLocalUpload(uploadFile, {
+  const url = await storeLocalUpload(file, {
     tenantId,
     subdir: 'video',
     extension: videoExtension(file.mimetype),
@@ -314,8 +329,7 @@ export async function removeWorkout(actor, tenantId, workoutId) {
 }
 
 export async function listForMember(actor, tenantId) {
-  const tenant = await Tenant.findById(tenantId).select('_id timezone');
-  if (!tenant) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+  const tenant = await requireActiveTenant(tenantId, '_id timezone');
 
   const today = zonedNow(tenant.timezone || 'Europe/Zagreb').date;
   const membership = actor ? await activeMembershipFor(actor._id, tenantId, today) : null;
@@ -350,6 +364,7 @@ export async function listForMember(actor, tenantId) {
  */
 export async function playWorkout(actor, tenantId, workoutId) {
   if (!actor?._id) throw new HttpError(401, 'Unauthorized');
+  await requireActiveTenant(tenantId, '_id');
   const workout = await OnlineWorkout.findOne({ _id: workoutId, tenantId, active: true });
   if (!workout) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
 
@@ -407,8 +422,17 @@ export async function streamWorkoutMedia(actor, tenantId, workoutId, mediaToken)
       throw new HttpError(401, 'Unauthorized');
     }
     user = await User.findById(payload.sub);
+    if (
+      !user
+      || user.deletedAt
+      || Number(payload.v || 0) !== Number(user.tokenVersion || 0)
+    ) {
+      throw new HttpError(401, 'Unauthorized');
+    }
   }
   if (!user) throw new HttpError(401, 'Unauthorized');
+
+  await requireActiveTenant(tenantId, '_id');
 
   const workout = await OnlineWorkout.findOne({ _id: workoutId, tenantId });
   if (!workout) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
@@ -417,12 +441,14 @@ export async function streamWorkoutMedia(actor, tenantId, workoutId, mediaToken)
   if (!allowed) throw new HttpError(403, 'Forbidden', { code: 'FORBIDDEN' });
 
   const absolute = resolveLocalVideoPath(workout.videoUrl, tenantId);
-  if (!absolute) {
-    // Cloudinary / external URL — clients should use videoUrl directly.
-    throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+  if (absolute) {
+    if (!fs.existsSync(absolute)) {
+      throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+    }
+    return { kind: 'file', path: absolute };
   }
-  if (!fs.existsSync(absolute)) {
-    throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
-  }
-  return absolute;
+
+  const remote = safeHttpsUrl(workout.videoUrl);
+  if (!remote) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+  return { kind: 'redirect', url: remote };
 }

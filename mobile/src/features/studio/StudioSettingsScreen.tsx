@@ -53,7 +53,7 @@ type TabId =
   | 'billing'
   | 'notifications';
 
-type HourKey = 'week' | 'saturday' | 'sunday' | 'holidays';
+type HourKey = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday' | 'holidays';
 type HourRow = { works: boolean; from: string; to: string };
 type HoursState = Record<HourKey, HourRow>;
 
@@ -132,7 +132,7 @@ export default function StudioSettingsScreen({
   const [description, setDescription] = useState('');
   const [oib, setOib] = useState('');
   const [cancelWindow, setCancelWindow] = useState('60');
-  const [hours, setHours] = useState<HoursState>({ ...fallbackHours } as HoursState);
+  const [hours, setHours] = useState<HoursState>({ ...fallbackHours });
 
   const [accountName, setAccountName] = useState('');
   const [accountEmail, setAccountEmail] = useState('');
@@ -191,7 +191,14 @@ export default function StudioSettingsScreen({
   }, [tenantId, studioName]);
 
   useEffect(() => {
-    void load();
+    let cancelled = false;
+    void (async () => {
+      await load();
+      if (cancelled) return;
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [load]);
 
   function changeHours(key: HourKey, patch: Partial<HourRow>) {
@@ -414,6 +421,7 @@ export default function StudioSettingsScreen({
                   value={name}
                   onChangeText={setName}
                   placeholder="Naziv poslovanja"
+                  accessibilityLabel="Naziv poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -423,6 +431,7 @@ export default function StudioSettingsScreen({
                   value={description}
                   onChangeText={setDescription}
                   placeholder="Što članovi trebaju znati"
+                  accessibilityLabel="Kratki opis"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   multiline
                 />
@@ -433,6 +442,7 @@ export default function StudioSettingsScreen({
                   value={phone}
                   onChangeText={setPhone}
                   placeholder="Kontakt telefon"
+                  accessibilityLabel="Kontakt telefon"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="phone-pad"
                 />
@@ -443,6 +453,7 @@ export default function StudioSettingsScreen({
                   value={email}
                   onChangeText={setEmail}
                   placeholder="posao@primjer.hr"
+                  accessibilityLabel="E-pošta poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -454,6 +465,7 @@ export default function StudioSettingsScreen({
                   value={address}
                   onChangeText={setAddress}
                   placeholder="Ulica i broj"
+                  accessibilityLabel="Adresa"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -463,6 +475,7 @@ export default function StudioSettingsScreen({
                   value={city}
                   onChangeText={setCity}
                   placeholder="Grad"
+                  accessibilityLabel="Grad poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -566,6 +579,7 @@ export default function StudioSettingsScreen({
                   value={accountName}
                   onChangeText={setAccountName}
                   placeholder="Vaše ime"
+                  accessibilityLabel="Ime i prezime"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -575,6 +589,7 @@ export default function StudioSettingsScreen({
                   value={accountPhone}
                   onChangeText={setAccountPhone}
                   placeholder="Telefon računa"
+                  accessibilityLabel="Telefon računa"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="phone-pad"
                 />
@@ -585,6 +600,7 @@ export default function StudioSettingsScreen({
                   value={accountEmail}
                   onChangeText={setAccountEmail}
                   placeholder="email@primjer.hr"
+                  accessibilityLabel="E-pošta računa"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="email-address"
                   autoCapitalize="none"
@@ -596,6 +612,7 @@ export default function StudioSettingsScreen({
                   value={address}
                   onChangeText={setAddress}
                   placeholder="Ulica i broj"
+                  accessibilityLabel="Adresa poslovanja"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -605,6 +622,7 @@ export default function StudioSettingsScreen({
                   value={city}
                   onChangeText={setCity}
                   placeholder="Grad"
+                  accessibilityLabel="Grad"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                 />
               </Field>
@@ -614,6 +632,7 @@ export default function StudioSettingsScreen({
                   value={oib}
                   onChangeText={(value) => setOib(value.replace(/\D/g, '').slice(0, 11))}
                   placeholder="11 znamenki (opcionalno)"
+                  accessibilityLabel="OIB"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   keyboardType="number-pad"
                   maxLength={11}
@@ -638,6 +657,7 @@ export default function StudioSettingsScreen({
                   value={currentPassword}
                   onChangeText={setCurrentPassword}
                   placeholder="••••••••"
+                  accessibilityLabel="Trenutna lozinka"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />
@@ -647,7 +667,8 @@ export default function StudioSettingsScreen({
                   style={ui.input}
                   value={newPassword}
                   onChangeText={setNewPassword}
-                  placeholder="10+ znakova, veliko/malo/broj/simbol"
+                  placeholder="Najmanje 8 znakova, veliko slovo i broj"
+                  accessibilityLabel="Nova lozinka"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />
@@ -658,6 +679,7 @@ export default function StudioSettingsScreen({
                   value={again}
                   onChangeText={setAgain}
                   placeholder="Ponovite lozinku"
+                  accessibilityLabel="Ponovite lozinku"
                   placeholderTextColor="rgba(232, 242, 239, 0.28)"
                   secureTextEntry={!showPasswords}
                 />

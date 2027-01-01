@@ -46,19 +46,27 @@ export default defineConfig({
       timeout: 120_000,
       env: {
         ...process.env,
+        NODE_ENV: 'test',
         PORT: process.env.E2E_API_PORT || '4001',
-        CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || baseURL,
+        CLIENT_ORIGIN: baseURL,
+        CLIENT_ORIGINS: [
+          baseURL,
+          'http://127.0.0.1:4173',
+          'http://127.0.0.1:4174',
+          'http://localhost:4173',
+          'http://localhost:4174',
+        ].join(','),
       },
     },
     {
       command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,
       url: baseURL,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 180_000,
       env: {
         ...process.env,
-        VITE_API_URL: process.env.VITE_API_URL
-          || `http://127.0.0.1:${process.env.E2E_API_PORT || 4001}/api`,
+        // Always point the preview build at the ephemeral e2e API, never a local .env /api proxy.
+        VITE_API_URL: `http://127.0.0.1:${process.env.E2E_API_PORT || 4001}/api`,
         VITE_APP_MODE: process.env.VITE_APP_MODE || 'development',
         VITE_SENTRY_DSN: process.env.VITE_SENTRY_DSN || '',
       },
@@ -68,7 +76,6 @@ export default defineConfig({
   env: {
     ...process.env,
     E2E_API_PORT: process.env.E2E_API_PORT || '4001',
-    PW_API_URL: process.env.PW_API_URL
-      || `http://127.0.0.1:${process.env.E2E_API_PORT || 4001}/api`,
+    PW_API_URL: `http://127.0.0.1:${process.env.E2E_API_PORT || 4001}/api`,
   },
 });

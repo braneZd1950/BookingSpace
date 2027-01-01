@@ -66,6 +66,10 @@ app.use(helmet({
   crossOriginEmbedderPolicy: false,
   crossOriginResourcePolicy: { policy: 'cross-origin' },
 }));
+app.use((req, res, next) => {
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  next();
+});
 
 const localDevOrigins = env.nodeEnv === 'production'
   ? []
@@ -76,6 +80,8 @@ const localDevOrigins = env.nodeEnv === 'production'
     'http://127.0.0.1:5174',
     'http://localhost:4173',
     'http://127.0.0.1:4173',
+    'http://localhost:4174',
+    'http://127.0.0.1:4174',
     // Expo Metro / Expo web (native app UI)
     'http://localhost:8081',
     'http://127.0.0.1:8081',
@@ -132,6 +138,20 @@ app.get('/api/health', (req, res) => {
     ok: true,
     sentry: Boolean(String(process.env.SENTRY_DSN || '').trim()),
   });
+});
+
+app.get('/api/ready', async (req, res) => {
+  try {
+    const mongoose = (await import('mongoose')).default;
+    if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+      res.status(503).json({ ok: false });
+      return;
+    }
+    await mongoose.connection.db.admin().ping();
+    res.status(200).json({ ok: true });
+  } catch {
+    res.status(503).json({ ok: false });
+  }
 });
 
 // Intentional crash for Sentry first-error verification (non-production only).

@@ -95,6 +95,7 @@ export default function MemberSettingsScreen({
   }>({});
   const [account, setAccount] = useState({ name: '', phone: '' });
   const [emailDraft, setEmailDraft] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
   const [prefs, setPrefs] = useState(mergeMemberNotifyPrefs());
   const [theme, setTheme] = useState(normalizeUiTheme(uiTheme));
   const [password, setPassword] = useState(INITIAL_MEMBER_PASSWORD_FORM);
@@ -178,7 +179,7 @@ export default function MemberSettingsScreen({
       syncUiTheme,
       updateMe,
       feedback,
-      onApply: (value) => {
+      onApply: (value: string) => {
         setTheme(value);
         onThemeChange?.(value);
       },
@@ -195,11 +196,13 @@ export default function MemberSettingsScreen({
       userMeta.email,
       updateMe,
       feedback,
-      (result, email) => {
+      (result: { user?: { pendingEmail?: string } }, email: string) => {
         const pending = result?.user?.pendingEmail || email;
         setUserMeta((current) => ({ ...current, pendingEmail: pending }));
         setEmailDraft('');
+        setEmailPassword('');
       },
+      emailPassword,
     ));
   }
 
@@ -394,6 +397,7 @@ export default function MemberSettingsScreen({
               value={account.name}
               onChangeText={(value) => setAccount((current) => ({ ...current, name: value }))}
               placeholder="Ime i prezime"
+              accessibilityLabel="Ime i prezime"
               placeholderTextColor="rgba(148, 163, 184, 0.55)"
               style={[styles.input, { borderColor: colors.border, color: colors.title }]}
             />
@@ -401,6 +405,7 @@ export default function MemberSettingsScreen({
               value={account.phone}
               onChangeText={(value) => setAccount((current) => ({ ...current, phone: value }))}
               placeholder="Telefon"
+              accessibilityLabel="Telefon"
               keyboardType="phone-pad"
               placeholderTextColor="rgba(148, 163, 184, 0.55)"
               style={[styles.input, { borderColor: colors.border, color: colors.title }]}
@@ -427,8 +432,18 @@ export default function MemberSettingsScreen({
               value={emailDraft}
               onChangeText={setEmailDraft}
               placeholder="Nova e-pošta"
+              accessibilityLabel="Nova e-pošta"
               autoCapitalize="none"
               keyboardType="email-address"
+              placeholderTextColor="rgba(148, 163, 184, 0.55)"
+              style={[styles.input, { borderColor: colors.border, color: colors.title }]}
+            />
+            <TextInput
+              value={emailPassword}
+              onChangeText={setEmailPassword}
+              placeholder="Trenutna lozinka"
+              accessibilityLabel="Trenutna lozinka"
+              secureTextEntry
               placeholderTextColor="rgba(148, 163, 184, 0.55)"
               style={[styles.input, { borderColor: colors.border, color: colors.title }]}
             />
@@ -443,7 +458,7 @@ export default function MemberSettingsScreen({
                 {busy === 'email' ? MEMBER_SETTINGS_ACTIONS.sending : MEMBER_SETTINGS_ACTIONS.sendEmailConfirm}
               </Text>
             </Pressable>
-            {userMeta.pendingEmail ? (
+            {userMeta.pendingEmail || userMeta.emailVerified === false ? (
               <Pressable
                 disabled={busy === 'email'}
                 onPress={() => { void onResendEmail(); }}
@@ -544,6 +559,7 @@ export default function MemberSettingsScreen({
                   value={password.currentPassword}
                   onChangeText={(value) => setPassword((current) => ({ ...current, currentPassword: value }))}
                   placeholder="Trenutna lozinka"
+                  accessibilityLabel="Trenutna lozinka"
                   secureTextEntry
                   placeholderTextColor="rgba(148, 163, 184, 0.55)"
                   style={[styles.input, { borderColor: colors.border, color: colors.title }]}
@@ -552,6 +568,7 @@ export default function MemberSettingsScreen({
                   value={password.newPassword}
                   onChangeText={(value) => setPassword((current) => ({ ...current, newPassword: value }))}
                   placeholder="Nova lozinka"
+                  accessibilityLabel="Nova lozinka"
                   secureTextEntry
                   placeholderTextColor="rgba(148, 163, 184, 0.55)"
                   style={[styles.input, { borderColor: colors.border, color: colors.title }]}
@@ -560,6 +577,7 @@ export default function MemberSettingsScreen({
                   value={password.again}
                   onChangeText={(value) => setPassword((current) => ({ ...current, again: value }))}
                   placeholder="Ponovite novu lozinku"
+                  accessibilityLabel="Ponovite novu lozinku"
                   secureTextEntry
                   placeholderTextColor="rgba(148, 163, 184, 0.55)"
                   style={[styles.input, { borderColor: colors.border, color: colors.title }]}
@@ -638,6 +656,7 @@ export default function MemberSettingsScreen({
               value={deleteConfirm}
               onChangeText={setDeleteConfirm}
               placeholder={userMeta.hasPassword === false ? 'Upišite DELETE' : 'Lozinka za potvrdu'}
+              accessibilityLabel={userMeta.hasPassword === false ? 'Upišite DELETE' : 'Lozinka za potvrdu brisanja'}
               secureTextEntry={userMeta.hasPassword !== false}
               placeholderTextColor="rgba(148, 163, 184, 0.55)"
               style={[styles.input, { borderColor: colors.border, color: colors.title }]}

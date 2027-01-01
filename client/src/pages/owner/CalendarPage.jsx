@@ -408,22 +408,18 @@ export default function CalendarPage() {
   }
 
   function shiftWeek(delta) {
-    setFocusDay((current) => {
-      const next = new Date(current);
-      next.setDate(current.getDate() + (delta * 7));
-      setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
-      return next;
-    });
+    const next = new Date(focusDay);
+    next.setDate(focusDay.getDate() + (delta * 7));
+    setFocusDay(next);
+    setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
     setSelected(null);
   }
 
   function shiftDay(delta) {
-    setFocusDay((current) => {
-      const next = new Date(current);
-      next.setDate(current.getDate() + delta);
-      setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
-      return next;
-    });
+    const next = new Date(focusDay);
+    next.setDate(focusDay.getDate() + delta);
+    setFocusDay(next);
+    setCursor(new Date(next.getFullYear(), next.getMonth(), 1));
     setSelected(null);
   }
 

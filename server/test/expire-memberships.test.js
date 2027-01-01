@@ -66,6 +66,7 @@ test('expireMemberships flips past-due ACTIVE packs to EXPIRED', async () => {
     sessionsUsed: 0,
     status: 'ACTIVE',
   });
+  const summary = await expireMemberships({ today: '2026-12-13' });
   const current = await Membership.create({
     code: `EXP-${stamp}-2`,
     tenantId: tenant._id,
@@ -77,8 +78,6 @@ test('expireMemberships flips past-due ACTIVE packs to EXPIRED', async () => {
     sessionsUsed: 0,
     status: 'ACTIVE',
   });
-
-  const summary = await expireMemberships({ today: '2026-12-13' });
   assert.ok(summary.modified >= 1);
 
   const refreshedExpired = await Membership.findById(expired._id);

@@ -59,6 +59,7 @@ export default function MemberSettingsPage() {
   const stageRef = useRef(null);
   const [account, setAccount] = useState({ name: '', phone: '' });
   const [emailDraft, setEmailDraft] = useState('');
+  const [emailPassword, setEmailPassword] = useState('');
   const [uiTheme, setUiTheme] = useState('system');
   const [prefs, setPrefs] = useState(mergeMemberNotifyPrefs());
   const [password, setPassword] = useState(INITIAL_MEMBER_PASSWORD_FORM);
@@ -96,7 +97,11 @@ export default function MemberSettingsPage() {
       user?.email,
       (payload) => updateMe(payload).unwrap(),
       feedback,
-      () => setEmailDraft(''),
+      () => {
+        setEmailDraft('');
+        setEmailPassword('');
+      },
+      emailPassword,
     );
   }
 
@@ -303,6 +308,16 @@ export default function MemberSettingsPage() {
                   required
                 />
               </label>
+              <label className="member-settings__field member-settings__field--full">
+                <span>Trenutna lozinka</span>
+                <input
+                  type="password"
+                  value={emailPassword}
+                  onChange={(event) => setEmailPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
             </div>
             {errors.email ? (
               <p className="member-settings__note is-err" role="alert">{errors.email}</p>
@@ -314,7 +329,7 @@ export default function MemberSettingsPage() {
               <button type="submit" className="member-settings__primary" disabled={savingProfile}>
                 {MEMBER_SETTINGS_ACTIONS.sendEmailConfirm}
               </button>
-              {user?.pendingEmail ? (
+              {user?.pendingEmail || user?.emailVerified === false ? (
                 <button
                   type="button"
                   className="member-settings__ghost"

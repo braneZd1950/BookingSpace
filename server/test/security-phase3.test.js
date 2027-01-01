@@ -77,6 +77,8 @@ after(async () => {
 test('password policy rejects weak register passwords', async () => {
   assert.equal(isStrongPassword('short'), false);
   assert.equal(isStrongPassword('lozinka1234'), false);
+  assert.equal(isStrongPassword('Lozinka'), false);
+  assert.equal(isStrongPassword('Lozinka1'), true);
   assert.equal(isStrongPassword('SecurePass1!'), true);
 
   const weak = await request('/api/auth/register', {
@@ -89,6 +91,17 @@ test('password policy rejects weak register passwords', async () => {
     },
   });
   assert.equal(weak.status, 400);
+
+  const accepted = await request('/api/auth/register', {
+    method: 'POST',
+    body: {
+      name: 'Ok Policy',
+      email: `ok-policy-${Date.now()}@example.com`,
+      password: 'Lozinka1',
+      role: 'CUSTOMER',
+    },
+  });
+  assert.equal(accepted.status, 201, JSON.stringify(accepted.body));
 });
 
 test('per-email attempt limiter trips after 8 failures', () => {

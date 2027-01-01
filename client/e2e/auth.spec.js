@@ -24,11 +24,11 @@ test.describe('Auth screens', () => {
   test('register page loads role chooser then partner signup', async ({ page }) => {
     await page.goto('/register');
     await expect(page.getByRole('heading', { name: /Kako se želite registrirati/i })).toBeVisible();
-    await expect(page.getByRole('button', { name: /Nastavi kao partner/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Nastavi kao pružatelj usluga/i })).toBeVisible();
 
-    await page.getByRole('button', { name: /Nastavi kao partner/i }).click();
+    await page.getByRole('button', { name: /Nastavi kao pružatelj usluga/i }).click();
     await expect(page.getByRole('heading', { name: /Postavite svoje poslovanje/i })).toBeVisible();
-    await expect(page.getByRole('heading', { name: /Podaci o poslovanju/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Osnovni podaci/i })).toBeVisible();
   });
 });
 

@@ -64,7 +64,7 @@ type OccupancyDay = {
 };
 
 const LEGEND = occupancyLegendItems();
-const CELL_COLORS = OCCUPANCY_CELL_COLORS;
+const CELL_COLORS: Record<string, string> = OCCUPANCY_CELL_COLORS;
 
 function localOccupancyDays(year: number, month: number): OccupancyDay[] {
   if (!isLocalDesignMode()) return [];
@@ -293,7 +293,7 @@ export default function MemberCalendarScreen({
                 {MEMBER_CALENDAR_COPY.filterAll}
               </Text>
             </Pressable>
-            {services.map((item) => {
+            {services.map((item: { id: string; name?: string }) => {
               const id = String(item.id);
               const on = serviceFilter === id;
               return (

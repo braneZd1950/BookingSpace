@@ -1,6 +1,6 @@
 /** Shared member account settings — web + mobile. */
 
-import { isStrongPassword } from './passwordPolicy.js';
+import { isStrongPassword, PASSWORD_POLICY_HINT } from './passwordPolicy.js';
 
 export const ACCOUNT_SETTINGS_SECTIONS = [
   { id: 'osobni', index: '01', label: 'Osobni podaci' },
@@ -135,7 +135,7 @@ export const UI_THEME_OPTIONS = [
 export const MEMBER_SETTINGS_MESSAGES = {
   nameRequired: 'Ime i prezime su obavezni.',
   emailUnchanged: 'Unesite novu e-poštu različitu od trenutne.',
-  passwordTooShort: 'Nova lozinka: najmanje 10 znakova, veliko i malo slovo, brojka i simbol.',
+  passwordTooShort: `Nova lozinka: ${PASSWORD_POLICY_HINT}.`,
   passwordMismatch: 'Nova lozinka i ponavljanje se ne podudaraju.',
   prefsSaved: 'Obavijesti su spremljene.',
   accountSaved: 'Osobni podaci su spremljeni.',
@@ -240,11 +240,14 @@ export function prepareAccountUpdate(account = {}) {
   };
 }
 
-export function prepareEmailChange(email, currentEmail) {
+export function prepareEmailChange(email, currentEmail, currentPassword) {
   const next = String(email || '').trim().toLowerCase();
   const error = validateMemberEmailChange(next, currentEmail);
   if (error) return { error };
-  return { payload: { email: next } };
+  if (!String(currentPassword || '')) {
+    return { error: 'Upišite trenutnu lozinku za promjenu e-pošte.' };
+  }
+  return { payload: { email: next, currentPassword: String(currentPassword) } };
 }
 
 export function preparePasswordChange(password = {}) {

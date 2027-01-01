@@ -5,13 +5,16 @@ import env from '../../config/env.js';
 import { trackUsage } from '../../utils/analytics.js';
 import {
   assertEmailAttemptsAllowed,
+  assertResetAttemptsAllowed,
   clearEmailAttempts,
   recordEmailAttemptFailure,
+  recordResetAttempt,
 } from '../../utils/authAttemptLimiter.js';
 import { HttpError } from '../../utils/httpError.js';
 import {
   sendEmailChangeConfirmEmail,
   sendPasswordResetEmail,
+  sendSignupConfirmEmail,
 } from '../../utils/mail.js';
 import { mergeNotificationPrefs } from '../../utils/notificationPrefs.js';
 import { signAccessToken } from '../../utils/token.js';
@@ -55,6 +58,35 @@ export function toPublicUser(user, { hasPassword } = {}) {
   };
 }
 
+async function issueSignupVerification(user) {
+  const token = randomBytes(32).toString('hex');
+  user.emailVerifyTokenHash = hashResetToken(token);
+  user.emailVerifyExpires = new Date(Date.now() + RESET_TTL_MS);
+  await user.save();
+
+  const origin = env.clientOrigin.replace(/\/$/, '');
+  const confirmUrl = `${origin}/potvrda-emaila?token=${encodeURIComponent(token)}`;
+  try {
+    await sendSignupConfirmEmail({
+      to: user.email,
+      memberName: user.name,
+      confirmUrl,
+    });
+  } catch (error) {
+    console.error('[mail] Potvrda registracije nije poslana:', error?.message || error);
+  }
+}
+
+export async function assertEmailVerified(user) {
+  if (user?.emailVerifiedAt) return;
+  const fresh = await User.findById(user._id).select('+emailVerifyTokenHash');
+  // Accounts created before signup verification have no pending token.
+  if (!fresh?.emailVerifyTokenHash) return;
+  throw new HttpError(403, 'Confirm your email before continuing', {
+    code: 'EMAIL_NOT_VERIFIED',
+  });
+}
+
 export async function registerUser(input) {
   const passwordHash = await bcrypt.hash(input.password, BCRYPT_ROUNDS);
 
@@ -65,8 +97,8 @@ export async function registerUser(input) {
       phone: input.phone,
       passwordHash,
       role: input.role,
-      emailVerifiedAt: new Date(),
     });
+    await issueSignupVerification(user);
 
     trackUsage({
       type: 'register_success',
@@ -100,9 +132,7 @@ export async function loginUser(input) {
 
   if (user && !user.passwordHash) {
     recordEmailAttemptFailure(email);
-    throw new HttpError(401, 'Ovaj račun koristi Google prijavu.', {
-      code: 'GOOGLE_ONLY',
-    });
+    throw new HttpError(401, 'Invalid email or password', { code: 'INVALID_CREDENTIALS' });
   }
 
   const passwordOk = await bcrypt.compare(input.password, user?.passwordHash || dummyHash);
@@ -239,7 +269,18 @@ export async function loginWithGoogle(input) {
   };
 }
 
-async function startEmailChange(user, nextEmail) {
+async function startEmailChange(user, nextEmail, currentPassword) {
+  const freshAuth = await User.findById(user._id).select('+passwordHash');
+  if (!freshAuth) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
+  if (!freshAuth.passwordHash) {
+    throw new HttpError(400, 'Set a password before changing email', {
+      code: 'PASSWORD_REQUIRED',
+    });
+  }
+  const passwordOk = await bcrypt.compare(String(currentPassword || ''), freshAuth.passwordHash);
+  if (!passwordOk) {
+    throw new HttpError(401, 'Current password is incorrect', { code: 'INVALID_CREDENTIALS' });
+  }
   const email = String(nextEmail).trim().toLowerCase();
   if (!email || email === user.email) return null;
 
@@ -279,7 +320,7 @@ export async function updateMe(user, input) {
   assertNotDeleted(user);
   let emailChangeStarted = false;
   if (input.email && input.email !== user.email) {
-    await startEmailChange(user, input.email);
+    await startEmailChange(user, input.email, input.currentPassword);
     emailChangeStarted = true;
   }
   if (input.name) user.name = input.name;
@@ -306,6 +347,18 @@ export async function updateMe(user, input) {
 
 export async function confirmEmailChange(input) {
   const tokenHash = hashResetToken(input.token);
+  const signupUser = await User.findOne({
+    emailVerifyTokenHash: tokenHash,
+    emailVerifyExpires: { $gt: new Date() },
+  }).select('+emailVerifyTokenHash +emailVerifyExpires');
+  if (signupUser) {
+    signupUser.emailVerifiedAt = new Date();
+    signupUser.emailVerifyTokenHash = undefined;
+    signupUser.emailVerifyExpires = undefined;
+    await signupUser.save();
+    return { ok: true, user: toPublicUser(signupUser) };
+  }
+
   const user = await User.findOne({
     emailChangeTokenHash: tokenHash,
     emailChangeExpires: { $gt: new Date() },
@@ -336,18 +389,39 @@ export async function confirmEmailChange(input) {
   return {
     ok: true,
     user: toPublicUser(user),
-    token: signAccessToken(user),
   };
+}
+
+async function rotateEmailChangeToken(user) {
+  const token = randomBytes(32).toString('hex');
+  user.emailChangeTokenHash = hashResetToken(token);
+  user.emailChangeExpires = new Date(Date.now() + RESET_TTL_MS);
+  await user.save();
+  const origin = env.clientOrigin.replace(/\/$/, '');
+  const confirmUrl = `${origin}/potvrda-emaila?token=${encodeURIComponent(token)}`;
+  try {
+    await sendEmailChangeConfirmEmail({
+      to: user.pendingEmail,
+      memberName: user.name,
+      confirmUrl,
+    });
+  } catch (error) {
+    console.error('[mail] Potvrda e-pošte nije poslana:', error?.message || error);
+  }
 }
 
 export async function resendEmailChange(user) {
   const fresh = await User.findById(user._id)
-    .select('+pendingEmail +emailChangeTokenHash +emailChangeExpires');
-  if (!fresh?.pendingEmail) {
-    throw new HttpError(400, 'No pending email change', { code: 'NO_PENDING_EMAIL' });
+    .select('+pendingEmail +emailChangeTokenHash +emailChangeExpires +emailVerifyTokenHash');
+  if (fresh?.pendingEmail) {
+    await rotateEmailChangeToken(fresh);
+    return { ok: true, pendingEmail: fresh.pendingEmail };
   }
-  await startEmailChange(fresh, fresh.pendingEmail);
-  return { ok: true, pendingEmail: fresh.pendingEmail };
+  if (!fresh?.emailVerifiedAt) {
+    await issueSignupVerification(fresh);
+    return { ok: true, verificationSent: true };
+  }
+  throw new HttpError(400, 'No pending email change', { code: 'NO_PENDING_EMAIL' });
 }
 
 export async function exportMyData(user) {
@@ -474,9 +548,8 @@ export async function revokeAccessTokens(user) {
 /** Always returns the same message so emails are not enumerable. */
 export async function requestPasswordReset(input) {
   const email = String(input.email || '');
-  assertEmailAttemptsAllowed(email);
-  // Same counter as login — prevents bypassing lockout via forgot-password.
-  recordEmailAttemptFailure(email);
+  assertResetAttemptsAllowed(email);
+  recordResetAttempt(email);
 
   const user = await User.findOne({ email: { $eq: email } })
     .select('+passwordResetTokenHash +passwordResetExpires');

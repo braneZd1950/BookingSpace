@@ -38,10 +38,11 @@ export default function PlatformBillingPage() {
   const { me } = useOutletContext() || {};
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('all');
+  const [page, setPage] = useState(1);
   const [busyId, setBusyId] = useState('');
   const [flash, setFlash] = useState('');
   const { data, isLoading, isError, isFetching, refetch } = useGetPlatformBillingQuery(
-    undefined,
+    { page, limit: 50 },
     PLATFORM_POLL.billing,
   );
   const [updateBilling] = useUpdatePlatformBillingMutation();
@@ -373,6 +374,19 @@ export default function PlatformBillingPage() {
               })}
             </ul>
           )}
+          <p className="platform-shell__lede">
+            Stranica {data.page || page} · ukupno {data.total || studios.length}
+            {' '}
+            <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Prethodna</button>
+            {' '}
+            <button
+              type="button"
+              disabled={(data.page || page) * (data.limit || 50) >= (data.total || 0)}
+              onClick={() => setPage((current) => current + 1)}
+            >
+              Sljedeća
+            </button>
+          </p>
         </section>
       </div>
     </main>

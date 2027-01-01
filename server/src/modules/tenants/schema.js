@@ -5,6 +5,7 @@ import {
   TEMPLATES,
   CAPACITY_MODELS,
 } from '../../models/Tenant.js';
+import { isSafeHttpsUrl } from '../../../../shared/safeUrl.js';
 import { calendarDate, clockTime, email, objectId, timeZone } from '../fields.js';
 
 const workingHour = z.object({
@@ -105,7 +106,7 @@ export const updateTenantSchema = z.object({
     city: z.string().trim().max(80).optional(),
     mapsUrl: z.union([
       z.literal(''),
-      z.string().trim().url().max(500),
+      z.string().trim().max(500).refine(isSafeHttpsUrl, 'Maps URL must be a valid https URL'),
     ]).optional(),
     oib: z.union([z.literal(''), z.string().trim().regex(/^\d{11}$/, 'OIB mora imati 11 znamenki')]).optional(),
     timezone: timeZone.optional(),

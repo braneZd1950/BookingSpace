@@ -1,12 +1,12 @@
 import Booking from '../../models/Booking.js';
 import Service, { serviceCapacity } from '../../models/Service.js';
-import Tenant from '../../models/Tenant.js';
 import { HttpError } from '../../utils/httpError.js';
+import { findActiveTenant } from '../../utils/activeTenant.js';
 import { zonedNow } from '../../utils/time.js';
 import { buildDaySlots, capacityModelFor } from './slots.js';
 
 export async function getAvailability(tenantId, serviceId, query) {
-  const tenant = await Tenant.findOne({ _id: tenantId, active: true });
+  const tenant = await findActiveTenant(tenantId);
   const service = await Service.findOne({ _id: serviceId, tenantId, active: true });
   if (!tenant || !service) throw new HttpError(404, 'Not found', { code: 'NOT_FOUND' });
 

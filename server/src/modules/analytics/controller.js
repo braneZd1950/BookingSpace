@@ -51,7 +51,7 @@ export async function trackHandler(req, res) {
   } else if (tenantId && !user) {
     tenantId = undefined;
   }
-  trackUsage({
+  await trackUsage({
     type: req.input.body.type,
     path: req.input.body.path,
     tenantId,
@@ -94,7 +94,12 @@ export async function platformStudiosHandler(req, res) {
   if (!isPlatformAdmin(req.user)) {
     throw new HttpError(403, 'Forbidden', { code: 'FORBIDDEN' });
   }
-  const result = await listPlatformStudios({ days: req.input.query.days });
+  const result = await listPlatformStudios({
+    days: req.input.query.days,
+    limit: req.input.query.limit,
+    page: req.input.query.page,
+    q: req.input.query.q,
+  });
   res.json(result);
 }
 
@@ -102,7 +107,12 @@ export async function platformUsersHandler(req, res) {
   if (!isPlatformAdmin(req.user)) {
     throw new HttpError(403, 'Forbidden', { code: 'FORBIDDEN' });
   }
-  const result = await listPlatformUsers({ days: req.input.query.days });
+  const result = await listPlatformUsers({
+    days: req.input.query.days,
+    limit: req.input.query.limit,
+    page: req.input.query.page,
+    q: req.input.query.q,
+  });
   res.json(result);
 }
 
@@ -138,7 +148,10 @@ export async function platformBillingHandler(req, res) {
   if (!isPlatformAdmin(req.user)) {
     throw new HttpError(403, 'Forbidden', { code: 'FORBIDDEN' });
   }
-  const result = await listPlatformBilling();
+  const result = await listPlatformBilling({
+    limit: Math.min(100, Math.max(1, Number(req.query.limit) || 50)),
+    page: Math.min(1000, Math.max(1, Number(req.query.page) || 1)),
+  });
   res.json(result);
 }
 

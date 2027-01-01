@@ -462,7 +462,7 @@ export default function MemberBookScreen({
                     <Text style={[styles.stepChipLabel, active && styles.stepChipLabelOn]}>
                       {String(index + 1).padStart(2, '0')}
                       {' '}
-                      {BOOKING_STEP_LABELS[id]}
+                      {BOOKING_STEP_LABELS[id as keyof typeof BOOKING_STEP_LABELS]}
                     </Text>
                   </Pressable>
                 );

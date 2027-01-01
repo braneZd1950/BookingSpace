@@ -11,7 +11,7 @@ services:
     region: frankfurt
     buildCommand: npm run build:render
     startCommand: npm start --prefix server
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ready
     envVars:
       - key: NODE_ENV
         value: production
@@ -68,7 +68,7 @@ services:
     region: frankfurt
     buildCommand: npm run build:render
     startCommand: npm start --prefix server
-    healthCheckPath: /api/health
+    healthCheckPath: /api/ready
     envVars:
       - key: NODE_ENV
         value: production

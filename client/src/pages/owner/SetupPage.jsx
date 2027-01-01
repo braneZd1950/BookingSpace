@@ -11,6 +11,7 @@ import { loadStudio, mediaUrl, saveStudio } from '../../lib/studio.js';
 import { findLayout, pageLayouts } from './layouts.js';
 import { findPalette, palettesForNiche, themePayload } from '../../styles/studioPalette.js';
 import SiteFrame, { frameSources } from './SiteFrame.jsx';
+import { isSafeHttpsUrl } from '../../../../shared/safeUrl.js';
 import {
   findTemplate,
   previewSlug,
@@ -87,12 +88,7 @@ function draftFrom(studio) {
 }
 
 function isMapsUrl(value) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
+  return isSafeHttpsUrl(value);
 }
 
 function problemsFor(draft) {
@@ -438,6 +434,11 @@ export default function SetupPage() {
       cancelled = true;
     };
   }, [loadMine, studio]);
+
+  useEffect(() => () => {
+    if (heroPreview) URL.revokeObjectURL(heroPreview);
+    if (logoPreview) URL.revokeObjectURL(logoPreview);
+  }, [heroPreview, logoPreview]);
 
   async function openBusiness(event) {
     event.preventDefault();

@@ -21,6 +21,12 @@ export function messageForCreateBookingError(failure, audience = 'member') {
       ? 'Potrebna je privola za rezervacije. Prihvatite je u banneru ili u Postavke → Privatnost.'
       : 'Potrebna je privola. Prihvatite je u banneru ili u Privatnost.';
   }
+  if (code === 'EMAIL_NOT_VERIFIED') {
+    return 'Potvrdite e-poštu prije rezervacije. Link je u poruci nakon registracije.';
+  }
+  if (code === 'BOOKING_CONTACT_ONLY') {
+    return 'Ovo poslovanje termine dogovara izravno. Javite se kontaktu s profila.';
+  }
   return audience === 'owner' ? 'Rezervacija nije spremljena.' : 'Rezervacija nije uspjela.';
 }
 

@@ -76,6 +76,8 @@ bookingSchema.index({
   serviceId: 1,
   status: 1,
 });
+bookingSchema.index({ userId: 1, date: -1, startTime: -1 });
+bookingSchema.index({ staffId: 1, date: 1, startTime: 1, status: 1 });
 
 bookingSchema.index(
   { tenantId: 1, serviceId: 1, userId: 1, date: 1, startTime: 1 },

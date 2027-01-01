@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTrackPageViewMutation } from '../api/analyticsApi.js';
+import { sanitizeAnalyticsPath } from '../../../shared/safeUrl.js';
 
 const REAL_ID = /^[a-f\d]{24}$/i;
 const ANALYTICS_TENANT_KEY = 'bookingspace.analyticsTenant';
@@ -50,7 +51,7 @@ export default function UsageTracker() {
   const pendingStudioPath = useRef('');
 
   useEffect(() => {
-    const path = `${location.pathname}${location.search || ''}`.slice(0, 200);
+    const path = sanitizeAnalyticsPath(`${location.pathname}${location.search || ''}`);
     if (!path || path === last.current) return;
 
     const onStudioSurface = location.pathname.startsWith('/s/')

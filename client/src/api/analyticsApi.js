@@ -15,12 +15,24 @@ const analyticsApi = api.injectEndpoints({
       keepUnusedDataFor: 15,
     }),
     getPlatformStudios: build.query({
-      query: (days = 30) => `/analytics/platform/studios?days=${days}`,
+      query: (arg = 30) => {
+        const days = typeof arg === 'number' ? arg : (arg.days ?? 30);
+        const page = typeof arg === 'object' ? (arg.page ?? 1) : 1;
+        const limit = typeof arg === 'object' ? (arg.limit ?? 50) : 50;
+        const q = typeof arg === 'object' ? (arg.q || '') : '';
+        return `/analytics/platform/studios?days=${days}&page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`;
+      },
       providesTags: ['Analytics'],
       keepUnusedDataFor: 15,
     }),
     getPlatformUsers: build.query({
-      query: (days = 30) => `/analytics/platform/users?days=${days}`,
+      query: (arg = 30) => {
+        const days = typeof arg === 'number' ? arg : (arg.days ?? 30);
+        const page = typeof arg === 'object' ? (arg.page ?? 1) : 1;
+        const limit = typeof arg === 'object' ? (arg.limit ?? 50) : 50;
+        const q = typeof arg === 'object' ? (arg.q || '') : '';
+        return `/analytics/platform/users?days=${days}&page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`;
+      },
       providesTags: ['Analytics'],
       keepUnusedDataFor: 15,
     }),
@@ -42,7 +54,11 @@ const analyticsApi = api.injectEndpoints({
       keepUnusedDataFor: 20,
     }),
     getPlatformBilling: build.query({
-      query: () => '/analytics/platform/billing',
+      query: (arg = {}) => {
+        const page = arg.page ?? 1;
+        const limit = arg.limit ?? 50;
+        return `/analytics/platform/billing?page=${page}&limit=${limit}`;
+      },
       providesTags: ['Analytics'],
       keepUnusedDataFor: 30,
     }),

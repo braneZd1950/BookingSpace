@@ -159,7 +159,7 @@ before(async () => {
     body: {
       membershipPlanId: studioA.plan.id,
       method: 'CASH',
-      userId: memberA.user.id,
+      customer: { name: 'Iso Mem A', email: `iso-ma-${stamp}@example.com` },
     },
   });
   assert.equal(memA.status, 201);
@@ -170,7 +170,7 @@ before(async () => {
     body: {
       membershipPlanId: studioB.plan.id,
       method: 'CASH',
-      userId: memberB.user.id,
+      customer: { name: 'Iso Mem B', email: `iso-mb-${stamp}@example.com` },
     },
   });
   assert.equal(memB.status, 201);
@@ -342,6 +342,54 @@ describe('A↔B tenant isolation', () => {
       },
     });
     assert.ok([403, 404].includes(res.status), String(res.status));
+  });
+
+  test('11 A cannot DELETE service B', async () => {
+    const res = await request(`/api/services/${studioB.service.id}`, {
+      method: 'DELETE',
+      token: ownerA.token,
+    });
+    assert.ok([403, 404].includes(res.status), String(res.status));
+  });
+
+  test('12 A cannot list staff of tenant B', async () => {
+    const res = await request(`/api/tenants/${studioB.tenant.id}/staff`, { token: ownerA.token });
+    assert.ok([403, 404].includes(res.status), String(res.status));
+  });
+
+  test('13 A cannot list customers of tenant B', async () => {
+    const res = await request(`/api/tenants/${studioB.tenant.id}/customers`, { token: ownerA.token });
+    assert.ok([403, 404].includes(res.status), String(res.status));
+  });
+
+  test('14 A cannot list payments of tenant B', async () => {
+    const res = await request(`/api/tenants/${studioB.tenant.id}/payments`, { token: ownerA.token });
+    assert.ok([403, 404].includes(res.status), String(res.status));
+  });
+
+  test('15 A cannot read studio analytics of tenant B', async () => {
+    const res = await request(`/api/analytics/tenants/${studioB.tenant.id}`, { token: ownerA.token });
+    assert.ok([403, 404].includes(res.status), String(res.status));
+  });
+
+  test('16 A cannot play or stream online media of tenant B', async () => {
+    const { default: OnlineWorkout } = await import('../src/models/OnlineWorkout.js');
+    const workout = await OnlineWorkout.create({
+      tenantId: studioB.tenant.id,
+      title: 'Iso workout B',
+      videoUrl: 'https://cdn.example/video.mp4',
+      price: 0,
+      active: true,
+    });
+    const play = await request(`/api/tenants/${studioB.tenant.id}/online/${workout._id}/play`, {
+      method: 'POST',
+      token: memberA.token,
+    });
+    assert.ok([403, 404].includes(play.status), String(play.status));
+    const media = await request(`/api/tenants/${studioB.tenant.id}/online/${workout._id}/media`, {
+      token: memberA.token,
+    });
+    assert.ok([401, 403, 404].includes(media.status), String(media.status));
   });
 
   test('10e A cannot book for member B on tenant A without link', async () => {

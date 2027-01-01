@@ -4,6 +4,7 @@ import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-rout
 import {
   useChangePasswordMutation,
   useGetMeQuery,
+  useResendEmailChangeMutation,
   useUpdateMeMutation,
 } from '../../api/authApi.js';
 import {
@@ -47,6 +48,7 @@ import {
 import './SetupPage.scss';
 import './SettingsPage.scss';
 import { isEmail } from '../../lib/isEmail.js';
+import { isSafeHttpsUrl } from '../../../../shared/safeUrl.js';
 import { passwordPolicyError } from '../../lib/passwordPolicy.js';
 
 const REAL_ID = /^[a-f\d]{24}$/i;
@@ -203,6 +205,7 @@ export default function SettingsPage() {
   const [tab, setTab] = useState(initialTab);
   const [form, setForm] = useState(() => fromStudio(studio));
   const [account, setAccount] = useState({ name: '', email: '', phone: '' });
+  const [emailPassword, setEmailPassword] = useState('');
   const [password, setPassword] = useState({
     currentPassword: '',
     newPassword: '',
@@ -225,6 +228,7 @@ export default function SettingsPage() {
   const [uploadImage, { isLoading: uploadingImage }] = useUploadImageMutation();
   const [removeGalleryImage, { isLoading: removingGallery }] = useRemoveGalleryImageMutation();
   const [updateMe, { isLoading: savingAccount }] = useUpdateMeMutation();
+  const [resendEmail, { isLoading: resendingEmail }] = useResendEmailChangeMutation();
   const [changePassword, { isLoading: savingPassword }] = useChangePasswordMutation();
   const [mediaBusy, setMediaBusy] = useState('');
   const [galleryPreview, setGalleryPreview] = useState(-1);
@@ -490,17 +494,9 @@ export default function SettingsPage() {
       note('error', 'Upišite ispravnu e-poštu poslovanja.');
       return;
     }
-    if (form.mapsUrl.trim()) {
-      try {
-        const url = new URL(form.mapsUrl.trim());
-        if (url.protocol !== 'http:' && url.protocol !== 'https:') {
-          note('error', 'Upišite ispravnu Maps poveznicu (https://…).');
-          return;
-        }
-      } catch {
-        note('error', 'Upišite ispravnu Maps poveznicu (https://…).');
-        return;
-      }
+    if (form.mapsUrl.trim() && !isSafeHttpsUrl(form.mapsUrl.trim())) {
+      note('error', 'Upišite ispravnu Maps poveznicu (https://…).');
+      return;
     }
     const hoursWrong = hourRows.some(([key]) => {
       const row = form.hours[key] || fallbackHours[key];
@@ -591,11 +587,19 @@ export default function SettingsPage() {
       return;
     }
     try {
+      const nextEmail = account.email.trim().toLowerCase();
+      const emailChanged = nextEmail !== String(user?.email || '').toLowerCase();
+      if (emailChanged && !emailPassword) {
+        note('error', 'Upišite trenutnu lozinku za promjenu e-pošte.');
+        return;
+      }
       const result = await updateMe({
         name: account.name.trim(),
-        email: account.email.trim().toLowerCase(),
+        email: nextEmail,
         phone: account.phone.trim() || undefined,
+        ...(emailChanged ? { currentPassword: emailPassword } : {}),
       }).unwrap();
+      setEmailPassword('');
       saveSessionUser(result.user);
 
       if (ready) {
@@ -1143,6 +1147,33 @@ export default function SettingsPage() {
                     type="email"
                     value={account.email}
                     onChange={(event) => setAccount((current) => ({ ...current, email: event.target.value }))}
+                  />
+                </label>
+                {user?.emailVerified === false ? (
+                  <p className="settings__lead settings__full">
+                    E-pošta nije potvrđena. Otvorite link iz poruke prije postavljanja poslovanja.
+                    {' '}
+                    <button
+                      type="button"
+                      className="settings__ghost"
+                      disabled={resendingEmail}
+                      onClick={() => {
+                        void resendEmail().unwrap()
+                          .then(() => setMessage({ type: 'ok', text: 'Link za potvrdu je ponovno poslan.' }))
+                          .catch(() => setMessage({ type: 'error', text: 'Link nije poslan. Pokušajte ponovno.' }));
+                      }}
+                    >
+                      {resendingEmail ? 'Šaljemo…' : 'Pošalji ponovno'}
+                    </button>
+                  </p>
+                ) : null}
+                <label className="settings__full">
+                  Trenutna lozinka za promjenu e-pošte
+                  <input
+                    type="password"
+                    value={emailPassword}
+                    onChange={(event) => setEmailPassword(event.target.value)}
+                    autoComplete="current-password"
                   />
                 </label>
                 <AddressCityFields

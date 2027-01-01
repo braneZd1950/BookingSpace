@@ -463,7 +463,7 @@ describe('full lifecycle API', () => {
       method: 'POST',
       token: ownerToken,
       body: {
-        userId: memberReg.body.user.id,
+        customer: { name: 'Full Member', email: memberEmail },
         membershipPlanId: plan.id,
         method: 'CASH',
         amount: 110,

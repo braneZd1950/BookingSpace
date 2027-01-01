@@ -294,7 +294,7 @@ describe('mobile full-load (Expo API paths)', () => {
         method: 'POST',
         token: owner.token,
         body: {
-          userId: member.user.id,
+          customer: { name: member.user.name, email: member.user.email },
           membershipPlanId: planId,
           method: 'CASH',
           amount: 0,

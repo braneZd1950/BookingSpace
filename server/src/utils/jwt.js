@@ -9,7 +9,7 @@ import { HttpError } from './httpError.js';
  */
 export function verifyJwt(token, assertPayload) {
   try {
-    const payload = jwt.verify(token, env.jwtSecret);
+    const payload = jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
     return assertPayload(payload);
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -18,5 +18,5 @@ export function verifyJwt(token, assertPayload) {
 }
 
 export function signJwt(payload, options) {
-  return jwt.sign(payload, env.jwtSecret, options);
+  return jwt.sign(payload, env.jwtSecret, { algorithm: 'HS256', ...options });
 }

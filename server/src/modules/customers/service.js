@@ -24,7 +24,9 @@ export function toCustomer(user) {
 
 export async function listCustomers(actor, tenantId, query) {
   await requireMember(actor, tenantId, MANAGE_ROLES);
-  const links = await TenantUser.find({ tenantId, role: 'CUSTOMER', status: 'ACTIVE' }).select('userId');
+  const links = await TenantUser.find({ tenantId, role: 'CUSTOMER', status: 'ACTIVE' })
+    .select('userId')
+    .limit(2000);
   const ids = links.map((link) => link.userId);
   const filter = { _id: { $in: ids } };
   if (query.q) {
@@ -38,7 +40,7 @@ export async function listCustomers(actor, tenantId, query) {
 export async function getCustomer(actor, tenantId, userId) {
   await requireMember(actor, tenantId, MANAGE_ROLES);
   const [link, membershipCount, bookingCount] = await Promise.all([
-    TenantUser.exists({ tenantId, userId }),
+    TenantUser.exists({ tenantId, userId, status: 'ACTIVE' }),
     Membership.exists({ tenantId, userId }),
     Booking.exists({ tenantId, userId }),
   ]);

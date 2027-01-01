@@ -51,9 +51,10 @@ export async function saveMemberEmailChange(
   updateMe,
   feedback,
   onSuccess,
+  currentPassword,
 ) {
   feedback.clear('email');
-  const prepared = prepareEmailChange(emailDraft, currentEmail);
+  const prepared = prepareEmailChange(emailDraft, currentEmail, currentPassword);
   if (prepared.error) {
     feedback.setError('email', prepared.error);
     return { ok: false };

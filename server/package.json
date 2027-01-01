@@ -35,7 +35,7 @@
     "google-auth-library": "^11.4.0",
     "helmet": "^8.3.1",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.13.4",
+    "mongoose": "^9.13.5",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.6",
     "web-push": "^3.6.7",

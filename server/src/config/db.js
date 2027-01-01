@@ -32,6 +32,7 @@ export async function connectDb() {
   await mongoose.connect(normalizeMongoUri(env.mongoUri), {
     serverSelectionTimeoutMS: 10000,
     autoIndex: env.nodeEnv !== 'production',
+    maxPoolSize: Number(process.env.MONGO_MAX_POOL_SIZE || 20),
   });
 
   const { host, name } = mongoose.connection;

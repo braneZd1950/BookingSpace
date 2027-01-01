@@ -73,5 +73,10 @@ const membershipSchema = new Schema(
 );
 
 membershipSchema.index({ tenantId: 1, userId: 1, status: 1 });
+membershipSchema.index({ userId: 1, status: 1 });
+membershipSchema.index(
+  { tenantId: 1, userId: 1 },
+  { unique: true, partialFilterExpression: { status: 'ACTIVE' } },
+);
 
 export default mongoose.model('Membership', membershipSchema);

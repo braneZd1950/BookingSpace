@@ -20,9 +20,11 @@ import {
 } from '../../utils/cloudinaryUpload.js';
 import { HttpError } from '../../utils/httpError.js';
 import { assertImageBuffer } from '../../utils/mediaMagic.js';
+import { safeHttpsUrl } from '../../utils/safeUrl.js';
 import { generateAllStudioLegal } from '../../utils/studioLegal.js';
 import { createDoc, withTransaction } from '../../utils/transaction.js';
 import { requireMember } from '../access.js';
+import { assertEmailVerified } from '../auth/service.js';
 import { listPublicTrainers } from '../staff/service.js';
 
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -171,7 +173,7 @@ export function toTenant(tenant) {
     email: tenant.email || '',
     address: tenant.address || '',
     city: tenant.city || '',
-    mapsUrl: tenant.mapsUrl || '',
+    mapsUrl: safeHttpsUrl(tenant.mapsUrl),
     oib: tenant.oib || '',
     timezone: tenant.timezone,
     logoUrl: tenant.logoUrl || '',
@@ -244,6 +246,7 @@ export async function listMyTenants(user) {
 }
 
 export async function createTenant(user, input) {
+  await assertEmailVerified(user);
   const base = slugify(input.name);
   if (!base) throw new HttpError(400, 'Name cannot be turned into a slug', { code: 'INVALID_SLUG' });
 
