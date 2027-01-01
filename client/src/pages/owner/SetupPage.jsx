@@ -325,6 +325,54 @@ function PaletteChoice({ item, selected, recommended, onPick }) {
   );
 }
 
+function SetupLookPreview({
+  caption,
+  hostname,
+  studio,
+  draft,
+  previewDescription,
+  heroPreview,
+  logoPreview,
+  chosen,
+  fitted = true,
+}) {
+  const sources = frameSources(draft, heroPreview, logoPreview);
+  const frame = (
+    <SiteFrame
+      name={studio.name}
+      description={previewDescription}
+      phone={draft.phone}
+      email={draft.email}
+      address={draft.address}
+      mapsUrl={draft.mapsUrl || ''}
+      heroSrc={sources.heroSrc}
+      logoSrc={sources.logoSrc}
+      palette={chosen}
+      sections={alwaysVisibleSections(draft.sections)}
+      galleryImages={studio.siteSettings?.gallery || []}
+      hours={draft.hours}
+      layout={draft.layout}
+      niche={draft.niche || ''}
+      nicheCustom={draft.nicheCustom || ''}
+      city={draft.city || ''}
+      slug={studio.slug}
+      legalBase={studio.slug ? `/s/${studio.slug}` : ''}
+    />
+  );
+  return (
+    <>
+      {caption ? <p className="setup__look-caption">{caption}</p> : null}
+      <div className="browser">
+        <div className="browser__chrome">
+          <span className="browser__dots" aria-hidden="true"><span /><span /><span /></span>
+          <span className="browser__url">{hostname}</span>
+        </div>
+        {fitted ? <PreviewFit>{frame}</PreviewFit> : frame}
+      </div>
+    </>
+  );
+}
+
 function LayoutSketch({ id }) {
   const appointments = ['10:00  Usluga', '11:00  Usluga'];
   const contact = ['Telefon', 'Adresa'];
@@ -925,35 +973,16 @@ export default function SetupPage() {
               </div>
             </div>
             <div className="setup__look-preview">
-              <p className="setup__look-caption">Ovako stranica izgleda s odabranim bojama.</p>
-              <div className="browser">
-                <div className="browser__chrome">
-                  <span className="browser__dots" aria-hidden="true"><span /><span /><span /></span>
-                  <span className="browser__url">{hostname}</span>
-                </div>
-                <PreviewFit>
-                  <SiteFrame
-                    name={studio.name}
-                    description={previewDescription}
-                    phone={draft.phone}
-                    email={draft.email}
-                    address={draft.address}
-                    mapsUrl={draft.mapsUrl || ''}
-                    heroSrc={frameSources(draft, heroPreview, logoPreview).heroSrc}
-                    logoSrc={frameSources(draft, heroPreview, logoPreview).logoSrc}
-                    palette={chosen}
-                    sections={alwaysVisibleSections(draft.sections)}
-                    galleryImages={studio.siteSettings?.gallery || []}
-                    hours={draft.hours}
-                    layout={draft.layout}
-                    niche={draft.niche || ''}
-                    nicheCustom={draft.nicheCustom || ''}
-                    city={draft.city || ''}
-                    slug={studio.slug}
-                    legalBase={studio.slug ? `/s/${studio.slug}` : ''}
-                  />
-                </PreviewFit>
-              </div>
+              <SetupLookPreview
+                caption="Ovako stranica izgleda s odabranim bojama."
+                hostname={hostname}
+                studio={studio}
+                draft={draft}
+                previewDescription={previewDescription}
+                heroPreview={heroPreview}
+                logoPreview={logoPreview}
+                chosen={chosen}
+              />
             </div>
           </div>
           <div className="setup__actions">
@@ -1213,35 +1242,16 @@ export default function SetupPage() {
             </div>
             </form>
             <aside className="setup__info-look setup__look-preview" aria-label="Ovako će vas klijent vidjeti">
-              <p className="setup__look-caption">Ovako će vas klijent vidjeti prije rezervacije.</p>
-              <div className="browser">
-                <div className="browser__chrome">
-                  <span className="browser__dots" aria-hidden="true"><span /><span /><span /></span>
-                  <span className="browser__url">{hostname}</span>
-                </div>
-                <PreviewFit>
-                  <SiteFrame
-                    name={studio.name}
-                    description={previewDescription}
-                    phone={draft.phone}
-                    email={draft.email}
-                    address={draft.address}
-                    mapsUrl={draft.mapsUrl || ''}
-                    heroSrc={frameSources(draft, heroPreview, logoPreview).heroSrc}
-                    logoSrc={frameSources(draft, heroPreview, logoPreview).logoSrc}
-                    palette={chosen}
-                    sections={alwaysVisibleSections(draft.sections)}
-                    galleryImages={studio.siteSettings?.gallery || []}
-                    hours={draft.hours}
-                    layout={draft.layout}
-                    niche={draft.niche || ''}
-                    nicheCustom={draft.nicheCustom || ''}
-                    city={draft.city || ''}
-                    slug={studio.slug}
-                    legalBase={studio.slug ? `/s/${studio.slug}` : ''}
-                  />
-                </PreviewFit>
-              </div>
+              <SetupLookPreview
+                caption="Ovako će vas klijent vidjeti prije rezervacije."
+                hostname={hostname}
+                studio={studio}
+                draft={draft}
+                previewDescription={previewDescription}
+                heroPreview={heroPreview}
+                logoPreview={logoPreview}
+                chosen={chosen}
+              />
             </aside>
           </div>
         </>
@@ -1339,31 +1349,16 @@ export default function SetupPage() {
         <>
           <h1>Ovako izgleda.</h1>
           <p className="setup__lead">Isti prikaz koji klijent dobije u pregledniku.</p>
-          <div className="browser">
-            <div className="browser__chrome">
-              <span className="browser__dots" aria-hidden="true"><span /><span /><span /></span>
-              <span className="browser__url">{hostname}</span>
-            </div>
-            <SiteFrame
-              name={studio.name}
-              niche={draft.niche}
-              nicheCustom={draft.nicheCustom}
-              description={draft.description}
-              phone={draft.phone}
-              email={draft.email}
-              address={draft.address}
-              mapsUrl={draft.mapsUrl || ''}
-              heroSrc={frameSources(draft, heroPreview, logoPreview).heroSrc}
-              logoSrc={frameSources(draft, heroPreview, logoPreview).logoSrc}
-              palette={chosen}
-              sections={alwaysVisibleSections(draft.sections)}
-              galleryImages={studio.siteSettings?.gallery || []}
-              hours={draft.hours}
-              layout={draft.layout}
-              slug={studio.slug}
-              legalBase={studio.slug ? `/s/${studio.slug}` : ''}
-            />
-          </div>
+          <SetupLookPreview
+            hostname={hostname}
+            studio={studio}
+            draft={draft}
+            previewDescription={draft.description}
+            heroPreview={heroPreview}
+            logoPreview={logoPreview}
+            chosen={chosen}
+            fitted={false}
+          />
           {formError ? <p className="setup__form-error">{formError}</p> : null}
           <div className="setup__actions">
             <button className="setup__back" type="button" onClick={() => setStep(3)} disabled={saving}>

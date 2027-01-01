@@ -11,6 +11,7 @@ import ArchiveExportButton from '../../components/ArchiveExportButton.jsx';
 import FilterTabBar from '../../components/FilterTabBar.jsx';
 import { archiveAuthor } from '../../lib/archivePdf.js';
 import { formatDate, formatCount } from '../../lib/formatters.js';
+import PlatformPager from './PlatformPager.jsx';
 import './platform-shell.scss';
 import './PlatformBillingPage.scss';
 
@@ -374,19 +375,7 @@ export default function PlatformBillingPage() {
               })}
             </ul>
           )}
-          <p className="platform-shell__lede">
-            Stranica {data.page || page} · ukupno {data.total || studios.length}
-            {' '}
-            <button type="button" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Prethodna</button>
-            {' '}
-            <button
-              type="button"
-              disabled={(data.page || page) * (data.limit || 50) >= (data.total || 0)}
-              onClick={() => setPage((current) => current + 1)}
-            >
-              Sljedeća
-            </button>
-          </p>
+          <PlatformPager data={data} page={page} setPage={setPage} fallbackTotal={studios.length} />
         </section>
       </div>
     </main>

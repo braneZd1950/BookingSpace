@@ -1,5 +1,13 @@
 import { api } from './api.js';
 
+function platformListQuery(path, arg = 30) {
+  const days = typeof arg === 'number' ? arg : (arg.days ?? 30);
+  const page = typeof arg === 'object' ? (arg.page ?? 1) : 1;
+  const limit = typeof arg === 'object' ? (arg.limit ?? 50) : 50;
+  const q = typeof arg === 'object' ? (arg.q || '') : '';
+  return `${path}?days=${days}&page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`;
+}
+
 const analyticsApi = api.injectEndpoints({
   endpoints: (build) => ({
     trackPageView: build.mutation({
@@ -15,24 +23,12 @@ const analyticsApi = api.injectEndpoints({
       keepUnusedDataFor: 15,
     }),
     getPlatformStudios: build.query({
-      query: (arg = 30) => {
-        const days = typeof arg === 'number' ? arg : (arg.days ?? 30);
-        const page = typeof arg === 'object' ? (arg.page ?? 1) : 1;
-        const limit = typeof arg === 'object' ? (arg.limit ?? 50) : 50;
-        const q = typeof arg === 'object' ? (arg.q || '') : '';
-        return `/analytics/platform/studios?days=${days}&page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`;
-      },
+      query: (arg = 30) => platformListQuery('/analytics/platform/studios', arg),
       providesTags: ['Analytics'],
       keepUnusedDataFor: 15,
     }),
     getPlatformUsers: build.query({
-      query: (arg = 30) => {
-        const days = typeof arg === 'number' ? arg : (arg.days ?? 30);
-        const page = typeof arg === 'object' ? (arg.page ?? 1) : 1;
-        const limit = typeof arg === 'object' ? (arg.limit ?? 50) : 50;
-        const q = typeof arg === 'object' ? (arg.q || '') : '';
-        return `/analytics/platform/users?days=${days}&page=${page}&limit=${limit}&q=${encodeURIComponent(q)}`;
-      },
+      query: (arg = 30) => platformListQuery('/analytics/platform/users', arg),
       providesTags: ['Analytics'],
       keepUnusedDataFor: 15,
     }),
