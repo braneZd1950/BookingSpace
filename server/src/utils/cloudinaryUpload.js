@@ -10,57 +10,40 @@ export function cloudinaryReady() {
   return Boolean(cloudName && apiKey && apiSecret);
 }
 
+function uploadToCloudinary(write, { folder, resourceType, timeoutMs }) {
+  const { cloudName, apiKey, apiSecret } = env.cloudinary;
+  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder,
+        resource_type: resourceType,
+        ...(timeoutMs ? { timeout: timeoutMs } : {}),
+      },
+      (error, result) => {
+        if (error) reject(error);
+        else resolve(result);
+      },
+    );
+    write(stream, reject);
+  });
+}
+
 /**
  * @param {Buffer} buffer
  * @param {{ folder: string, resourceType: 'image' | 'video', timeoutMs?: number }} options
  */
-export function uploadBufferToCloudinary(buffer, {
-  folder,
-  resourceType,
-  timeoutMs,
-}) {
-  const { cloudName, apiKey, apiSecret } = env.cloudinary;
-  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder,
-        resource_type: resourceType,
-        ...(timeoutMs ? { timeout: timeoutMs } : {}),
-      },
-      (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
-      },
-    );
-    stream.end(buffer);
-  });
+export function uploadBufferToCloudinary(buffer, options) {
+  return uploadToCloudinary((stream) => stream.end(buffer), options);
 }
 
 /** Stream a disk file to Cloudinary without loading the whole video into RAM. */
-export function uploadFileToCloudinary(filePath, {
-  folder,
-  resourceType,
-  timeoutMs,
-}) {
-  const { cloudName, apiKey, apiSecret } = env.cloudinary;
-  cloudinary.config({ cloud_name: cloudName, api_key: apiKey, api_secret: apiSecret });
-  return new Promise((resolve, reject) => {
-    const stream = cloudinary.uploader.upload_stream(
-      {
-        folder,
-        resource_type: resourceType,
-        ...(timeoutMs ? { timeout: timeoutMs } : {}),
-      },
-      (error, result) => {
-        if (error) reject(error);
-        else resolve(result);
-      },
-    );
+export function uploadFileToCloudinary(filePath, options) {
+  return uploadToCloudinary((stream, reject) => {
     const reader = fsSync.createReadStream(filePath);
     reader.on('error', reject);
     reader.pipe(stream);
-  });
+  }, options);
 }
 
 /**
